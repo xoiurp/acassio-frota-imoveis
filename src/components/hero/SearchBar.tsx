@@ -3,37 +3,28 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Search, ChevronDown } from 'lucide-react'
+import { listPropertyCategories } from '@/lib/repositories/categories.repository'
+import { listRegions } from '@/lib/repositories/regions.repository'
 
-const PROPERTY_TYPES = [
-  'Todos',
-  'Apartamento',
-  'Cobertura',
-  'Casa',
-  'Casa em Condomínio',
-  'Terreno',
-]
-
+const PROPERTY_TYPES = listPropertyCategories().filter((category) =>
+  ['apartamento', 'cobertura', 'casa', 'casa-em-condominio', 'terreno'].includes(category.slug),
+)
 const BEDROOM_OPTIONS = ['Qualquer', '1+', '2+', '3+', '4+', '5+']
-
-const REGION_OPTIONS = [
-  'Todas',
-  'Jurerê Internacional',
-  'Balneário Camboriú',
-  'Florianópolis',
-  'Sambaqui',
-]
+const REGION_OPTIONS = listRegions().filter((region) =>
+  ['jurere', 'balneario-camboriu', 'florianopolis', 'sambaqui'].includes(region.slug),
+)
 
 export function SearchBar() {
   const router = useRouter()
-  const [tipo, setTipo] = useState('Todos')
+  const [tipo, setTipo] = useState('')
   const [quartos, setQuartos] = useState('Qualquer')
-  const [regiao, setRegiao] = useState('Todas')
+  const [regiao, setRegiao] = useState('')
 
   const handleSearch = () => {
     const params = new URLSearchParams()
-    if (tipo !== 'Todos') params.set('tipo', tipo)
+    if (tipo) params.set('tipo', tipo)
     if (quartos !== 'Qualquer') params.set('quartos', quartos.replace('+', ''))
-    if (regiao !== 'Todas') params.set('regiao', regiao)
+    if (regiao) params.set('regiao', regiao)
     router.push(`/busca?${params.toString()}`)
   }
 
@@ -50,9 +41,12 @@ export function SearchBar() {
             onChange={(e) => setTipo(e.target.value)}
             className="w-full appearance-none bg-transparent px-4 py-1 font-body text-sm text-white outline-none cursor-pointer"
           >
-            {PROPERTY_TYPES.map((t) => (
-              <option key={t} value={t} className="text-[var(--color-smolka-text)]">
-                {t}
+            <option value="" className="text-[var(--color-smolka-text)]">
+              Todos
+            </option>
+            {PROPERTY_TYPES.map((category) => (
+              <option key={category.slug} value={category.slug} className="text-[var(--color-smolka-text)]">
+                {category.name}
               </option>
             ))}
           </select>
@@ -92,9 +86,12 @@ export function SearchBar() {
             onChange={(e) => setRegiao(e.target.value)}
             className="w-full appearance-none bg-transparent px-4 py-1 font-body text-sm text-white outline-none cursor-pointer"
           >
-            {REGION_OPTIONS.map((r) => (
-              <option key={r} value={r} className="text-[var(--color-smolka-text)]">
-                {r}
+            <option value="" className="text-[var(--color-smolka-text)]">
+              Todas
+            </option>
+            {REGION_OPTIONS.map((region) => (
+              <option key={region.slug} value={region.slug} className="text-[var(--color-smolka-text)]">
+                {region.name}
               </option>
             ))}
           </select>

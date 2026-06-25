@@ -4,11 +4,14 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { gsap } from '@/lib/gsap'
-import { REGIONS } from '@/lib/constants'
+import { listRegions } from '@/lib/repositories/regions.repository'
 import { SectionLabel } from '@/components/shared/SectionLabel'
 
 export function RegionsSection() {
   const sectionRef = useRef<HTMLElement>(null)
+  const regions = listRegions().filter((region) =>
+    ['jurere', 'balneario-camboriu', 'florianopolis'].includes(region.slug),
+  )
 
   useEffect(() => {
     const el = sectionRef.current
@@ -50,16 +53,15 @@ export function RegionsSection() {
       </div>
 
       <div className="grid gap-4 md:grid-cols-3 md:gap-5">
-        {REGIONS.map((region, index) => (
+        {regions.map((region, index) => (
           <Link
-            key={region.name}
+            key={region.slug}
             href={region.href}
             className={`region-card group relative overflow-hidden rounded-[var(--radius-md)] ${
               index === 1 ? 'md:row-span-1' : ''
             }`}
             style={{ aspectRatio: '3/4' }}
           >
-            {/* Image */}
             <Image
               src={region.image}
               alt={region.name}
@@ -67,10 +69,8 @@ export function RegionsSection() {
               className="object-cover transition-transform duration-slow ease-luxury group-hover:scale-105"
             />
 
-            {/* Gradient overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
-            {/* Rotated text — left edge */}
             <div
               className="absolute left-4 top-1/2 -translate-y-1/2 font-display text-[10px] font-medium uppercase tracking-[0.3em] text-white/30 md:left-5 md:text-xs"
               style={{
@@ -81,7 +81,6 @@ export function RegionsSection() {
               {region.shortName}
             </div>
 
-            {/* Bottom content */}
             <div className="absolute bottom-0 left-0 right-0 p-5 md:p-6">
               <h3 className="font-display text-xl font-medium text-white md:text-2xl">
                 {region.name}

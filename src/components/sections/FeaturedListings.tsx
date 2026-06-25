@@ -4,13 +4,15 @@ import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { gsap } from '@/lib/gsap'
-import { getFeaturedProperties } from '@/lib/properties'
+import { listShowcaseItems } from '@/lib/repositories/showcases.repository'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { SectionLabel } from '@/components/shared/SectionLabel'
 
 export function FeaturedListings() {
   const sectionRef = useRef<HTMLElement>(null)
-  const featured = getFeaturedProperties()
+  const featured = listShowcaseItems('home-featured-properties')
+    .filter((item) => item.itemType === 'property')
+    .map((item) => item.item)
 
   useEffect(() => {
     const el = sectionRef.current
@@ -59,7 +61,6 @@ export function FeaturedListings() {
       className="section-padding bg-[var(--color-smolka-surface)]"
     >
       <div className="mx-auto max-w-[1400px]">
-        {/* Header */}
         <div className="featured-header mb-10 flex flex-col gap-4 md:mb-14 md:flex-row md:items-end md:justify-between">
           <div>
             <SectionLabel>/ Portfólio Editorial</SectionLabel>
@@ -76,7 +77,6 @@ export function FeaturedListings() {
           </Link>
         </div>
 
-        {/* Grid */}
         <div className="property-grid grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {featured.slice(0, 3).map((property) => (
             <PropertyCard key={property.id} property={property} />

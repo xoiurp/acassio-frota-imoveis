@@ -3,7 +3,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
-import { getPropertiesByRegion } from '@/lib/properties'
+import { listPropertiesByRegion } from '@/lib/repositories/properties.repository'
 
 export const metadata = {
   title: 'Florianópolis',
@@ -12,7 +12,7 @@ export const metadata = {
 }
 
 export default function FlorianopolisPage() {
-  const properties = getPropertiesByRegion('florianopolis')
+  const properties = listPropertiesByRegion('florianopolis')
 
   return (
     <>

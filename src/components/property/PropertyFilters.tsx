@@ -2,26 +2,11 @@
 
 import { useQueryState } from 'nuqs'
 import { SlidersHorizontal, X } from 'lucide-react'
+import { listPropertyCategories } from '@/lib/repositories/categories.repository'
+import { listRegions } from '@/lib/repositories/regions.repository'
 
-const TIPOS = [
-  'Apartamento',
-  'Apartamento Garden',
-  'Cobertura',
-  'Casa',
-  'Casa em Condomínio',
-  'Terreno',
-  'Hotel',
-  'Pousada',
-]
-
-const REGIOES = [
-  { label: 'Jurerê Internacional', value: 'jurere' },
-  { label: 'Balneário Camboriú', value: 'balneario-camboriu' },
-  { label: 'Florianópolis', value: 'florianopolis' },
-  { label: 'Sambaqui', value: 'sambaqui' },
-  { label: 'Canasvieiras', value: 'canasvieiras' },
-]
-
+const TIPOS = listPropertyCategories()
+const REGIOES = listRegions()
 const QUARTOS = ['1', '2', '3', '4', '5']
 
 const ORDENACAO = [
@@ -67,7 +52,6 @@ export function PropertyFilters() {
       </div>
 
       <div className="grid gap-3 md:grid-cols-4">
-        {/* Tipo */}
         <div>
           <label className="block pb-1.5 font-body text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--color-smolka-text-muted)]">
             Tipo de imóvel
@@ -78,15 +62,14 @@ export function PropertyFilters() {
             className="w-full appearance-none rounded-[var(--radius-md)] border border-[var(--color-smolka-border)] bg-[var(--color-smolka-surface)] px-3 py-2.5 font-body text-sm text-[var(--color-smolka-text)] outline-none transition-colors focus:border-[var(--color-smolka-accent)] cursor-pointer"
           >
             <option value="">Todos</option>
-            {TIPOS.map((t) => (
-              <option key={t} value={t}>
-                {t}
+            {TIPOS.map((category) => (
+              <option key={category.slug} value={category.slug}>
+                {category.name}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Região */}
         <div>
           <label className="block pb-1.5 font-body text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--color-smolka-text-muted)]">
             Região
@@ -97,15 +80,14 @@ export function PropertyFilters() {
             className="w-full appearance-none rounded-[var(--radius-md)] border border-[var(--color-smolka-border)] bg-[var(--color-smolka-surface)] px-3 py-2.5 font-body text-sm text-[var(--color-smolka-text)] outline-none transition-colors focus:border-[var(--color-smolka-accent)] cursor-pointer"
           >
             <option value="">Todas</option>
-            {REGIOES.map((r) => (
-              <option key={r.value} value={r.value}>
-                {r.label}
+            {REGIOES.map((region) => (
+              <option key={region.slug} value={region.slug}>
+                {region.name}
               </option>
             ))}
           </select>
         </div>
 
-        {/* Quartos */}
         <div>
           <label className="block pb-1.5 font-body text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--color-smolka-text-muted)]">
             Quartos
@@ -124,7 +106,6 @@ export function PropertyFilters() {
           </select>
         </div>
 
-        {/* Ordenação */}
         <div>
           <label className="block pb-1.5 font-body text-[10px] font-medium uppercase tracking-[0.1em] text-[var(--color-smolka-text-muted)]">
             Ordenar por

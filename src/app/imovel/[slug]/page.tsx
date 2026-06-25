@@ -3,19 +3,23 @@ import type { Metadata } from 'next'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { PropertyDetail } from './PropertyDetail'
-import { MOCK_PROPERTIES, getPropertyBySlug, formatPrice } from '@/lib/properties'
+import { formatPrice } from '@/lib/formatters'
+import {
+  getPublicPropertyBySlug,
+  listPropertyStaticParams,
+} from '@/lib/repositories/properties.repository'
 
 interface Props {
   params: Promise<{ slug: string }>
 }
 
 export async function generateStaticParams() {
-  return MOCK_PROPERTIES.map((p) => ({ slug: p.slug }))
+  return listPropertyStaticParams()
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const property = getPropertyBySlug(slug)
+  const property = getPublicPropertyBySlug(slug)
   if (!property) return { title: 'Imóvel não encontrado' }
 
   return {
@@ -29,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImovelPage({ params }: Props) {
   const { slug } = await params
-  const property = getPropertyBySlug(slug)
+  const property = getPublicPropertyBySlug(slug)
   if (!property) notFound()
 
   return (

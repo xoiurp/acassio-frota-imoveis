@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { Bed, Bath, Maximize } from 'lucide-react'
-import { formatPrice } from '@/lib/properties'
+import { formatPrice } from '@/lib/formatters'
 import type { Property } from '@/types/property'
 
 interface PropertyCardProps {
@@ -28,7 +28,7 @@ export function PropertyCard({ property, className = '' }: PropertyCardProps) {
 
         {/* Category badge */}
         <span className="absolute left-3 top-3 rounded-[var(--radius-sm)] bg-[var(--color-smolka-primary)]/80 px-2.5 py-1 font-body text-[11px] font-medium text-white backdrop-blur-sm">
-          {property.category}
+          {property.categoryName}
         </span>
 
         {/* Hover overlay */}
@@ -41,7 +41,7 @@ export function PropertyCard({ property, className = '' }: PropertyCardProps) {
         {/* Price on hover (inside overlay) */}
         <div className="absolute bottom-3 right-3 translate-y-1 opacity-0 transition-all duration-base group-hover:translate-y-0 group-hover:opacity-100">
           <span className="rounded-[var(--radius-sm)] bg-white/90 px-3 py-1.5 font-display text-base font-semibold text-[var(--color-smolka-primary)] backdrop-blur-sm">
-            {formatPrice(property.price)}
+            {formatPrice(property.price, property.priceVisible)}
           </span>
         </div>
       </div>
@@ -49,7 +49,7 @@ export function PropertyCard({ property, className = '' }: PropertyCardProps) {
       {/* Content */}
       <div className="p-4">
         <p className="font-body text-[11px] uppercase tracking-wider text-[var(--color-smolka-text-muted)]">
-          {property.location}
+          {property.publicLocation}
         </p>
         <h3 className="mt-1.5 font-display text-lg font-medium leading-snug text-[var(--color-smolka-primary)] line-clamp-1">
           {property.title}
@@ -57,7 +57,7 @@ export function PropertyCard({ property, className = '' }: PropertyCardProps) {
 
         {/* Price (visible by default, hidden on hover via parent) */}
         <p className="mt-2 font-display text-xl font-semibold text-[var(--color-smolka-accent)]">
-          {formatPrice(property.price)}
+          {formatPrice(property.price, property.priceVisible)}
         </p>
 
         {/* Specs */}

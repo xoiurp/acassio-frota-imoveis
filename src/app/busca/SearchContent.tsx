@@ -4,7 +4,21 @@ import { useMemo } from 'react'
 import { useQueryState } from 'nuqs'
 import { PropertyFilters } from '@/components/property/PropertyFilters'
 import { PropertyGrid } from '@/components/property/PropertyGrid'
-import { MOCK_PROPERTIES } from '@/lib/properties'
+import { listPublicProperties } from '@/lib/repositories/properties.repository'
+import type { PublicPropertyFilters } from '@/types/property'
+
+function normalizeOrder(order: string | null): PublicPropertyFilters['orderBy'] {
+  switch (order) {
+    case 'preco_asc':
+      return 'price_asc'
+    case 'preco_desc':
+      return 'price_desc'
+    case 'area_desc':
+      return 'area_desc'
+    default:
+      return 'recent'
+  }
+}
 
 export function SearchContent() {
   const [tipo] = useQueryState('tipo')
@@ -13,34 +27,12 @@ export function SearchContent() {
   const [ordem] = useQueryState('ordem')
 
   const filtered = useMemo(() => {
-    let results = [...MOCK_PROPERTIES]
-
-    if (tipo) {
-      results = results.filter((p) => p.category === tipo)
-    }
-    if (regiao) {
-      results = results.filter((p) => p.region === regiao)
-    }
-    if (quartos) {
-      const min = parseInt(quartos, 10)
-      results = results.filter((p) => p.bedrooms >= min)
-    }
-
-    switch (ordem) {
-      case 'preco_asc':
-        results.sort((a, b) => a.price - b.price)
-        break
-      case 'preco_desc':
-        results.sort((a, b) => b.price - a.price)
-        break
-      case 'area_desc':
-        results.sort((a, b) => b.areaPrivate - a.areaPrivate)
-        break
-      default:
-        break
-    }
-
-    return results
+    return listPublicProperties({
+      categoryId: tipo,
+      regionId: regiao,
+      minBedrooms: quartos ? parseInt(quartos, 10) : null,
+      orderBy: normalizeOrder(ordem),
+    })
   }, [tipo, regiao, quartos, ordem])
 
   return (

@@ -6,7 +6,8 @@ import { PropertyGallery } from '@/components/property/PropertyGallery'
 import { PropertyMap } from '@/components/property/PropertyMap'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { PropertyCard } from '@/components/property/PropertyCard'
-import { formatPrice, MOCK_PROPERTIES } from '@/lib/properties'
+import { formatPrice } from '@/lib/formatters'
+import { listPropertiesByRegion } from '@/lib/repositories/properties.repository'
 import type { Property } from '@/types/property'
 
 interface PropertyDetailProps {
@@ -14,9 +15,10 @@ interface PropertyDetailProps {
 }
 
 export function PropertyDetail({ property }: PropertyDetailProps) {
-  const similar = MOCK_PROPERTIES.filter(
-    (p) => p.region === property.region && p.id !== property.id,
-  ).slice(0, 3)
+  const similar = listPropertiesByRegion(property.regionId, {
+    excludeId: property.id,
+    limit: 3,
+  })
 
   const specs = [
     ...(property.bedrooms > 0
@@ -39,7 +41,6 @@ export function PropertyDetail({ property }: PropertyDetailProps) {
 
   return (
     <div className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
-      {/* Breadcrumb */}
       <div className="mb-6 flex items-center gap-2">
         <Link
           href="/busca"
@@ -50,16 +51,13 @@ export function PropertyDetail({ property }: PropertyDetailProps) {
         </Link>
       </div>
 
-      {/* Gallery */}
       <PropertyGallery images={property.images} title={property.title} />
 
-      {/* Content */}
       <div className="mt-8 grid gap-10 lg:grid-cols-3">
-        {/* Left — Details */}
         <div className="lg:col-span-2">
           <div className="flex items-center gap-3">
             <span className="rounded-[var(--radius-sm)] bg-[var(--color-smolka-accent)]/10 px-2.5 py-1 font-body text-xs font-medium text-[var(--color-smolka-accent)]">
-              {property.category}
+              {property.categoryName}
             </span>
             <span className="font-body text-xs text-[var(--color-smolka-text-light)]">
               Cód. {property.code}
@@ -72,15 +70,13 @@ export function PropertyDetail({ property }: PropertyDetailProps) {
 
           <div className="mt-2 flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
             <MapPin className="h-4 w-4" />
-            <span className="font-body text-sm">{property.location}</span>
+            <span className="font-body text-sm">{property.publicLocation}</span>
           </div>
 
-          {/* Price */}
           <p className="mt-6 font-display text-3xl font-semibold text-[var(--color-smolka-accent)] md:text-4xl">
-            {formatPrice(property.price)}
+            {formatPrice(property.price, property.priceVisible)}
           </p>
 
-          {/* Specs grid */}
           <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
             {specs.map((spec) => (
               <div
@@ -98,7 +94,6 @@ export function PropertyDetail({ property }: PropertyDetailProps) {
             ))}
           </div>
 
-          {/* Description */}
           <div className="mt-10">
             <h2 className="font-display text-xl font-medium text-[var(--color-smolka-primary)]">
               Sobre o imóvel
@@ -108,16 +103,14 @@ export function PropertyDetail({ property }: PropertyDetailProps) {
             </p>
           </div>
 
-          {/* Map */}
           <div className="mt-10">
             <h2 className="mb-4 font-display text-xl font-medium text-[var(--color-smolka-primary)]">
               Localização
             </h2>
-            <PropertyMap region={property.region} />
+            <PropertyMap region={property.regionId} />
           </div>
         </div>
 
-        {/* Right — CTA sidebar */}
         <div className="lg:col-span-1">
           <div className="sticky top-24 space-y-4 rounded-[var(--radius-md)] bg-[var(--color-smolka-surface)] p-6">
             <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">
@@ -131,14 +124,14 @@ export function PropertyDetail({ property }: PropertyDetailProps) {
               detalhes que você merece.
             </p>
             <WhatsAppButton
-              message={property.whatsappMsg}
+              message={property.whatsappMessage}
               variant="green"
               className="w-full justify-center"
             >
               Falar pelo WhatsApp
             </WhatsAppButton>
             <WhatsAppButton
-              message={property.whatsappMsg}
+              message={property.whatsappMessage}
               variant="outline"
               className="w-full justify-center"
             >
@@ -148,7 +141,6 @@ export function PropertyDetail({ property }: PropertyDetailProps) {
         </div>
       </div>
 
-      {/* Similar properties */}
       {similar.length > 0 && (
         <div className="mt-16 border-t border-[var(--color-smolka-border-light)] pt-12">
           <h2 className="mb-6 font-display text-2xl font-light italic text-[var(--color-smolka-primary)]">
