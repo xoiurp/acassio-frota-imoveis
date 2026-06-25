@@ -89,14 +89,8 @@ ambiente node).
 
 ## Próximo plano sugerido
 
-Plano 3b — replicar o mesmo padrão (form + domain + mock repo + rotas
-novo/editar) para os demais módulos, em ordem de prioridade:
-
-1. Lançamentos
-2. Clientes
-3. Oportunidades
-4. Produtos
-5. Vitrines
+Plano 3b — concluído: o padrão (form + domain + mock repo + rotas novo/editar)
+foi replicado para Lançamentos, Clientes, Oportunidades, Produtos e Vitrines.
 
 Plano 4 — plugar Firebase (Auth, Firestore, Storage) e regras de segurança,
 trocando os `*Mock` por gravação real e adicionando upload de imagens.

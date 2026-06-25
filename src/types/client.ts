@@ -17,3 +17,19 @@ export type Client = {
   createdAt: TimestampLike
   updatedAt: TimestampLike
 }
+
+/** Payload de criação/edição de cliente no futuro CRM (sem id/timestamps). */
+export type CreateClientInput = {
+  name: string
+  email?: string
+  phone?: string
+  whatsapp?: string
+  document?: string
+  type: ClientType
+  source?: string
+  tags: string[]
+  notes?: string
+  assignedTo?: string
+}
+
+export type UpdateClientInput = CreateClientInput

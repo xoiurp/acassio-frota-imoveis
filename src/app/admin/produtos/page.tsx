@@ -1,27 +1,56 @@
+import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { listProducts } from '@/lib/repositories/products.repository'
+import { listCrmProducts } from '@/lib/repositories/products.repository'
+import { PRODUCT_STATUS_OPTIONS, PRODUCT_TYPE_OPTIONS } from '@/domain/product-form'
 import type { Product } from '@/types/product'
 
+function typeLabel(type: Product['type']): string {
+  return PRODUCT_TYPE_OPTIONS.find((option) => option.value === type)?.label ?? type
+}
+
+function statusLabel(status: Product['status']): string {
+  return PRODUCT_STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status
+}
+
 export default function AdminProductsPage() {
-  const products = listProducts()
+  const products = listCrmProducts()
 
   return (
     <>
-      <AdminPageHeader
-        eyebrow="/ Ofertas"
-        title="Produtos"
-        description="Produtos são ofertas editoriais/comerciais do corretor, como curadoria, off-market e consultoria de investimento."
-      />
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <AdminPageHeader
+          eyebrow="/ Ofertas"
+          title="Produtos"
+          description="Ofertas editoriais/comerciais do corretor: curadoria, off-market e consultoria. Cadastro e edição já validam no client; gravação real entra com o Firebase no Plano 4."
+        />
+        <Link
+          href="/admin/produtos/novo"
+          className="inline-flex w-fit shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] px-5 py-2.5 font-body text-sm font-medium text-white transition-opacity hover:opacity-90"
+        >
+          Novo produto
+        </Link>
+      </div>
       <AdminDataTable<Product>
         rows={products}
         getRowKey={(product) => product.id}
         columns={[
           { header: 'Produto', render: (product) => product.title },
           { header: 'Slug', render: (product) => product.slug },
-          { header: 'Tipo', render: (product) => product.type },
+          { header: 'Tipo', render: (product) => typeLabel(product.type) },
           { header: 'CTA', render: (product) => product.ctaLabel ?? '-' },
-          { header: 'Status', render: (product) => product.status },
+          { header: 'Status', render: (product) => statusLabel(product.status) },
+          {
+            header: 'Ações',
+            render: (product) => (
+              <Link
+                href={`/admin/produtos/${product.id}/editar`}
+                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+              >
+                Editar
+              </Link>
+            ),
+          },
         ]}
       />
     </>

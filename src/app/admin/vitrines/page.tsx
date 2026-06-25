@@ -1,28 +1,65 @@
+import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { SHOWCASES_SEED } from '@/lib/data/mock/showcases.seed'
+import { listCrmShowcases } from '@/lib/repositories/showcases.repository'
+import {
+  SHOWCASE_MODE_OPTIONS,
+  SHOWCASE_PLACEMENT_OPTIONS,
+  SHOWCASE_STATUS_OPTIONS,
+} from '@/domain/showcase-form'
 import type { Showcase } from '@/types/showcase'
 
+function modeLabel(mode: Showcase['type']): string {
+  return SHOWCASE_MODE_OPTIONS.find((option) => option.value === mode)?.label ?? mode
+}
+
+function placementLabel(placement: Showcase['placement']): string {
+  return SHOWCASE_PLACEMENT_OPTIONS.find((option) => option.value === placement)?.label ?? placement
+}
+
+function statusLabel(status: Showcase['status']): string {
+  return SHOWCASE_STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status
+}
+
 export default function AdminShowcasesPage() {
-  const showcases = SHOWCASES_SEED
+  const showcases = listCrmShowcases()
 
   return (
     <>
-      <AdminPageHeader
-        eyebrow="/ Editorial"
-        title="Vitrines"
-        description="Vitrines controlam blocos do site público, como destaques da home, regiões e listas editoriais."
-      />
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <AdminPageHeader
+          eyebrow="/ Editorial"
+          title="Vitrines"
+          description="Vitrines controlam blocos do site público: destaques da home, regiões e listas editoriais. Cadastro e edição já validam no client; gravação real entra com o Firebase no Plano 4."
+        />
+        <Link
+          href="/admin/vitrines/novo"
+          className="inline-flex w-fit shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] px-5 py-2.5 font-body text-sm font-medium text-white transition-opacity hover:opacity-90"
+        >
+          Nova vitrine
+        </Link>
+      </div>
       <AdminDataTable<Showcase>
         rows={showcases}
         getRowKey={(showcase) => showcase.id}
         columns={[
           { header: 'Título', render: (showcase) => showcase.title },
           { header: 'Slug', render: (showcase) => showcase.slug },
-          { header: 'Modo', render: (showcase) => showcase.type },
-          { header: 'Posição', render: (showcase) => showcase.placement },
+          { header: 'Modo', render: (showcase) => modeLabel(showcase.type) },
+          { header: 'Posição', render: (showcase) => placementLabel(showcase.placement) },
           { header: 'Itens', render: (showcase) => showcase.itemIds.length || 'dinâmico' },
-          { header: 'Status', render: (showcase) => showcase.status },
+          { header: 'Status', render: (showcase) => statusLabel(showcase.status) },
+          {
+            header: 'Ações',
+            render: (showcase) => (
+              <Link
+                href={`/admin/vitrines/${showcase.id}/editar`}
+                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+              >
+                Editar
+              </Link>
+            ),
+          },
         ]}
       />
     </>

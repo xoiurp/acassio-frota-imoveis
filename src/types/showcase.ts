@@ -19,3 +19,20 @@ export type Showcase = {
   createdAt: TimestampLike
   updatedAt: TimestampLike
 }
+
+/**
+ * Payload de criação/edição de vitrine. Para vitrines manuais, itemIds vem do
+ * formulário; filtros dinâmicos ficam para um editor dedicado no Plano 4.
+ */
+export type CreateShowcaseInput = {
+  title: string
+  description?: string
+  type: ShowcaseMode
+  status: EntityStatus
+  placement: ShowcasePlacement
+  itemType: ShowcaseItemType
+  itemIds: string[]
+  order: number
+}
+
+export type UpdateShowcaseInput = CreateShowcaseInput

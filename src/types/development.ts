@@ -29,3 +29,28 @@ export type Development = {
   createdAt: TimestampLike
   updatedAt: TimestampLike
 }
+
+/**
+ * Payload de criação/edição de lançamento. Imagens, plantas e relações ficam
+ * para a camada de persistência (Plano 4); aqui só os campos do formulário.
+ */
+export type CreateDevelopmentInput = {
+  title: string
+  code: string
+  developerName?: string
+  description: string
+  status: DevelopmentStatus
+  regionId: string
+  city: string
+  neighborhood: string
+  deliveryDate?: string
+  priceFrom?: number
+  areaFrom?: number
+  areaTo?: number
+  bedroomsFrom?: number
+  bedroomsTo?: number
+  unitsAvailable?: number
+  amenities: string[]
+}
+
+export type UpdateDevelopmentInput = CreateDevelopmentInput

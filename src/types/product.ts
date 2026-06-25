@@ -15,3 +15,16 @@ export type Product = {
   order: number
   seo?: SeoFields
 }
+
+/** Payload de criação/edição de produto (oferta editorial/comercial). */
+export type CreateProductInput = {
+  title: string
+  description: string
+  type: ProductType
+  status: EntityStatus
+  ctaLabel?: string
+  ctaUrl?: string
+  order: number
+}
+
+export type UpdateProductInput = CreateProductInput
