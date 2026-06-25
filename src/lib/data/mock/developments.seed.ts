@@ -1,0 +1,76 @@
+import type { Development } from '../../../types/development'
+
+const now = '2026-06-25T00:00:00.000Z'
+
+export const DEVELOPMENTS_SEED: Development[] = [
+  {
+    id: 'development-aurora-jurere',
+    slug: 'aurora-jurere-internacional',
+    code: 'LAN-1001',
+    title: 'Aurora Jurerê Internacional',
+    developerName: 'Incorporadora Aurora',
+    description:
+      'Empreendimento boutique em Jurerê Internacional com plantas amplas, rooftop e curadoria arquitetônica para alto padrão.',
+    status: 'published',
+    regionId: 'jurere',
+    city: 'Florianópolis',
+    neighborhood: 'Jurerê Internacional',
+    deliveryDate: '2028-03-01',
+    priceFrom: 2400000,
+    areaFrom: 124,
+    areaTo: 286,
+    bedroomsFrom: 2,
+    bedroomsTo: 4,
+    unitsAvailable: 18,
+    images: [
+      {
+        id: 'development-aurora-cover',
+        url: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
+        alt: 'Perspectiva do Aurora Jurerê Internacional',
+        order: 1,
+        isCover: true,
+      },
+    ],
+    floorPlans: [],
+    amenities: ['Rooftop', 'Piscina aquecida', 'Wine lounge', 'Bicicletário'],
+    relatedPropertyIds: [],
+    showcaseIds: ['jurere-featured'],
+    createdAt: now,
+    updatedAt: now,
+  },
+  {
+    id: 'development-atlantis-bc',
+    slug: 'atlantis-balneario-camboriu',
+    code: 'LAN-1002',
+    title: 'Atlantis Balneário Camboriú',
+    developerName: 'Atlantis Development',
+    description:
+      'Torre residencial de luxo em Balneário Camboriú com vista mar, lazer vertical e unidades de investimento patrimonial.',
+    status: 'published',
+    regionId: 'balneario-camboriu',
+    city: 'Balneário Camboriú',
+    neighborhood: 'Barra Sul',
+    deliveryDate: '2029-09-01',
+    priceFrom: 3900000,
+    areaFrom: 168,
+    areaTo: 420,
+    bedroomsFrom: 3,
+    bedroomsTo: 5,
+    unitsAvailable: 26,
+    images: [
+      {
+        id: 'development-atlantis-cover',
+        url: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
+        alt: 'Perspectiva do Atlantis Balneário Camboriú',
+        order: 1,
+        isCover: true,
+      },
+    ],
+    floorPlans: [],
+    amenities: ['Vista mar', 'Spa', 'Business lounge', 'Piscina panorâmica'],
+    relatedPropertyIds: [],
+    showcaseIds: ['balneario-featured'],
+    createdAt: now,
+    updatedAt: now,
+  },
+]

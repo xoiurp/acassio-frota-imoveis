@@ -1,0 +1,68 @@
+import Link from 'next/link'
+import { ADMIN_NAV_ITEMS } from '@/domain/admin-navigation'
+
+export function AdminShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-screen bg-[var(--color-smolka-secondary)] text-[var(--color-smolka-text)]">
+      <aside className="fixed inset-y-0 left-0 hidden w-72 border-r border-[var(--color-smolka-border)] bg-[var(--color-smolka-primary)] px-5 py-6 text-white lg:block">
+        <Link href="/" className="block">
+          <p className="font-body text-xs uppercase tracking-[0.3em] text-white/40">Smolka</p>
+          <h1 className="mt-1 font-display text-3xl font-light italic">CRM Admin</h1>
+        </Link>
+        <p className="mt-4 font-body text-sm leading-relaxed text-white/45">
+          Base read-only temporária para espelhar o futuro CRM imobiliário.
+        </p>
+
+        <nav className="mt-8 space-y-1">
+          {ADMIN_NAV_ITEMS.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              className="block rounded-[var(--radius-md)] px-3 py-3 transition-colors hover:bg-white/10"
+            >
+              <span className="font-body text-sm font-medium text-white/90">{item.label}</span>
+              <span className="mt-0.5 block font-body text-xs leading-snug text-white/35">
+                {item.description}
+              </span>
+            </Link>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="lg:pl-72">
+        <header className="sticky top-0 z-30 border-b border-[var(--color-smolka-border)] bg-[var(--color-smolka-secondary)]/90 px-5 py-4 backdrop-blur lg:px-8">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="font-body text-xs uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
+                / Admin Preview
+              </p>
+              <h2 className="font-display text-2xl font-light italic text-[var(--color-smolka-primary)]">
+                CRM imobiliário em preparação
+              </h2>
+            </div>
+            <Link
+              href="/"
+              className="inline-flex w-fit rounded-[var(--radius-md)] border border-[var(--color-smolka-border)] px-4 py-2 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:border-[var(--color-smolka-accent)] hover:text-[var(--color-smolka-accent)]"
+            >
+              Ver site público
+            </Link>
+          </div>
+
+          <nav className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
+            {ADMIN_NAV_ITEMS.map((item) => (
+              <Link
+                key={item.id}
+                href={item.href}
+                className="shrink-0 rounded-full border border-[var(--color-smolka-border)] px-3 py-1.5 font-body text-xs text-[var(--color-smolka-text-muted)]"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </header>
+
+        <main className="px-5 py-8 lg:px-8">{children}</main>
+      </div>
+    </div>
+  )
+}
