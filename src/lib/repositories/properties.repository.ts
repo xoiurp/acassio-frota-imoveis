@@ -1,7 +1,13 @@
 import { PROPERTIES_SEED } from '../data/mock/properties.seed'
 import { getPropertyCategoryBySlug } from './categories.repository'
 import { getRegionBySlug } from './regions.repository'
-import type { CrmProperty, PublicProperty, PublicPropertyFilters } from '../../types/property'
+import type {
+  CreatePropertyInput,
+  CrmProperty,
+  PublicProperty,
+  PublicPropertyFilters,
+  UpdatePropertyInput,
+} from '../../types/property'
 
 function toPublicProperty(property: CrmProperty): PublicProperty | null {
   if (property.status !== 'published') return null
@@ -105,6 +111,111 @@ export function listPropertiesByRegion(
 
 export function listPropertyStaticParams() {
   return publicProperties().map((property) => ({ slug: property.slug }))
+}
+
+/** Lista todos os imóveis do CRM (qualquer status), para o painel admin. */
+export function listCrmProperties(): CrmProperty[] {
+  return [...PROPERTIES_SEED]
+}
+
+/** Busca um imóvel do CRM pelo id, para a tela de edição. */
+export function getCrmPropertyById(id: string): CrmProperty | undefined {
+  return PROPERTIES_SEED.find((property) => property.id === id)
+}
+
+function slugifyTitle(title: string): string {
+  return title
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+}
+
+/**
+ * Monta o objeto CrmProperty que SERIA persistido a partir do payload do
+ * formulário. NÃO grava em lugar nenhum — Firestore/Storage entram no Plano 4.
+ * Retornar o objeto montado permite testar o mapeamento e mostrar um preview.
+ */
+export function buildCrmPropertyFromInput(
+  input: CreatePropertyInput,
+  options: { id?: string; existing?: CrmProperty } = {},
+): CrmProperty {
+  const now = new Date().toISOString()
+  const existing = options.existing
+  const id = options.id ?? existing?.id ?? `draft-${Date.now()}`
+
+  return {
+    id,
+    slug: existing?.slug ?? (slugifyTitle(input.title) || id),
+    code: input.code,
+    title: input.title,
+    subtitle: input.subtitle,
+    description: input.description,
+    shortDescription: input.shortDescription,
+    status: input.status,
+    purpose: input.purpose,
+    categoryId: input.categoryId,
+    regionId: input.regionId,
+    city: input.city,
+    neighborhood: input.neighborhood,
+    addressPublic: input.addressPublic,
+    addressPrivate: input.addressPrivate,
+    ownerId: existing?.ownerId,
+    price: input.price,
+    priceVisible: input.priceVisible,
+    condominiumPrice: input.condominiumPrice,
+    iptu: input.iptu,
+    bedrooms: input.bedrooms,
+    suites: input.suites,
+    bathrooms: input.bathrooms,
+    parkingSpaces: input.parkingSpaces,
+    areaPrivate: input.areaPrivate,
+    areaTotal: input.areaTotal,
+    amenities: input.amenities,
+    images: existing?.images ?? [],
+    featured: input.featured,
+    showcaseIds: existing?.showcaseIds ?? [],
+    seo: existing?.seo,
+    whatsappMessage: input.whatsappMessage,
+    createdAt: existing?.createdAt ?? now,
+    updatedAt: now,
+    publishedAt:
+      input.status === 'published' ? existing?.publishedAt ?? now : existing?.publishedAt,
+    createdBy: existing?.createdBy,
+    updatedBy: existing?.updatedBy,
+  }
+}
+
+export type MockPersistResult = {
+  persisted: false
+  reason: 'firebase-not-connected'
+  property: CrmProperty
+}
+
+/**
+ * "Cria" um imóvel — mockado. Valida o mapeamento e devolve o objeto que será
+ * gravado quando o Firebase existir, com persisted:false explícito.
+ */
+export function createPropertyMock(input: CreatePropertyInput): MockPersistResult {
+  return {
+    persisted: false,
+    reason: 'firebase-not-connected',
+    property: buildCrmPropertyFromInput(input),
+  }
+}
+
+/**
+ * "Atualiza" um imóvel — mockado. Preserva campos não-editáveis do registro
+ * existente (slug, imagens, autoria) e devolve o resultado sem persistir.
+ */
+export function updatePropertyMock(id: string, input: UpdatePropertyInput): MockPersistResult {
+  const existing = getCrmPropertyById(id)
+  return {
+    persisted: false,
+    reason: 'firebase-not-connected',
+    property: buildCrmPropertyFromInput(input, { id, existing }),
+  }
 }
 
 export { toPublicProperty }
