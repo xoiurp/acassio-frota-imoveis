@@ -1,0 +1,27 @@
+import { Navbar } from '@/components/layout/Navbar'
+import { Footer } from '@/components/layout/Footer'
+import { HeroSection } from '@/components/hero/HeroSection'
+import { RegionsSection } from '@/components/sections/RegionsSection'
+import { FeaturedListings } from '@/components/sections/FeaturedListings'
+import { FounderSection } from '@/components/sections/FounderSection'
+import { AwardsSection } from '@/components/sections/AwardsSection'
+import { TestimonialsSection } from '@/components/sections/TestimonialsSection'
+import { ContactSection } from '@/components/sections/ContactSection'
+
+export default function HomePage() {
+  return (
+    <>
+      <Navbar />
+      <main id="main-content">
+        <HeroSection />
+        <RegionsSection />
+        <FeaturedListings />
+        <FounderSection />
+        <AwardsSection />
+        <TestimonialsSection />
+        <ContactSection />
+      </main>
+      <Footer />
+    </>
+  )
+}
