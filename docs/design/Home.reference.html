@@ -1,0 +1,113 @@
+<!-- Referência de design (Claude Design) — Home Acássio Frota.
+     Projeto: fa9df3d4-6b6a-4b72-997f-0e3634c28771 / Home.dc.html
+     Formato DC: <sc-if>/<sc-for>/{{bindings}} + <script type=text/x-dc>.
+     Use como fonte da verdade visual (cores, espaçamentos, copy, lógica). -->
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{margin:0;font-family:'Hanken Grotesk',system-ui,sans-serif;background:#100F0E;}
+  @keyframes floatUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</helmet>
+
+<div style="background:#100F0E;color:#F4F1EA;overflow-x:hidden;">
+
+  <!-- HERO Wordmark (default). Fundo = vídeo praia Floripa golden hour (placeholder: gradiente). -->
+  <!-- Navbar: logo "ACÁSSIO FROTA" (Cormorant), links Imóveis/Lançamentos/Regiões▾/Sobre/Contato, pill WhatsApp {{phone}}. -->
+  <!-- Wordmark gigante "ACÁSSIO" 152px com text-clip gradiente azul-petróleo->claro; subtítulo "FROTA · IMÓVEIS" letter-spacing .6em. -->
+  <!-- Tagline uppercase: "O imóvel que você quer viver, com vista para o mar." -->
+  <!-- Search bar (showSearch): TIPO/QUARTOS/REGIÃO (selects) + botão dourado ⌕. -->
+  <!-- "Role para explorar ↓" no rodapé do hero. -->
+  <!-- Fundo gradiente do hero: linear-gradient(180deg,#c9b89c 0%,#d8c5a2 24%,#bfb98f 42%,#7fb3ab 60%,#5e9d96 78%,#e9e3d6 100%) + overlays radiais/escurecimento. -->
+
+  <!-- STAT STRIP (fundo #100F0E): 4 colunas com count-up:
+       +{{c1=8}} anos de experiência | +{{c2=500}} clientes atendidos | +{{c3=150}} empreendimentos | R$ 7,5 mi+ ticket de alto padrão.
+       Números em Cormorant 44px cor #B8893B (último em #F4F1EA). -->
+
+  <!-- OBJETIVO (fundo #100F0E, padding 80px 48px):
+       eyebrow "POR ONDE COMEÇAR" (#B8893B), h2 "Qual é o seu *objetivo* (italic dourado) com o imóvel?".
+       3 cards (#17140E, borda rgba(244,241,234,.08)), hover translateY(-5px)+borda dourada:
+       - ↗ "Quero investir" / "Oportunidades em lançamentos com potencial de valorização em diferentes regiões de Florianópolis." / CTA "Quero investir →"
+       - ⌂ "Quero gerar renda" / "Imóveis pensados para locação, short stay e alta demanda — com foco em rentabilidade." / "Quero renda →"
+       - ✦ "Quero morar" / "Casas e apartamentos selecionados para quem busca qualidade de vida e localização estratégica." / "Quero morar →"
+       Ícone em círculo 52px borda dourada. -->
+
+  <!-- OPORTUNIDADES (fundo CLARO #F4F2EC, texto #1c1813, padding 78px 48px):
+       header: eyebrow "SELEÇÃO CURADA", h2 "Oportunidades selecionadas" + botão outline "Ver todas →".
+       Grid 3 col de 6 cards (#fff, radius 16px): imagem 3:2 (radius 12px, margin 10px) com badge no topo-esq;
+       specs (ex.: "4 suítes · 4 vagas · 320 m²"), título (Cormorant 22px), localização, preço (700 19px, prefixo "a partir de " opcional) + botão circular dourado "→".
+       Dados de exemplo (substituir por imóveis reais publicados):
+       1) ALTO PADRÃO  "Cobertura Frente-Mar"  Balneário Camboriú · SC  "4 suítes · 4 vagas · 320 m²"  R$ 3,9 mi
+       2) EXCLUSIVO     "Casa em Jurerê"        Jurerê Internacional · SC "4 suítes · 6 vagas · 480 m²"  R$ 5,5 mi
+       3) LANÇAMENTO    "Upside Beach Studios"  Ponta das Canas · SC      "Studios · 17 m² · entrega 2028" a partir de R$ 216 mil
+       4) FRENTE-MAR    "Jardim Padre Rohr"     Santo Antônio de Lisboa   "3 suítes · 2 vagas · 191 m²"  R$ 1,37 mi
+       5) LANÇAMENTO    "Aurora Jurerê"         Jurerê Internacional · SC "2–4 dorm. · 124–286 m² · 2028" a partir de R$ 2,4 mi
+       6) CONDOMÍNIO    "Jardim Forquilhas"     São José · SC             "2 suítes · 86–121 m² · lazer" a partir de R$ 430 mil
+       Badges: ALTO PADRÃO (bg #fff/txt #1c1813), EXCLUSIVO (bg #B8893B/#fff), LANÇAMENTO (bg #1c1813/#fff). -->
+
+  <!-- MAPA / VALORIZAÇÃO (fundo #100F0E): grid 2col: mapa placeholder (pins dourados) | texto.
+       eyebrow "POR REGIÃO", h2 "Descubra imóveis com o melhor potencial de valorização.",
+       p "Mapeamos lançamentos e oportunidades por bairro, com análise de preço de custo, modelo SPE e demanda de short stay em Florianópolis e região.",
+       CTA dourado "Explorar por região →". -->
+
+  <!-- SOBRE ACÁSSIO (fundo #0C0B0A): grid 420px|1fr. Esq: foto editorial (placeholder gradiente). Dir:
+       eyebrow "SOBRE ACÁSSIO", h2 "Corretor focado em resultados e relações de confiança.",
+       p "Atuo em Florianópolis e região com lançamentos, alto padrão e imóveis para investimento, short stay e oportunidades com potencial de valorização. Meu objetivo é ajudar você a fazer uma escolha inteligente, alinhada ao seu momento de vida e aos seus objetivos.",
+       stats: +150 empreendimentos | +500 clientes | +8 anos.
+       Assinatura "Acássio Frota" (Cormorant italic 28px) + "CRECI-SC 62293-F". -->
+
+  <!-- CREATOR / INSTAGRAM (fundo #100F0E): grid 1fr|320px|1fr.
+       Esq: eyebrow "↗ ACOMPANHE NO INSTAGRAM", h2 "Conteúdo, bastidores e oportunidades direto do mercado.",
+       p sobre conteúdo, botão "Acompanhar @acassiofrota".
+       Centro: mockup de celular (moldura #1a1815 radius 36px) com header "acassiofrota" + grade 2x2 de posts (gradientes).
+       Dir: 4 creatorPoints (ícone círculo dourado + título + desc):
+       - ↗ "Lançamentos e oportunidades" / "Novidades em Florianópolis e região."
+       - % "Investimento e valorização" / "SPE, preço de custo e valorização na planta."
+       - ⌂ "Short stay e Airbnb" / "Imóveis com potencial de renda."
+       - ✦ "Bastidores reais" / "Visitas, obras e rotina no mercado imobiliário." -->
+
+  <!-- COMO FUNCIONA (fundo CLARO #F4F2EC): eyebrow "ATENDIMENTO CONSULTIVO", h2 "Como funciona o atendimento".
+       4 passos (número em círculo dourado + título Cormorant + desc):
+       1 "Entendimento do perfil" / "Entendo seu objetivo: morar, investir, rentabilizar ou diversificar patrimônio."
+       2 "Curadoria das opções" / "Apresento empreendimentos compatíveis com perfil, localização e orçamento."
+       3 "Análise da oportunidade" / "Você recebe informações completas sobre imóvel, modelo e potencial de retorno."
+       4 "Acompanhamento" / "Acompanho todo o processo com transparência e segurança até a decisão." -->
+
+  <!-- FAQ (fundo #100F0E, max 900px): h2 "Perguntas frequentes". Accordion (sinal +/–):
+       Q "Que tipos de imóveis o Acássio trabalha?" A "Lançamentos, alto padrão e imóveis para investimento, short stay e renda em Florianópolis e região."
+       Q "Como funciona a análise de valorização?" A "Avalio preço de custo, modelo SPE, localização e demanda (incluindo short stay) para estimar potencial de retorno antes de você decidir." (aberto por padrão)
+       Q "Vocês atendem fora de Florianópolis?" A "Sim — atendo toda a região, incluindo Balneário Camboriú, São José e Grande Florianópolis." -->
+
+  <!-- LEAD CAPTURE (fundo #0C0B0A): eyebrow "LISTA PRIORITÁRIA", h2 "Receba oportunidades antes de irem ao mercado.",
+       p "Lançamentos selecionados, pré-vendas e imóveis de alto padrão direto com o Acássio. Deixe só seu contato."
+       Toggle WhatsApp|E-mail (pill); input (placeholder "(48) 99999-9999" ou "seu@email.com") + botão dourado "Quero receber →".
+       Validação: e-mail regex; WhatsApp >=10 dígitos. Sucesso: card "Pronto! Você está na lista." Erros em #d98a6a.
+       Microcopy "Sem spam. Você pode sair da lista quando quiser." -->
+
+  <!-- CTA FINAL (gradiente dourado escuro): h2 "Quer encontrar o imóvel certo em Florianópolis?" + botão dourado "Falar no WhatsApp". -->
+
+  <!-- FOOTER (#0A0908): grid 1.4|1|1|1.2: marca + tagline | NAVEGAÇÃO (Imóveis/Lançamentos/Sobre/Contato) |
+       REGIÕES (Jurerê Internacional/Balneário Camboriú/Campeche/Santo Antônio de Lisboa) |
+       CONTATO ({{phone}} / contato@acassiofrota.com.br / Florianópolis · Santa Catarina / @acassiofrota).
+       Barra inferior: "© 2026 Acássio Frota. Todos os direitos reservados." | "CRECI-SC 62293-F". -->
+
+</div>
+</x-dc>
+
+<!-- LÓGICA (DCLogic):
+  props: heroMode enum[Wordmark|Founder] default Wordmark; showSearch bool default true; phone text default "(48) 99940-9000".
+  state: c1=8,c2=500,c3=150 (count-up de 0 ao montar, ease cubic, dur 1400ms); leadType whatsapp|email; leadValue; leadSent; leadError.
+  Paleta: bg #100F0E / #0C0B0A / #0A0908; claro #F4F2EC; card escuro #17140E; texto #F4F1EA (muted rgba(244,241,234,.5-.7)); dourado #B8893B (hover #CFA45A); texto claro #1c1813.
+  Fontes: Cormorant Garamond (display/serif, italic em destaques) + Hanken Grotesk (corpo/sans).
+-->
+</body>
+</html>
