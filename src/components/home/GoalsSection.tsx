@@ -37,14 +37,14 @@ const GOALS: Goal[] = [
 
 export function GoalsSection() {
   return (
-    <section style={{ background: '#100F0E', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <p
           style={{
             fontSize: 12,
             letterSpacing: '0.22em',
             textTransform: 'uppercase',
-            color: '#B8893B',
+            color: 'var(--gold)',
             marginBottom: 16,
           }}
         >
@@ -56,13 +56,13 @@ export function GoalsSection() {
             fontSize: 'clamp(28px, 4vw, 44px)',
             fontWeight: 500,
             lineHeight: 1.1,
-            color: '#F4F1EA',
+            color: 'var(--ink)',
             margin: '0 0 48px',
             maxWidth: 720,
           }}
         >
           Qual é o seu{' '}
-          <em style={{ color: '#B8893B', fontStyle: 'italic' }}>objetivo</em> com o imóvel?
+          <em style={{ color: 'var(--gold)', fontStyle: 'italic' }}>objetivo</em> com o imóvel?
         </h2>
 
         <div
@@ -77,8 +77,8 @@ export function GoalsSection() {
             <Link
               key={goal.title}
               href={goal.href}
-              className="group block rounded-2xl border border-[rgba(244,241,234,0.08)] transition-all duration-300 hover:-translate-y-[5px] hover:border-[#B8893B]"
-              style={{ background: '#17140E', padding: 32, textDecoration: 'none' }}
+              className="group block rounded-2xl border border-[#DDE2E2] transition-all duration-300 hover:-translate-y-[5px] hover:border-[#1F4E5F]"
+              style={{ background: 'var(--surface)', padding: 32, textDecoration: 'none' }}
             >
               <span
                 style={{
@@ -88,8 +88,8 @@ export function GoalsSection() {
                   width: 52,
                   height: 52,
                   borderRadius: 999,
-                  border: '1px solid #B8893B',
-                  color: '#B8893B',
+                  border: '1px solid var(--home-primary)',
+                  color: 'var(--home-primary)',
                   fontSize: 22,
                   marginBottom: 24,
                 }}
@@ -101,7 +101,7 @@ export function GoalsSection() {
                   fontFamily: 'var(--font-cormorant)',
                   fontSize: 24,
                   fontWeight: 600,
-                  color: '#F4F1EA',
+                  color: 'var(--ink)',
                   margin: '0 0 12px',
                 }}
               >
@@ -111,7 +111,7 @@ export function GoalsSection() {
                 style={{
                   fontSize: 15,
                   lineHeight: 1.6,
-                  color: 'rgba(244,241,234,0.6)',
+                  color: 'var(--home-muted)',
                   margin: '0 0 24px',
                 }}
               >
@@ -122,7 +122,7 @@ export function GoalsSection() {
                   fontSize: 14,
                   fontWeight: 600,
                   letterSpacing: '0.02em',
-                  color: '#B8893B',
+                  color: 'var(--home-primary)',
                 }}
               >
                 {goal.cta}

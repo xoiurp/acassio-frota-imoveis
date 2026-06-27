@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ACASSIO } from '@/lib/constants'
 
-const GOLD = '#B8893B'
+const GOLD = 'var(--gold)'
 
 const POINTS = [
   {
@@ -27,15 +27,15 @@ const POINTS = [
 ]
 
 const POST_GRADIENTS = [
-  'linear-gradient(135deg, #2d5751 0%, #17140E 100%)',
-  'linear-gradient(135deg, #b9ac95 0%, #5e9d96 100%)',
-  'linear-gradient(135deg, #B8893B 0%, #17140E 100%)',
-  'linear-gradient(135deg, #1b2c2a 0%, #c9b89c 100%)',
+  'linear-gradient(135deg, #2d5751 0%, #15323D 100%)',
+  'linear-gradient(135deg, #C7D6D6 0%, #5e9d96 100%)',
+  'linear-gradient(135deg, #AD8246 0%, #15323D 100%)',
+  'linear-gradient(135deg, #1b2c2a 0%, #DCE6E6 100%)',
 ]
 
 export function CreatorSection() {
   return (
-    <section style={{ background: '#100F0E', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div
         className="creator-grid"
         style={{
@@ -66,7 +66,7 @@ export function CreatorSection() {
               fontSize: 'clamp(26px, 3.4vw, 38px)',
               fontWeight: 500,
               lineHeight: 1.14,
-              color: '#F4F1EA',
+              color: 'var(--ink)',
               margin: '0 0 20px',
             }}
           >
@@ -76,7 +76,7 @@ export function CreatorSection() {
             style={{
               fontSize: 15,
               lineHeight: 1.7,
-              color: 'rgba(244,241,234,0.6)',
+              color: 'var(--home-muted)',
               margin: '0 0 28px',
             }}
           >
@@ -89,8 +89,8 @@ export function CreatorSection() {
             rel="noopener noreferrer"
             style={{
               display: 'inline-block',
-              background: GOLD,
-              color: '#100F0E',
+              background: 'var(--home-primary)',
+              color: '#F4F1EA',
               padding: '14px 26px',
               borderRadius: 999,
               fontSize: 14,
@@ -106,10 +106,10 @@ export function CreatorSection() {
         <div
           className="creator-phone"
           style={{
-            background: '#1a1815',
+            background: 'var(--footer-bg)',
             borderRadius: 36,
             padding: 14,
-            border: '1px solid rgba(244,241,234,0.08)',
+            border: '1px solid rgba(255,255,255,0.08)',
             justifySelf: 'center',
             width: '100%',
             maxWidth: 300,
@@ -117,7 +117,7 @@ export function CreatorSection() {
         >
           <div
             style={{
-              background: '#100F0E',
+              background: 'var(--primary-900)',
               borderRadius: 24,
               overflow: 'hidden',
             }}
@@ -128,7 +128,7 @@ export function CreatorSection() {
                 alignItems: 'center',
                 gap: 10,
                 padding: '16px',
-                borderBottom: '1px solid rgba(244,241,234,0.06)',
+                borderBottom: '1px solid rgba(255,255,255,0.06)',
               }}
             >
               <span
@@ -136,7 +136,7 @@ export function CreatorSection() {
                   width: 34,
                   height: 34,
                   borderRadius: 999,
-                  background: 'linear-gradient(135deg, #B8893B, #5e9d96)',
+                  background: 'linear-gradient(135deg, #AD8246, #7AA9B0)',
                   flexShrink: 0,
                 }}
               />
@@ -171,8 +171,8 @@ export function CreatorSection() {
                   width: 44,
                   height: 44,
                   borderRadius: 999,
-                  border: '1px solid #B8893B',
-                  color: '#B8893B',
+                  border: '1px solid var(--home-primary)',
+                  color: 'var(--home-primary)',
                   fontSize: 18,
                   flexShrink: 0,
                 }}
@@ -184,13 +184,13 @@ export function CreatorSection() {
                   style={{
                     fontSize: 15,
                     fontWeight: 600,
-                    color: '#F4F1EA',
+                    color: 'var(--ink)',
                     margin: '2px 0 4px',
                   }}
                 >
                   {point.title}
                 </h3>
-                <p style={{ fontSize: 13, lineHeight: 1.5, color: 'rgba(244,241,234,0.55)', margin: 0 }}>
+                <p style={{ fontSize: 13, lineHeight: 1.5, color: 'var(--home-muted)', margin: 0 }}>
                   {point.desc}
                 </p>
               </div>

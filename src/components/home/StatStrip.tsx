@@ -55,7 +55,7 @@ export function StatStrip() {
   }, [])
 
   return (
-    <section style={{ background: '#100F0E', padding: '64px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--surface)', padding: '64px clamp(20px, 5vw, 48px)' }}>
       <div
         ref={ref}
         style={{
@@ -75,7 +75,7 @@ export function StatStrip() {
                 fontSize: 44,
                 fontWeight: 600,
                 lineHeight: 1.05,
-                color: stat.highlight ? '#B8893B' : '#F4F1EA',
+                color: stat.highlight ? 'var(--home-primary)' : 'var(--ink)',
               }}
             >
               {formatValue(stat.target * progress, stat)}
@@ -85,7 +85,7 @@ export function StatStrip() {
                 marginTop: 8,
                 fontSize: 13,
                 letterSpacing: '0.04em',
-                color: 'rgba(244,241,234,0.55)',
+                color: 'var(--home-muted)',
               }}
             >
               {stat.label}

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-const GOLD = '#B8893B'
+const GOLD = 'var(--gold)'
 
 const PINS = [
   { top: '24%', left: '30%' },
@@ -12,7 +12,7 @@ const PINS = [
 
 export function ValorizationSection() {
   return (
-    <section style={{ background: '#100F0E', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div
         className="valorization-grid"
         style={{
@@ -31,9 +31,9 @@ export function ValorizationSection() {
             aspectRatio: '4 / 3',
             borderRadius: 18,
             overflow: 'hidden',
-            border: '1px solid rgba(244,241,234,0.08)',
+            border: '1px solid var(--line)',
             background:
-              'radial-gradient(120% 120% at 30% 20%, #1b2c2a 0%, #141312 60%, #0d0c0b 100%)',
+              'radial-gradient(120% 120% at 30% 20%, #DCE6E6 0%, #C7D6D6 100%)',
           }}
         >
           <div
@@ -41,25 +41,30 @@ export function ValorizationSection() {
               position: 'absolute',
               inset: 0,
               backgroundImage:
-                'linear-gradient(rgba(244,241,234,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(244,241,234,0.04) 1px, transparent 1px)',
+                'linear-gradient(rgba(24,42,51,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(24,42,51,0.06) 1px, transparent 1px)',
               backgroundSize: '44px 44px',
             }}
           />
-          {PINS.map((pin, i) => (
-            <span
-              key={i}
-              style={{
-                position: 'absolute',
-                top: pin.top,
-                left: pin.left,
-                width: 14,
-                height: 14,
-                borderRadius: 999,
-                background: GOLD,
-                boxShadow: `0 0 0 6px rgba(184,137,59,0.18)`,
-              }}
-            />
-          ))}
+          {PINS.map((pin, i) => {
+            const isPrimary = i % 2 === 0
+            return (
+              <span
+                key={i}
+                style={{
+                  position: 'absolute',
+                  top: pin.top,
+                  left: pin.left,
+                  width: 14,
+                  height: 14,
+                  borderRadius: 999,
+                  background: isPrimary ? 'var(--home-primary)' : 'var(--gold)',
+                  boxShadow: isPrimary
+                    ? '0 0 0 6px rgba(31,78,95,0.18)'
+                    : '0 0 0 6px rgba(173,130,70,0.18)',
+                }}
+              />
+            )
+          })}
         </div>
 
         <div>
@@ -80,7 +85,7 @@ export function ValorizationSection() {
               fontSize: 'clamp(28px, 4vw, 42px)',
               fontWeight: 500,
               lineHeight: 1.12,
-              color: '#F4F1EA',
+              color: 'var(--ink)',
               margin: '0 0 20px',
             }}
           >
@@ -90,7 +95,7 @@ export function ValorizationSection() {
             style={{
               fontSize: 16,
               lineHeight: 1.7,
-              color: 'rgba(244,241,234,0.65)',
+              color: 'var(--home-muted)',
               margin: '0 0 32px',
               maxWidth: 520,
             }}
@@ -102,8 +107,8 @@ export function ValorizationSection() {
             href="/busca"
             style={{
               display: 'inline-block',
-              background: GOLD,
-              color: '#100F0E',
+              background: 'var(--home-primary)',
+              color: '#F4F1EA',
               padding: '14px 26px',
               borderRadius: 999,
               fontSize: 14,

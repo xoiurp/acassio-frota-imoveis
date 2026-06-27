@@ -1,5 +1,5 @@
-const GOLD = '#B8893B'
-const DARK = '#1c1813'
+const GOLD = 'var(--gold)'
+const DARK = 'var(--ink)'
 
 const STEPS = [
   {
@@ -26,7 +26,7 @@ const STEPS = [
 
 export function ProcessSection() {
   return (
-    <section style={{ background: '#F4F2EC', color: DARK, padding: '78px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--surface)', color: DARK, padding: '78px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <p
           style={{
@@ -69,8 +69,8 @@ export function ProcessSection() {
                   width: 52,
                   height: 52,
                   borderRadius: 999,
-                  border: `1px solid ${GOLD}`,
-                  color: GOLD,
+                  border: `1px solid var(--home-primary)`,
+                  color: 'var(--home-primary)',
                   fontFamily: 'var(--font-cormorant)',
                   fontSize: 22,
                   fontWeight: 600,
@@ -89,7 +89,7 @@ export function ProcessSection() {
               >
                 {step.title}
               </h3>
-              <p style={{ fontSize: 14, lineHeight: 1.6, color: 'rgba(28,24,19,0.6)', margin: 0 }}>
+              <p style={{ fontSize: 14, lineHeight: 1.6, color: 'var(--home-muted)', margin: 0 }}>
                 {step.desc}
               </p>
             </div>

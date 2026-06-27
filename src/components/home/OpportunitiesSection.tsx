@@ -12,8 +12,8 @@ export type OpportunityCard = {
   price: string
 }
 
-const GOLD = '#B8893B'
-const DARK = '#1c1813'
+const GOLD = 'var(--gold)'
+const DARK = 'var(--ink)'
 
 function badgeStyle(variant: OpportunityCard['badgeVariant']): React.CSSProperties {
   const base: React.CSSProperties = {
@@ -28,14 +28,14 @@ function badgeStyle(variant: OpportunityCard['badgeVariant']): React.CSSProperti
     textTransform: 'uppercase',
   }
   if (variant === 'alto') {
-    return { ...base, background: '#fff', color: DARK }
+    return { ...base, background: 'var(--surface)', color: DARK, border: '1px solid var(--line)' }
   }
   return { ...base, background: DARK, color: '#fff' }
 }
 
 export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
   return (
-    <section style={{ background: '#F4F2EC', color: DARK, padding: '78px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--surface)', color: DARK, padding: '78px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <div
           className="opportunities-header"
@@ -75,7 +75,7 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
           <Link
             href="/busca"
             style={{
-              border: `1px solid rgba(28,24,19,0.25)`,
+              border: `1px solid var(--line)`,
               borderRadius: 999,
               padding: '12px 22px',
               fontSize: 14,
@@ -90,7 +90,7 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
         </div>
 
         {cards.length === 0 ? (
-          <p style={{ color: 'rgba(28,24,19,0.6)', fontSize: 15 }}>
+          <p style={{ color: 'var(--home-muted)', fontSize: 15 }}>
             Em breve, novas oportunidades selecionadas.
           </p>
         ) : (
@@ -108,7 +108,8 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
                 href={`/imovel/${card.slug}`}
                 className="group block overflow-hidden transition-transform duration-300 hover:-translate-y-[4px]"
                 style={{
-                  background: '#fff',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--line)',
                   borderRadius: 16,
                   textDecoration: 'none',
                   color: DARK,
@@ -122,7 +123,7 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
                       borderRadius: 12,
                       overflow: 'hidden',
                       background:
-                        'linear-gradient(135deg, #d8cdbb 0%, #b9ac95 100%)',
+                        'linear-gradient(135deg, #DCE6E6 0%, #C7D6D6 100%)',
                     }}
                   >
                     {card.image ? (
@@ -143,7 +144,7 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
                     style={{
                       fontSize: 12,
                       letterSpacing: '0.04em',
-                      color: 'rgba(28,24,19,0.55)',
+                      color: 'var(--home-muted)',
                       margin: '0 0 10px',
                     }}
                   >
@@ -163,7 +164,7 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
                   <p
                     style={{
                       fontSize: 13,
-                      color: 'rgba(28,24,19,0.6)',
+                      color: 'var(--home-muted)',
                       margin: '0 0 18px',
                     }}
                   >
@@ -177,7 +178,7 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
                       gap: 12,
                     }}
                   >
-                    <span style={{ fontSize: 19, fontWeight: 700 }}>{card.price}</span>
+                    <span style={{ fontSize: 19, fontWeight: 700, color: 'var(--home-primary)' }}>{card.price}</span>
                     <span
                       style={{
                         display: 'flex',
@@ -186,8 +187,8 @@ export function OpportunitiesSection({ cards }: { cards: OpportunityCard[] }) {
                         width: 38,
                         height: 38,
                         borderRadius: 999,
-                        background: GOLD,
-                        color: '#100F0E',
+                        background: 'var(--home-primary)',
+                        color: '#F4F1EA',
                         fontSize: 16,
                         flexShrink: 0,
                       }}

@@ -1,6 +1,6 @@
 import { ACASSIO } from '@/lib/constants'
 
-const GOLD = '#B8893B'
+const GOLD = 'var(--gold)'
 
 const STATS = [
   { value: '+150', label: 'empreendimentos' },
@@ -10,7 +10,7 @@ const STATS = [
 
 export function AboutAcassio() {
   return (
-    <section style={{ background: '#0C0B0A', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--surface)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div
         className="about-grid"
         style={{
@@ -28,8 +28,8 @@ export function AboutAcassio() {
             aspectRatio: '3 / 4',
             borderRadius: 18,
             background:
-              'linear-gradient(160deg, #2a2620 0%, #17140E 55%, #0d0c0b 100%)',
-            border: '1px solid rgba(244,241,234,0.08)',
+              'linear-gradient(160deg, #1F4E5F 0%, #15323D 100%)',
+            border: '1px solid var(--line)',
           }}
         />
 
@@ -51,7 +51,7 @@ export function AboutAcassio() {
               fontSize: 'clamp(28px, 4vw, 42px)',
               fontWeight: 500,
               lineHeight: 1.12,
-              color: '#F4F1EA',
+              color: 'var(--ink)',
               margin: '0 0 20px',
             }}
           >
@@ -61,7 +61,7 @@ export function AboutAcassio() {
             style={{
               fontSize: 16,
               lineHeight: 1.7,
-              color: 'rgba(244,241,234,0.65)',
+              color: 'var(--home-muted)',
               margin: '0 0 36px',
               maxWidth: 600,
             }}
@@ -86,19 +86,19 @@ export function AboutAcassio() {
                     fontFamily: 'var(--font-cormorant)',
                     fontSize: 34,
                     fontWeight: 600,
-                    color: '#B8893B',
+                    color: 'var(--home-primary)',
                   }}
                 >
                   {stat.value}
                 </div>
-                <div style={{ fontSize: 13, color: 'rgba(244,241,234,0.55)' }}>{stat.label}</div>
+                <div style={{ fontSize: 13, color: 'var(--home-muted)' }}>{stat.label}</div>
               </div>
             ))}
           </div>
 
           <div
             style={{
-              borderTop: '1px solid rgba(244,241,234,0.1)',
+              borderTop: '1px solid var(--line)',
               paddingTop: 24,
             }}
           >
@@ -107,12 +107,12 @@ export function AboutAcassio() {
                 fontFamily: 'var(--font-cormorant)',
                 fontStyle: 'italic',
                 fontSize: 28,
-                color: '#F4F1EA',
+                color: 'var(--ink)',
               }}
             >
               {ACASSIO.name}
             </div>
-            <div style={{ fontSize: 13, color: 'rgba(244,241,234,0.5)', marginTop: 4 }}>
+            <div style={{ fontSize: 13, color: 'var(--home-muted)', marginTop: 4 }}>
               {ACASSIO.creci}
             </div>
           </div>

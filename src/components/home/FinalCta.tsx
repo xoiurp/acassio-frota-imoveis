@@ -1,3 +1,5 @@
+'use client'
+
 import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import { ACASSIO } from '@/lib/constants'
@@ -7,7 +9,7 @@ export function FinalCta() {
     <section
       style={{
         background:
-          'linear-gradient(135deg, #5C4A1E 0%, #8a6526 38%, #B8893B 100%)',
+          'linear-gradient(135deg, #15323D 0%, #1F4E5F 50%, #15323D 100%)',
         padding: '88px clamp(20px, 5vw, 48px)',
       }}
     >
@@ -18,7 +20,7 @@ export function FinalCta() {
             fontSize: 'clamp(30px, 4.4vw, 52px)',
             fontWeight: 500,
             lineHeight: 1.08,
-            color: '#100F0E',
+            color: '#FFFFFF',
             margin: '0 0 32px',
           }}
         >
@@ -34,14 +36,17 @@ export function FinalCta() {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 10,
-            background: '#100F0E',
-            color: '#F4F1EA',
+            background: '#FFFFFF',
+            color: 'var(--home-primary)',
             padding: '16px 30px',
             borderRadius: 999,
             fontSize: 15,
             fontWeight: 600,
             textDecoration: 'none',
+            transition: 'background 0.2s ease',
           }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = '#E6CC9A')}
+          onMouseLeave={(e) => (e.currentTarget.style.background = '#FFFFFF')}
         >
           <MessageCircle size={18} strokeWidth={2.2} />
           Falar no WhatsApp

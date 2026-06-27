@@ -6,7 +6,7 @@ import { Search } from 'lucide-react'
 
 type Option = { slug: string; name: string }
 
-const GOLD = '#B8893B'
+const PRIMARY = 'var(--home-primary)'
 const BORDER = 'rgba(244,241,234,0.16)'
 
 const selectStyle: React.CSSProperties = {
@@ -121,16 +121,16 @@ export function HeroSearch({
           minWidth: 50,
           borderRadius: 10,
           border: 'none',
-          background: GOLD,
-          color: '#100F0E',
+          background: PRIMARY,
+          color: '#F4F1EA',
           cursor: 'pointer',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           transition: 'background 0.25s ease',
         }}
-        onMouseEnter={(e) => (e.currentTarget.style.background = '#CFA45A')}
-        onMouseLeave={(e) => (e.currentTarget.style.background = GOLD)}
+        onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--primary-hover)')}
+        onMouseLeave={(e) => (e.currentTarget.style.background = PRIMARY)}
       >
         <Search size={20} strokeWidth={2.2} />
       </button>

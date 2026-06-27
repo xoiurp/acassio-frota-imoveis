@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { ACASSIO } from '@/lib/constants'
 
-const muted = 'rgba(244,241,234,0.55)'
+const muted = 'rgba(255,255,255,0.55)'
 
 const NAV = [
   { label: 'Imóveis', href: '/busca' },
@@ -24,7 +24,7 @@ function ColTitle({ children }: { children: React.ReactNode }) {
         fontSize: 11,
         letterSpacing: '0.18em',
         textTransform: 'uppercase',
-        color: 'rgba(244,241,234,0.4)',
+        color: 'rgba(255,255,255,0.4)',
         margin: '0 0 18px',
       }}
     >
@@ -43,7 +43,7 @@ const linkStyle: React.CSSProperties = {
 
 export function AcassioFooter() {
   return (
-    <footer style={{ background: '#0A0908', padding: '72px clamp(20px, 5vw, 48px) 0' }}>
+    <footer style={{ background: 'var(--footer-bg)', padding: '72px clamp(20px, 5vw, 48px) 0' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <div
           className="footer-grid"
@@ -61,11 +61,11 @@ export function AcassioFooter() {
                 fontSize: 22,
                 fontWeight: 600,
                 letterSpacing: '0.1em',
-                color: '#F4F1EA',
+                color: 'rgba(255,255,255,0.92)',
                 marginBottom: 16,
               }}
             >
-              ACÁSSIO FROTA
+              ACÁSSIO <span style={{ color: 'var(--gold)' }}>FROTA</span>
             </div>
             <p style={{ fontSize: 14, lineHeight: 1.7, color: muted, maxWidth: 280, margin: 0 }}>
               Lançamentos, alto padrão e oportunidades de investimento em Florianópolis e região.
@@ -96,7 +96,7 @@ export function AcassioFooter() {
               href={ACASSIO.whatsappUrl('Olá Acássio! Vim pelo site.')}
               target="_blank"
               rel="noopener noreferrer"
-              style={linkStyle}
+              style={{ ...linkStyle, color: 'var(--gold)' }}
             >
               {ACASSIO.phone}
             </Link>
@@ -118,14 +118,14 @@ export function AcassioFooter() {
         <div
           className="footer-bottom"
           style={{
-            borderTop: '1px solid rgba(244,241,234,0.08)',
+            borderTop: '1px solid rgba(255,255,255,0.08)',
             padding: '24px 0 36px',
             display: 'flex',
             justifyContent: 'space-between',
             gap: 16,
             flexWrap: 'wrap',
             fontSize: 13,
-            color: 'rgba(244,241,234,0.4)',
+            color: 'rgba(255,255,255,0.4)',
           }}
         >
           <span>© 2026 Acássio Frota. Todos os direitos reservados.</span>

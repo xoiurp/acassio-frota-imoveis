@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 
-const GOLD = '#B8893B'
 const ERROR = '#d98a6a'
 
 type LeadType = 'whatsapp' | 'email'
@@ -42,14 +41,14 @@ export function LeadCapture() {
   }
 
   return (
-    <section style={{ background: '#0C0B0A', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--home-primary)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 720, margin: '0 auto', textAlign: 'center' }}>
         <p
           style={{
             fontSize: 12,
             letterSpacing: '0.22em',
             textTransform: 'uppercase',
-            color: GOLD,
+            color: '#E6CC9A',
             marginBottom: 16,
           }}
         >
@@ -61,7 +60,7 @@ export function LeadCapture() {
             fontSize: 'clamp(28px, 4vw, 42px)',
             fontWeight: 500,
             lineHeight: 1.1,
-            color: '#F4F1EA',
+            color: '#FFFFFF',
             margin: '0 0 18px',
           }}
         >
@@ -71,7 +70,7 @@ export function LeadCapture() {
           style={{
             fontSize: 16,
             lineHeight: 1.7,
-            color: 'rgba(244,241,234,0.6)',
+            color: 'rgba(255,255,255,0.8)',
             margin: '0 auto 32px',
             maxWidth: 540,
           }}
@@ -83,11 +82,11 @@ export function LeadCapture() {
         {sent ? (
           <div
             style={{
-              background: '#17140E',
-              border: `1px solid ${GOLD}`,
+              background: 'var(--primary-900)',
+              border: `1px solid rgba(255,255,255,0.25)`,
               borderRadius: 14,
               padding: '28px 24px',
-              color: '#F4F1EA',
+              color: '#FFFFFF',
             }}
           >
             <p style={{ fontFamily: 'var(--font-cormorant)', fontSize: 24, margin: 0 }}>
@@ -100,8 +99,8 @@ export function LeadCapture() {
             <div
               style={{
                 display: 'inline-flex',
-                background: 'rgba(16,15,14,0.6)',
-                border: '1px solid rgba(244,241,234,0.12)',
+                background: 'rgba(255,255,255,0.12)',
+                border: '1px solid rgba(255,255,255,0.25)',
                 borderRadius: 999,
                 padding: 4,
                 marginBottom: 18,
@@ -119,8 +118,8 @@ export function LeadCapture() {
                     cursor: 'pointer',
                     fontSize: 13,
                     fontWeight: 600,
-                    background: type === t ? GOLD : 'transparent',
-                    color: type === t ? '#100F0E' : 'rgba(244,241,234,0.7)',
+                    background: type === t ? '#FFFFFF' : 'transparent',
+                    color: type === t ? 'var(--home-primary)' : 'rgba(255,255,255,0.7)',
                     transition: 'background 0.2s ease, color 0.2s ease',
                   }}
                 >
@@ -144,11 +143,11 @@ export function LeadCapture() {
                 aria-label={type === 'email' ? 'Seu e-mail' : 'Seu WhatsApp'}
                 style={{
                   flex: 1,
-                  background: 'rgba(16,15,14,0.6)',
-                  border: `1px solid ${error ? ERROR : 'rgba(244,241,234,0.16)'}`,
+                  background: 'rgba(255,255,255,0.12)',
+                  border: `1px solid ${error ? ERROR : 'rgba(255,255,255,0.3)'}`,
                   borderRadius: 10,
                   padding: '14px 18px',
-                  color: '#F4F1EA',
+                  color: '#FFFFFF',
                   fontSize: 15,
                   fontFamily: 'var(--font-hanken)',
                   outline: 'none',
@@ -157,8 +156,8 @@ export function LeadCapture() {
               <button
                 type="submit"
                 style={{
-                  background: GOLD,
-                  color: '#100F0E',
+                  background: '#FFFFFF',
+                  color: 'var(--home-primary)',
                   border: 'none',
                   borderRadius: 10,
                   padding: '14px 24px',
@@ -166,7 +165,10 @@ export function LeadCapture() {
                   fontWeight: 600,
                   cursor: 'pointer',
                   whiteSpace: 'nowrap',
+                  transition: 'background 0.2s ease',
                 }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = '#E6CC9A')}
+                onMouseLeave={(e) => (e.currentTarget.style.background = '#FFFFFF')}
               >
                 Quero receber →
               </button>
@@ -176,7 +178,7 @@ export function LeadCapture() {
               <p style={{ color: ERROR, fontSize: 13, margin: '12px 0 0' }}>{error}</p>
             )}
 
-            <p style={{ fontSize: 12, color: 'rgba(244,241,234,0.4)', margin: '18px 0 0' }}>
+            <p style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)', margin: '18px 0 0' }}>
               Sem spam. Você pode sair da lista quando quiser.
             </p>
           </form>

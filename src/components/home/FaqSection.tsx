@@ -2,8 +2,6 @@
 
 import { useState } from 'react'
 
-const GOLD = '#B8893B'
-
 const FAQS = [
   {
     q: 'Que tipos de imóveis o Acássio trabalha?',
@@ -23,7 +21,7 @@ export function FaqSection() {
   const [open, setOpen] = useState<number | null>(1)
 
   return (
-    <section style={{ background: '#100F0E', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 900, margin: '0 auto' }}>
         <h2
           style={{
@@ -31,18 +29,18 @@ export function FaqSection() {
             fontSize: 'clamp(28px, 4vw, 44px)',
             fontWeight: 500,
             lineHeight: 1.05,
-            color: '#F4F1EA',
+            color: 'var(--ink)',
             margin: '0 0 40px',
           }}
         >
           Perguntas frequentes
         </h2>
 
-        <div style={{ borderTop: '1px solid rgba(244,241,234,0.1)' }}>
+        <div style={{ borderTop: '1px solid var(--line)' }}>
           {FAQS.map((faq, i) => {
             const isOpen = open === i
             return (
-              <div key={faq.q} style={{ borderBottom: '1px solid rgba(244,241,234,0.1)' }}>
+              <div key={faq.q} style={{ borderBottom: '1px solid var(--line)' }}>
                 <button
                   type="button"
                   onClick={() => setOpen(isOpen ? null : i)}
@@ -58,14 +56,14 @@ export function FaqSection() {
                     border: 'none',
                     cursor: 'pointer',
                     textAlign: 'left',
-                    color: '#F4F1EA',
+                    color: 'var(--ink)',
                     fontFamily: 'var(--font-cormorant)',
                     fontSize: 'clamp(18px, 2.2vw, 22px)',
                     fontWeight: 600,
                   }}
                 >
                   <span>{faq.q}</span>
-                  <span style={{ color: GOLD, fontSize: 26, lineHeight: 1, flexShrink: 0 }}>
+                  <span style={{ color: 'var(--home-primary)', fontSize: 26, lineHeight: 1, flexShrink: 0 }}>
                     {isOpen ? '–' : '+'}
                   </span>
                 </button>
@@ -80,7 +78,7 @@ export function FaqSection() {
                     style={{
                       fontSize: 15,
                       lineHeight: 1.7,
-                      color: 'rgba(244,241,234,0.6)',
+                      color: 'var(--home-muted)',
                       margin: 0,
                       padding: '0 0 24px',
                       maxWidth: 720,

@@ -123,6 +123,29 @@
   /* Layout tokens */
   --section-padding-y: 7.5rem;
   --section-padding-x: 2rem;
+
+  /*
+   * Bruma Litorânea — paleta clara da home.
+   * NOTA: --primary e --muted da paleta colidiriam com os tokens shadcn
+   * já definidos acima (usados por button/badge/dialog em todo o app).
+   * Para não recolorir outras páginas, expomos esses dois apenas via aliases
+   * próprios (--home-primary / --home-muted) e mantemos os shadcn intactos.
+   */
+  --bg: #EEF0EF;
+  --surface: #FFFFFF;
+  --surface-2: #FBFCFC;
+  --ink: #182A33;
+  --home-muted: #5B6770;
+  --muted-2: #76828A;
+  --home-primary: #1F4E5F;
+  --primary-hover: #2A6275;
+  --primary-900: #15323D;
+  --gold: #AD8246;
+  --gold-on-dark: #C79A52;
+  --line: #DDE2E2;
+  --line-2: #E4E9E9;
+  --line-3: #D7DDDD;
+  --footer-bg: #142730;
 }
 
 @media (max-width: 768px) {
