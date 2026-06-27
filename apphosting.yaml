@@ -3,8 +3,9 @@ runConfig:
   maxInstances: 2
 
 env:
+  # apiKey do Firebase é pública por natureza (proteção vem das Rules) → value, não secret
   - variable: NEXT_PUBLIC_FIREBASE_API_KEY
-    secret: NEXT_PUBLIC_FIREBASE_API_KEY
+    value: AIzaSyC7qVz5dkOE8XOk-kKmXxFwnH2pBsHrXes
   - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
     value: acassiofrotaimoveis.firebaseapp.com
   - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
@@ -15,3 +16,16 @@ env:
     value: "417123827585"
   - variable: NEXT_PUBLIC_FIREBASE_APP_ID
     value: "1:417123827585:web:7151424345fcb155a5f280"
+
+  # Cloudflare R2 (upload de imagens do admin). Os dois últimos são segredos
+  # no Secret Manager — criar com `firebase apphosting:secrets:set <nome>`.
+  - variable: R2_ACCOUNT_ID
+    value: ad41f4e2927a6daf25f7c7d6891e31bd
+  - variable: R2_BUCKET
+    value: smolka-imoveis
+  - variable: R2_PUBLIC_BASE_URL
+    value: https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev
+  - variable: R2_ACCESS_KEY_ID
+    secret: R2_ACCESS_KEY_ID
+  - variable: R2_SECRET_ACCESS_KEY
+    secret: R2_SECRET_ACCESS_KEY
