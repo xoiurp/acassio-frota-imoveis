@@ -31,43 +31,27 @@ function formatValue(value: number, stat: Stat): string {
 
 export function StatStrip() {
   const ref = useRef<HTMLDivElement>(null)
-  const [progress, setProgress] = useState(0)
+  // Padrão = 1 → SSR e no-JS renderizam os valores FINAIS corretos.
+  // O count-up roda no mount (de 0 ao alvo) só como enriquecimento.
+  const [progress, setProgress] = useState(1)
   const started = useRef(false)
 
   useEffect(() => {
-    const el = ref.current
-    if (!el) return
+    if (started.current) return
+    started.current = true
 
-    const reduceMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      started.current = true
-      setProgress(1)
-      return
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) return // mantém os valores finais, sem animar
+
+    setProgress(0)
+    const duration = 1400
+    const start = performance.now()
+    const tick = (now: number) => {
+      const t = Math.min((now - start) / duration, 1)
+      setProgress(easeOutCubic(t))
+      if (t < 1) requestAnimationFrame(tick)
     }
-
-    const run = () => {
-      if (started.current) return
-      started.current = true
-      const duration = 1400
-      const start = performance.now()
-      const tick = (now: number) => {
-        const t = Math.min((now - start) / duration, 1)
-        setProgress(easeOutCubic(t))
-        if (t < 1) requestAnimationFrame(tick)
-      }
-      requestAnimationFrame(tick)
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) run()
-      },
-      { threshold: 0.3 },
-    )
-    observer.observe(el)
-    return () => observer.disconnect()
+    requestAnimationFrame(tick)
   }, [])
 
   return (
