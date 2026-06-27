@@ -38,6 +38,7 @@ export const SMOLKA_DATA = {
 
 export const NAV_LINKS = [
   { label: 'Imóveis', href: '/busca' },
+  { label: 'Lançamentos', href: '/lancamentos' },
   {
     label: 'Regiões',
     href: '#regioes',
