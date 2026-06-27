@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   AdminNumberField,
   AdminSelect,
@@ -17,9 +18,7 @@ import {
   type ProductFormErrors,
   type ProductFormState,
 } from '@/domain/product-form'
-import { createProductMock, updateProductMock } from '@/lib/repositories/products.repository'
-import type { MockPersistResult } from '@/lib/repositories/mock-persist'
-import type { Product } from '@/types/product'
+import { createProduct, updateProduct } from '@/lib/repositories/products.admin'
 
 type ProductFormProps = {
   mode: 'create' | 'edit'
@@ -30,28 +29,36 @@ type ProductFormProps = {
 export function ProductForm({ mode, productId, initialState }: ProductFormProps) {
   const [state, setState] = useState<ProductFormState>(initialState ?? EMPTY_PRODUCT_FORM)
   const [errors, setErrors] = useState<ProductFormErrors>({})
-  const [result, setResult] = useState<MockPersistResult<Product> | null>(null)
+  const router = useRouter()
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   function update<K extends keyof ProductFormState>(key: K, value: ProductFormState[K]) {
     setState((current) => ({ ...current, [key]: value }))
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setResult(null)
-
+    setSubmitError(null)
     const validation = parseProductForm(state)
     if (!validation.ok) {
       setErrors(validation.errors)
       return
     }
-
     setErrors({})
-    setResult(
-      mode === 'edit' && productId
-        ? updateProductMock(productId, validation.payload)
-        : createProductMock(validation.payload),
-    )
+    setSubmitting(true)
+    try {
+      if (mode === 'edit' && productId) {
+        await updateProduct(productId, validation.payload)
+      } else {
+        await createProduct(validation.payload)
+      }
+      router.push('/admin/produtos')
+    } catch {
+      setSubmitError('Erro ao salvar. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -118,30 +125,12 @@ export function ProductForm({ mode, productId, initialState }: ProductFormProps)
         />
       </AdminFormSection>
 
-      {result ? (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-smolka-accent)] bg-[var(--color-smolka-accent)]/10 p-5">
-          <p className="font-body text-sm font-medium text-[var(--color-smolka-primary)]">
-            {mode === 'edit' ? 'Edição validada' : 'Cadastro validado'} — persistência pendente
-          </p>
-          <p className="mt-1 font-body text-sm text-[var(--color-smolka-text-muted)]">
-            Dados validados e registro montado, sem gravação real. Salvar será ativado com o
-            Firebase no Plano 4.
-          </p>
-          <details className="mt-3">
-            <summary className="cursor-pointer font-body text-xs uppercase tracking-[0.1em] text-[var(--color-smolka-accent)]">
-              Ver objeto que seria gravado
-            </summary>
-            <pre className="mt-2 max-h-72 overflow-auto rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] p-3 font-mono text-[11px] leading-relaxed text-white/80">
-              {JSON.stringify(result.record, null, 2)}
-            </pre>
-          </details>
-        </div>
-      ) : null}
+      {submitError ? <p className="font-body text-sm text-red-600">{submitError}</p> : null}
 
       <AdminFormActions
-        submitLabel={mode === 'edit' ? 'Validar edição' : 'Validar cadastro'}
+        submitLabel={mode === 'edit' ? 'Salvar alterações' : 'Cadastrar produto'}
         cancelHref="/admin/produtos"
-        disabledHint="Salvar real será ativado com Firebase (Plano 4)."
+        isSubmitting={submitting}
       />
     </form>
   )

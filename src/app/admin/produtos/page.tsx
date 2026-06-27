@@ -1,7 +1,10 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { listCrmProducts } from '@/lib/repositories/products.repository'
+import { listCrmProducts } from '@/lib/repositories/products.admin'
 import { PRODUCT_STATUS_OPTIONS, PRODUCT_TYPE_OPTIONS } from '@/domain/product-form'
 import type { Product } from '@/types/product'
 
@@ -14,7 +17,12 @@ function statusLabel(status: Product['status']): string {
 }
 
 export default function AdminProductsPage() {
-  const products = listCrmProducts()
+  const [products, setProducts] = useState<Product[] | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    listCrmProducts().then(setProducts).catch(() => setError(true))
+  }, [])
 
   return (
     <>
@@ -22,7 +30,7 @@ export default function AdminProductsPage() {
         <AdminPageHeader
           eyebrow="/ Ofertas"
           title="Produtos"
-          description="Ofertas editoriais/comerciais do corretor: curadoria, off-market e consultoria. Cadastro e edição já validam no client; gravação real entra com o Firebase no Plano 4."
+          description="Ofertas editoriais/comerciais do corretor: curadoria, off-market e consultoria."
         />
         <Link
           href="/admin/produtos/novo"
@@ -31,28 +39,36 @@ export default function AdminProductsPage() {
           Novo produto
         </Link>
       </div>
-      <AdminDataTable<Product>
-        rows={products}
-        getRowKey={(product) => product.id}
-        columns={[
-          { header: 'Produto', render: (product) => product.title },
-          { header: 'Slug', render: (product) => product.slug },
-          { header: 'Tipo', render: (product) => typeLabel(product.type) },
-          { header: 'CTA', render: (product) => product.ctaLabel ?? '-' },
-          { header: 'Status', render: (product) => statusLabel(product.status) },
-          {
-            header: 'Ações',
-            render: (product) => (
-              <Link
-                href={`/admin/produtos/${product.id}/editar`}
-                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-              >
-                Editar
-              </Link>
-            ),
-          },
-        ]}
-      />
+      {error ? (
+        <p className="font-body text-sm text-red-600">Erro ao carregar produtos.</p>
+      ) : products === null ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Carregando…</p>
+      ) : products.length === 0 ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Nenhum produto cadastrado.</p>
+      ) : (
+        <AdminDataTable<Product>
+          rows={products}
+          getRowKey={(product) => product.id}
+          columns={[
+            { header: 'Produto', render: (product) => product.title },
+            { header: 'Slug', render: (product) => product.slug },
+            { header: 'Tipo', render: (product) => typeLabel(product.type) },
+            { header: 'CTA', render: (product) => product.ctaLabel ?? '-' },
+            { header: 'Status', render: (product) => statusLabel(product.status) },
+            {
+              header: 'Ações',
+              render: (product) => (
+                <Link
+                  href={`/admin/produtos/${product.id}/editar`}
+                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                >
+                  Editar
+                </Link>
+              ),
+            },
+          ]}
+        />
+      )}
     </>
   )
 }
