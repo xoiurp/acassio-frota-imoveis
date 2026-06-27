@@ -2,8 +2,14 @@ import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import { ACASSIO } from '@/lib/constants'
 import { HeroSearch } from './HeroSearch'
+import { HeroVideo } from './HeroVideo'
 
 type Option = { slug: string; name: string }
+
+const HERO_VIDEO =
+  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/floripa-hero.mp4'
+const HERO_POSTER =
+  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/floripa-hero-poster.jpg'
 
 const NAV = [
   { label: 'Imóveis', href: '/busca' },
@@ -34,9 +40,10 @@ export function AcassioHero({
         color: '#F4F1EA',
       }}
     >
-      {/* ponytail: por ora fundo é o gradiente do reference; o vídeo (praia Floripa golden hour) entra depois nesta camada de fundo */}
+      {/* Fundo: gradiente como fallback + vídeo em loop (boomerang, mudo) por cima dele */}
       <div style={{ position: 'absolute', inset: 0, background: HERO_GRADIENT }} />
-      {/* overlays de escurecimento para legibilidade */}
+      <HeroVideo src={HERO_VIDEO} poster={HERO_POSTER} />
+      {/* overlays de escurecimento para legibilidade (ficam sobre o vídeo) */}
       <div
         style={{
           position: 'absolute',
