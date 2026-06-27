@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   AdminNumberField,
   AdminSelect,
@@ -19,9 +20,7 @@ import {
   type ShowcaseFormErrors,
   type ShowcaseFormState,
 } from '@/domain/showcase-form'
-import { createShowcaseMock, updateShowcaseMock } from '@/lib/repositories/showcases.repository'
-import type { MockPersistResult } from '@/lib/repositories/mock-persist'
-import type { Showcase } from '@/types/showcase'
+import { createShowcase, updateShowcase } from '@/lib/repositories/showcases.admin'
 
 type ShowcaseFormProps = {
   mode: 'create' | 'edit'
@@ -32,15 +31,17 @@ type ShowcaseFormProps = {
 export function ShowcaseForm({ mode, showcaseId, initialState }: ShowcaseFormProps) {
   const [state, setState] = useState<ShowcaseFormState>(initialState ?? EMPTY_SHOWCASE_FORM)
   const [errors, setErrors] = useState<ShowcaseFormErrors>({})
-  const [result, setResult] = useState<MockPersistResult<Showcase> | null>(null)
+  const router = useRouter()
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   function update<K extends keyof ShowcaseFormState>(key: K, value: ShowcaseFormState[K]) {
     setState((current) => ({ ...current, [key]: value }))
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setResult(null)
+    setSubmitError(null)
 
     const validation = parseShowcaseForm(state)
     if (!validation.ok) {
@@ -49,11 +50,19 @@ export function ShowcaseForm({ mode, showcaseId, initialState }: ShowcaseFormPro
     }
 
     setErrors({})
-    setResult(
-      mode === 'edit' && showcaseId
-        ? updateShowcaseMock(showcaseId, validation.payload)
-        : createShowcaseMock(validation.payload),
-    )
+    setSubmitting(true)
+    try {
+      if (mode === 'edit' && showcaseId) {
+        await updateShowcase(showcaseId, validation.payload)
+      } else {
+        await createShowcase(validation.payload)
+      }
+      router.push('/admin/vitrines')
+    } catch {
+      setSubmitError('Erro ao salvar. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const isManual = state.type === 'manual'
@@ -134,30 +143,12 @@ export function ShowcaseForm({ mode, showcaseId, initialState }: ShowcaseFormPro
         />
       </AdminFormSection>
 
-      {result ? (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-smolka-accent)] bg-[var(--color-smolka-accent)]/10 p-5">
-          <p className="font-body text-sm font-medium text-[var(--color-smolka-primary)]">
-            {mode === 'edit' ? 'Edição validada' : 'Cadastro validado'} — persistência pendente
-          </p>
-          <p className="mt-1 font-body text-sm text-[var(--color-smolka-text-muted)]">
-            Dados validados e registro montado, sem gravação real. Salvar e o editor de filtros
-            dinâmicos serão ativados com o Firebase no Plano 4.
-          </p>
-          <details className="mt-3">
-            <summary className="cursor-pointer font-body text-xs uppercase tracking-[0.1em] text-[var(--color-smolka-accent)]">
-              Ver objeto que seria gravado
-            </summary>
-            <pre className="mt-2 max-h-72 overflow-auto rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] p-3 font-mono text-[11px] leading-relaxed text-white/80">
-              {JSON.stringify(result.record, null, 2)}
-            </pre>
-          </details>
-        </div>
-      ) : null}
+      {submitError ? <p className="font-body text-sm text-red-600">{submitError}</p> : null}
 
       <AdminFormActions
-        submitLabel={mode === 'edit' ? 'Validar edição' : 'Validar cadastro'}
+        submitLabel={mode === 'edit' ? 'Salvar alterações' : 'Cadastrar vitrine'}
         cancelHref="/admin/vitrines"
-        disabledHint="Salvar real será ativado com Firebase (Plano 4)."
+        isSubmitting={submitting}
       />
     </form>
   )

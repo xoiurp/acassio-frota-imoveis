@@ -1,7 +1,10 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { listCrmShowcases } from '@/lib/repositories/showcases.repository'
+import { listCrmShowcases } from '@/lib/repositories/showcases.admin'
 import {
   SHOWCASE_MODE_OPTIONS,
   SHOWCASE_PLACEMENT_OPTIONS,
@@ -22,7 +25,12 @@ function statusLabel(status: Showcase['status']): string {
 }
 
 export default function AdminShowcasesPage() {
-  const showcases = listCrmShowcases()
+  const [showcases, setShowcases] = useState<Showcase[] | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    listCrmShowcases().then(setShowcases).catch(() => setError(true))
+  }, [])
 
   return (
     <>
@@ -30,7 +38,7 @@ export default function AdminShowcasesPage() {
         <AdminPageHeader
           eyebrow="/ Editorial"
           title="Vitrines"
-          description="Vitrines controlam blocos do site público: destaques da home, regiões e listas editoriais. Cadastro e edição já validam no client; gravação real entra com o Firebase no Plano 4."
+          description="Vitrines controlam blocos do site público: destaques da home, regiões e listas editoriais."
         />
         <Link
           href="/admin/vitrines/novo"
@@ -39,29 +47,37 @@ export default function AdminShowcasesPage() {
           Nova vitrine
         </Link>
       </div>
-      <AdminDataTable<Showcase>
-        rows={showcases}
-        getRowKey={(showcase) => showcase.id}
-        columns={[
-          { header: 'Título', render: (showcase) => showcase.title },
-          { header: 'Slug', render: (showcase) => showcase.slug },
-          { header: 'Modo', render: (showcase) => modeLabel(showcase.type) },
-          { header: 'Posição', render: (showcase) => placementLabel(showcase.placement) },
-          { header: 'Itens', render: (showcase) => showcase.itemIds.length || 'dinâmico' },
-          { header: 'Status', render: (showcase) => statusLabel(showcase.status) },
-          {
-            header: 'Ações',
-            render: (showcase) => (
-              <Link
-                href={`/admin/vitrines/${showcase.id}/editar`}
-                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-              >
-                Editar
-              </Link>
-            ),
-          },
-        ]}
-      />
+      {error ? (
+        <p className="font-body text-sm text-red-600">Erro ao carregar vitrines.</p>
+      ) : showcases === null ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Carregando…</p>
+      ) : showcases.length === 0 ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Nenhuma vitrine cadastrada.</p>
+      ) : (
+        <AdminDataTable<Showcase>
+          rows={showcases}
+          getRowKey={(showcase) => showcase.id}
+          columns={[
+            { header: 'Título', render: (showcase) => showcase.title },
+            { header: 'Slug', render: (showcase) => showcase.slug },
+            { header: 'Modo', render: (showcase) => modeLabel(showcase.type) },
+            { header: 'Posição', render: (showcase) => placementLabel(showcase.placement) },
+            { header: 'Itens', render: (showcase) => showcase.itemIds.length || 'dinâmico' },
+            { header: 'Status', render: (showcase) => statusLabel(showcase.status) },
+            {
+              header: 'Ações',
+              render: (showcase) => (
+                <Link
+                  href={`/admin/vitrines/${showcase.id}/editar`}
+                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                >
+                  Editar
+                </Link>
+              ),
+            },
+          ]}
+        />
+      )}
     </>
   )
 }
