@@ -1,7 +1,18 @@
+'use client'
+
 import Link from 'next/link'
+import { signOut } from 'firebase/auth'
+import { useRouter } from 'next/navigation'
 import { ADMIN_NAV_ITEMS } from '@/domain/admin-navigation'
+import { auth } from '@/lib/firebase'
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
+  async function handleLogout() {
+    await signOut(auth)
+    router.replace('/admin/login')
+  }
+
   return (
     <div className="min-h-screen bg-[var(--color-smolka-secondary)] text-[var(--color-smolka-text)]">
       <aside className="fixed inset-y-0 left-0 hidden w-72 border-r border-[var(--color-smolka-border)] bg-[var(--color-smolka-primary)] px-5 py-6 text-white lg:block">
@@ -40,12 +51,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 CRM imobiliário em preparação
               </h2>
             </div>
-            <Link
-              href="/"
-              className="inline-flex w-fit rounded-[var(--radius-md)] border border-[var(--color-smolka-border)] px-4 py-2 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:border-[var(--color-smolka-accent)] hover:text-[var(--color-smolka-accent)]"
-            >
-              Ver site público
-            </Link>
+            <div className="flex w-fit gap-2">
+              <Link
+                href="/"
+                className="inline-flex w-fit rounded-[var(--radius-md)] border border-[var(--color-smolka-border)] px-4 py-2 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:border-[var(--color-smolka-accent)] hover:text-[var(--color-smolka-accent)]"
+              >
+                Ver site público
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="inline-flex w-fit rounded-[var(--radius-md)] border border-[var(--color-smolka-border)] px-4 py-2 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:border-[var(--color-smolka-accent)] hover:text-[var(--color-smolka-accent)]"
+              >
+                Sair
+              </button>
+            </div>
           </div>
 
           <nav className="mt-4 flex gap-2 overflow-x-auto pb-1 lg:hidden">
