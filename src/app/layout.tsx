@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
-import { cormorant, dmSans } from '@/lib/fonts'
+import { cormorant, dmSans, hankenGrotesk } from '@/lib/fonts'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -41,7 +41,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${cormorant.variable} ${dmSans.variable}`}
+      className={`${cormorant.variable} ${dmSans.variable} ${hankenGrotesk.variable}`}
     >
       <body>
         <NuqsAdapter>

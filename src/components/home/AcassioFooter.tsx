@@ -1,0 +1,137 @@
+import Link from 'next/link'
+import { ACASSIO } from '@/lib/constants'
+
+const muted = 'rgba(244,241,234,0.55)'
+
+const NAV = [
+  { label: 'Imóveis', href: '/busca' },
+  { label: 'Lançamentos', href: '/lancamentos' },
+  { label: 'Sobre', href: '/sobre' },
+  { label: 'Contato', href: '/contato' },
+]
+
+const REGIOES = [
+  { label: 'Jurerê Internacional', href: '/busca?regiao=jurere' },
+  { label: 'Balneário Camboriú', href: '/busca?regiao=balneario-camboriu' },
+  { label: 'Campeche', href: '/busca' },
+  { label: 'Santo Antônio de Lisboa', href: '/busca' },
+]
+
+function ColTitle({ children }: { children: React.ReactNode }) {
+  return (
+    <h4
+      style={{
+        fontSize: 11,
+        letterSpacing: '0.18em',
+        textTransform: 'uppercase',
+        color: 'rgba(244,241,234,0.4)',
+        margin: '0 0 18px',
+      }}
+    >
+      {children}
+    </h4>
+  )
+}
+
+const linkStyle: React.CSSProperties = {
+  fontSize: 14,
+  color: muted,
+  textDecoration: 'none',
+  display: 'block',
+  marginBottom: 12,
+}
+
+export function AcassioFooter() {
+  return (
+    <footer style={{ background: '#0A0908', padding: '72px clamp(20px, 5vw, 48px) 0' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div
+          className="footer-grid"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1.4fr 1fr 1fr 1.2fr',
+            gap: 40,
+            paddingBottom: 48,
+          }}
+        >
+          <div>
+            <div
+              style={{
+                fontFamily: 'var(--font-cormorant)',
+                fontSize: 22,
+                fontWeight: 600,
+                letterSpacing: '0.1em',
+                color: '#F4F1EA',
+                marginBottom: 16,
+              }}
+            >
+              ACÁSSIO FROTA
+            </div>
+            <p style={{ fontSize: 14, lineHeight: 1.7, color: muted, maxWidth: 280, margin: 0 }}>
+              Lançamentos, alto padrão e oportunidades de investimento em Florianópolis e região.
+            </p>
+          </div>
+
+          <div>
+            <ColTitle>Navegação</ColTitle>
+            {NAV.map((item) => (
+              <Link key={item.label} href={item.href} style={linkStyle}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div>
+            <ColTitle>Regiões</ColTitle>
+            {REGIOES.map((item) => (
+              <Link key={item.label} href={item.href} style={linkStyle}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
+
+          <div>
+            <ColTitle>Contato</ColTitle>
+            <Link
+              href={ACASSIO.whatsappUrl('Olá Acássio! Vim pelo site.')}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={linkStyle}
+            >
+              {ACASSIO.phone}
+            </Link>
+            <a href={`mailto:${ACASSIO.email}`} style={linkStyle}>
+              {ACASSIO.email}
+            </a>
+            <span style={{ ...linkStyle, color: muted }}>{ACASSIO.location}</span>
+            <Link
+              href={ACASSIO.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={linkStyle}
+            >
+              {ACASSIO.instagram}
+            </Link>
+          </div>
+        </div>
+
+        <div
+          className="footer-bottom"
+          style={{
+            borderTop: '1px solid rgba(244,241,234,0.08)',
+            padding: '24px 0 36px',
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: 16,
+            flexWrap: 'wrap',
+            fontSize: 13,
+            color: 'rgba(244,241,234,0.4)',
+          }}
+        >
+          <span>© 2026 Acássio Frota. Todos os direitos reservados.</span>
+          <span>{ACASSIO.creci}</span>
+        </div>
+      </div>
+    </footer>
+  )
+}

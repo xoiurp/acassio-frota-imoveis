@@ -1,32 +1,88 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
-import { HeroSection } from '@/components/hero/HeroSection'
-import { RegionsSection } from '@/components/sections/RegionsSection'
-import { FeaturedListings } from '@/components/sections/FeaturedListings'
-import { FounderSection } from '@/components/sections/FounderSection'
-import { AwardsSection } from '@/components/sections/AwardsSection'
-import { TestimonialsSection } from '@/components/sections/TestimonialsSection'
-import { ContactSection } from '@/components/sections/ContactSection'
-import { listFeaturedProperties } from '@/lib/repositories/properties.public'
+import { listFeaturedProperties, listPublicProperties } from '@/lib/repositories/properties.public'
+import { listPropertyCategories } from '@/lib/repositories/categories.repository'
+import { listRegions } from '@/lib/repositories/regions.repository'
+import { formatPrice } from '@/lib/formatters'
+import type { PublicProperty } from '@/types/property'
+import { AcassioHero } from '@/components/home/AcassioHero'
+import { StatStrip } from '@/components/home/StatStrip'
+import { GoalsSection } from '@/components/home/GoalsSection'
+import {
+  OpportunitiesSection,
+  type OpportunityCard,
+} from '@/components/home/OpportunitiesSection'
+import { ValorizationSection } from '@/components/home/ValorizationSection'
+import { AboutAcassio } from '@/components/home/AboutAcassio'
+import { CreatorSection } from '@/components/home/CreatorSection'
+import { ProcessSection } from '@/components/home/ProcessSection'
+import { FaqSection } from '@/components/home/FaqSection'
+import { LeadCapture } from '@/components/home/LeadCapture'
+import { FinalCta } from '@/components/home/FinalCta'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 
 export const dynamic = 'force-dynamic'
 
+function buildSpecs(p: PublicProperty): string {
+  const parts: string[] = []
+  if (p.bedrooms) parts.push(`${p.bedrooms} suítes`)
+  if (p.parkingSpaces) parts.push(`${p.parkingSpaces} vagas`)
+  if (p.areaPrivate) parts.push(`${p.areaPrivate} m²`)
+  return parts.join(' · ')
+}
+
+function toCard(p: PublicProperty): OpportunityCard {
+  return {
+    slug: p.slug,
+    image: p.images[0],
+    badge: p.featured ? 'ALTO PADRÃO' : p.categoryName.toUpperCase(),
+    badgeVariant: p.featured ? 'alto' : 'default',
+    specs: buildSpecs(p),
+    title: p.title,
+    location: p.regionName || p.city,
+    price: formatPrice(p.price, p.priceVisible),
+  }
+}
+
+async function getOpportunities(): Promise<OpportunityCard[]> {
+  const selected: PublicProperty[] = [...(await listFeaturedProperties())]
+  if (selected.length < 6) {
+    const seen = new Set(selected.map((p) => p.id))
+    for (const p of await listPublicProperties()) {
+      if (seen.has(p.id)) continue
+      selected.push(p)
+      seen.add(p.id)
+      if (selected.length >= 6) break
+    }
+  }
+  return selected.slice(0, 6).map(toCard)
+}
+
 export default async function HomePage() {
-  const featured = await listFeaturedProperties()
+  const cards = await getOpportunities()
+  const categories = listPropertyCategories().map((c) => ({ slug: c.slug, name: c.name }))
+  const regions = listRegions().map((r) => ({ slug: r.slug, name: r.name }))
 
   return (
-    <>
-      <Navbar />
-      <main id="main-content">
-        <HeroSection />
-        <RegionsSection />
-        <FeaturedListings properties={featured} />
-        <FounderSection />
-        <AwardsSection />
-        <TestimonialsSection />
-        <ContactSection />
-      </main>
-      <Footer />
-    </>
+    <main
+      id="main-content"
+      style={{
+        fontFamily: 'var(--font-hanken), system-ui, sans-serif',
+        background: '#100F0E',
+        color: '#F4F1EA',
+        overflowX: 'hidden',
+      }}
+    >
+      <AcassioHero categories={categories} regions={regions} />
+      <StatStrip />
+      <GoalsSection />
+      <OpportunitiesSection cards={cards} />
+      <ValorizationSection />
+      <AboutAcassio />
+      <CreatorSection />
+      <ProcessSection />
+      <FaqSection />
+      <LeadCapture />
+      <FinalCta />
+      <AcassioFooter />
+    </main>
   )
 }

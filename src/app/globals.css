@@ -230,6 +230,45 @@
     transform: translateX(0);
   }
 
+  /* Home Acássio Frota — colapso responsivo dos grids (inline styles → !important) */
+  @media (max-width: 1024px) {
+    .about-grid,
+    .valorization-grid,
+    .creator-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .goals-grid,
+    .opportunities-grid,
+    .process-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero-nav-links {
+      display: none !important;
+    }
+    .footer-grid {
+      grid-template-columns: repeat(2, 1fr) !important;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .goals-grid,
+    .opportunities-grid,
+    .process-grid,
+    .stat-strip-grid,
+    .footer-grid {
+      grid-template-columns: 1fr !important;
+    }
+    .hero-search {
+      grid-template-columns: 1fr !important;
+    }
+    .lead-input-row {
+      flex-direction: column !important;
+    }
+  }
+
   /* Gallery overlay hover */
   .gallery-overlay {
     position: relative;
