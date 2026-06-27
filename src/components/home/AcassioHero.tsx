@@ -57,7 +57,7 @@ export function AcassioHero({
           position: 'absolute',
           inset: 0,
           background:
-            'linear-gradient(180deg, rgba(16,15,14,0.55) 0%, rgba(16,15,14,0) 22%, rgba(16,15,14,0) 68%, #100F0E 100%)',
+            'linear-gradient(180deg, rgba(16,15,14,0.55) 0%, rgba(16,15,14,0) 22%, rgba(16,15,14,0) 60%, rgba(255,255,255,0) 76%, #FFFFFF 100%)',
         }}
       />
 
@@ -203,7 +203,7 @@ export function AcassioHero({
           fontSize: 11,
           letterSpacing: '0.22em',
           textTransform: 'uppercase',
-          color: 'rgba(244,241,234,0.55)',
+          color: 'var(--muted)',
         }}
       >
         Role para explorar ↓
