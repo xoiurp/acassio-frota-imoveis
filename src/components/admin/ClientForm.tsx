@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   AdminSelect,
   AdminTextField,
@@ -15,9 +16,7 @@ import {
   type ClientFormErrors,
   type ClientFormState,
 } from '@/domain/client-form'
-import { createClientMock, updateClientMock } from '@/lib/repositories/clients.repository'
-import type { MockPersistResult } from '@/lib/repositories/mock-persist'
-import type { Client } from '@/types/client'
+import { createClient, updateClient } from '@/lib/repositories/clients.admin'
 
 type ClientFormProps = {
   mode: 'create' | 'edit'
@@ -28,28 +27,36 @@ type ClientFormProps = {
 export function ClientForm({ mode, clientId, initialState }: ClientFormProps) {
   const [state, setState] = useState<ClientFormState>(initialState ?? EMPTY_CLIENT_FORM)
   const [errors, setErrors] = useState<ClientFormErrors>({})
-  const [result, setResult] = useState<MockPersistResult<Client> | null>(null)
+  const router = useRouter()
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   function update<K extends keyof ClientFormState>(key: K, value: ClientFormState[K]) {
     setState((current) => ({ ...current, [key]: value }))
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setResult(null)
-
+    setSubmitError(null)
     const validation = parseClientForm(state)
     if (!validation.ok) {
       setErrors(validation.errors)
       return
     }
-
     setErrors({})
-    setResult(
-      mode === 'edit' && clientId
-        ? updateClientMock(clientId, validation.payload)
-        : createClientMock(validation.payload),
-    )
+    setSubmitting(true)
+    try {
+      if (mode === 'edit' && clientId) {
+        await updateClient(clientId, validation.payload)
+      } else {
+        await createClient(validation.payload)
+      }
+      router.push('/admin/clientes')
+    } catch {
+      setSubmitError('Erro ao salvar. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -139,30 +146,12 @@ export function ClientForm({ mode, clientId, initialState }: ClientFormProps) {
         />
       </AdminFormSection>
 
-      {result ? (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-smolka-accent)] bg-[var(--color-smolka-accent)]/10 p-5">
-          <p className="font-body text-sm font-medium text-[var(--color-smolka-primary)]">
-            {mode === 'edit' ? 'Edição validada' : 'Cadastro validado'} — persistência pendente
-          </p>
-          <p className="mt-1 font-body text-sm text-[var(--color-smolka-text-muted)]">
-            Dados validados e registro montado, sem gravação real. Salvar será ativado com o
-            Firebase no Plano 4.
-          </p>
-          <details className="mt-3">
-            <summary className="cursor-pointer font-body text-xs uppercase tracking-[0.1em] text-[var(--color-smolka-accent)]">
-              Ver objeto que seria gravado
-            </summary>
-            <pre className="mt-2 max-h-72 overflow-auto rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] p-3 font-mono text-[11px] leading-relaxed text-white/80">
-              {JSON.stringify(result.record, null, 2)}
-            </pre>
-          </details>
-        </div>
-      ) : null}
+      {submitError ? <p className="font-body text-sm text-red-600">{submitError}</p> : null}
 
       <AdminFormActions
-        submitLabel={mode === 'edit' ? 'Validar edição' : 'Validar cadastro'}
+        submitLabel={mode === 'edit' ? 'Salvar alterações' : 'Cadastrar cliente'}
         cancelHref="/admin/clientes"
-        disabledHint="Salvar real será ativado com Firebase (Plano 4)."
+        isSubmitting={submitting}
       />
     </form>
   )

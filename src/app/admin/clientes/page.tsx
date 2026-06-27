@@ -1,7 +1,10 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { listClients } from '@/lib/repositories/clients.repository'
+import { listClients } from '@/lib/repositories/clients.admin'
 import { CLIENT_TYPE_OPTIONS } from '@/domain/client-form'
 import type { Client } from '@/types/client'
 
@@ -10,7 +13,12 @@ function typeLabel(type: Client['type']): string {
 }
 
 export default function AdminClientsPage() {
-  const clients = listClients()
+  const [clients, setClients] = useState<Client[] | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    listClients().then(setClients).catch(() => setError(true))
+  }, [])
 
   return (
     <>
@@ -18,7 +26,7 @@ export default function AdminClientsPage() {
         <AdminPageHeader
           eyebrow="/ Relacionamento"
           title="Clientes"
-          description="Base de contatos do CRM comercial. O cadastro e a edição já validam os dados no client; a gravação real entra com o Firebase no Plano 4."
+          description="Base de contatos do CRM comercial."
         />
         <Link
           href="/admin/clientes/novo"
@@ -27,28 +35,36 @@ export default function AdminClientsPage() {
           Novo cliente
         </Link>
       </div>
-      <AdminDataTable<Client>
-        rows={clients}
-        getRowKey={(client) => client.id}
-        columns={[
-          { header: 'Nome', render: (client) => client.name },
-          { header: 'Tipo', render: (client) => typeLabel(client.type) },
-          { header: 'Origem', render: (client) => client.source ?? '-' },
-          { header: 'Tags', render: (client) => client.tags.join(', ') },
-          { header: 'Responsável', render: (client) => client.assignedTo ?? '-' },
-          {
-            header: 'Ações',
-            render: (client) => (
-              <Link
-                href={`/admin/clientes/${client.id}/editar`}
-                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-              >
-                Editar
-              </Link>
-            ),
-          },
-        ]}
-      />
+      {error ? (
+        <p className="font-body text-sm text-red-600">Erro ao carregar clientes.</p>
+      ) : clients === null ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Carregando…</p>
+      ) : clients.length === 0 ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Nenhum cliente cadastrado.</p>
+      ) : (
+        <AdminDataTable<Client>
+          rows={clients}
+          getRowKey={(client) => client.id}
+          columns={[
+            { header: 'Nome', render: (client) => client.name },
+            { header: 'Tipo', render: (client) => typeLabel(client.type) },
+            { header: 'Origem', render: (client) => client.source ?? '-' },
+            { header: 'Tags', render: (client) => client.tags.join(', ') },
+            { header: 'Responsável', render: (client) => client.assignedTo ?? '-' },
+            {
+              header: 'Ações',
+              render: (client) => (
+                <Link
+                  href={`/admin/clientes/${client.id}/editar`}
+                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                >
+                  Editar
+                </Link>
+              ),
+            },
+          ]}
+        />
+      )}
     </>
   )
 }

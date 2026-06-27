@@ -7,7 +7,7 @@ export default function NewClientPage() {
       <AdminPageHeader
         eyebrow="/ Relacionamento / Clientes"
         title="Novo cliente"
-        description="Cadastre um novo contato. O formulário valida os dados no client e monta o registro, sem gravar — a persistência entra com o Firebase no Plano 4."
+        description="Cadastre um novo contato."
       />
       <ClientForm mode="create" />
     </>
