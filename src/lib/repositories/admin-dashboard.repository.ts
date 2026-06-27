@@ -1,9 +1,9 @@
-import { listClients } from './clients.repository'
-import { listDevelopments } from './developments.repository'
-import { listOpportunities } from './opportunities.repository'
-import { listProducts } from './products.repository'
-import { listPublicProperties } from './properties.repository'
-import { SHOWCASES_SEED } from '../data/mock/showcases.seed'
+import { listClients } from './clients.admin'
+import { listCrmDevelopments } from './developments.admin'
+import { listOpportunities } from './opportunities.admin'
+import { listCrmProducts } from './products.admin'
+import { listCrmProperties } from './properties.admin'
+import { listCrmShowcases } from './showcases.admin'
 
 export type AdminDashboardSummary = {
   publicProperties: number
@@ -14,13 +14,23 @@ export type AdminDashboardSummary = {
   openOpportunities: number
 }
 
-export function getAdminDashboardSummary(): AdminDashboardSummary {
+export async function getAdminDashboardSummary(): Promise<AdminDashboardSummary> {
+  const [properties, developments, products, showcases, clients, openOpportunities] =
+    await Promise.all([
+      listCrmProperties(),
+      listCrmDevelopments(),
+      listCrmProducts(),
+      listCrmShowcases(),
+      listClients(),
+      listOpportunities({ onlyOpen: true }),
+    ])
+
   return {
-    publicProperties: listPublicProperties().length,
-    developments: listDevelopments().length,
-    products: listProducts().length,
-    showcases: SHOWCASES_SEED.filter((showcase) => showcase.status === 'published').length,
-    clients: listClients().length,
-    openOpportunities: listOpportunities({ onlyOpen: true }).length,
+    publicProperties: properties.filter((property) => property.status === 'published').length,
+    developments: developments.filter((development) => development.status === 'published').length,
+    products: products.filter((product) => product.status === 'published').length,
+    showcases: showcases.filter((showcase) => showcase.status === 'published').length,
+    clients: clients.length,
+    openOpportunities: openOpportunities.length,
   }
 }
