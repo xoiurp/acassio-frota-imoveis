@@ -20,11 +20,11 @@ export default function AdminDashboardPage() {
 
   const statCards = summary
     ? [
-        { label: 'Imóveis publicados', value: summary.publicProperties, hint: 'Projeção pública atual' },
-        { label: 'Lançamentos', value: summary.developments, hint: 'Seeds prontos para futuro CRUD' },
+        { label: 'Imóveis publicados', value: summary.publicProperties, hint: 'Visíveis no site' },
+        { label: 'Lançamentos', value: summary.developments, hint: 'Publicados' },
         { label: 'Produtos', value: summary.products, hint: 'Ofertas comerciais/editoriais' },
         { label: 'Vitrines', value: summary.showcases, hint: 'Blocos gerenciáveis do site' },
-        { label: 'Clientes', value: summary.clients, hint: 'Base CRM mockada' },
+        { label: 'Clientes', value: summary.clients, hint: 'Base de clientes do CRM' },
         { label: 'Oportunidades abertas', value: summary.openOpportunities, hint: 'Funil comercial ativo' },
       ]
     : []
@@ -34,7 +34,7 @@ export default function AdminDashboardPage() {
       <AdminPageHeader
         eyebrow="/ Dashboard"
         title="Central CRM"
-        description="Prévia da operação alimentada por Firebase/Firestore. As contagens refletem os registros atuais de cada módulo."
+        description="Operação alimentada por Firebase/Firestore. As contagens refletem os registros atuais de cada módulo."
       />
 
       {error ? (

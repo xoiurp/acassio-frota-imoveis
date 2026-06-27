@@ -1,22 +1,12 @@
 /**
- * Resultado padrão de uma operação de escrita mockada no CRM.
+ * Helpers puros de id/slug usados pelos mappers das entidades.
  *
- * Enquanto não há Firebase, nenhuma escrita é persistida. As funções
- * `create*Mock`/`update*Mock` montam o registro que SERIA gravado e devolvem
- * este envelope com `persisted: false`, para a UI deixar claro ao corretor que
- * o salvar real entra no Plano 4.
+ * `draftId` é só fallback: no admin real o id vem do Firestore
+ * (`doc(collection(db, ...)).id`); os `build*FromInput` o usam apenas quando
+ * nenhum id é fornecido.
  */
-export type MockPersistResult<T> = {
-  persisted: false
-  reason: 'firebase-not-connected'
-  record: T
-}
 
-export function mockPersist<T>(record: T): MockPersistResult<T> {
-  return { persisted: false, reason: 'firebase-not-connected', record }
-}
-
-/** Gera um id temporário para registros ainda não persistidos. */
+/** Gera um id temporário para registros sem id (fallback dos mappers). */
 export function draftId(prefix: string): string {
   return `${prefix}-draft-${Date.now()}`
 }

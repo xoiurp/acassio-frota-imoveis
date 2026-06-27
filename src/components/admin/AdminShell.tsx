@@ -21,7 +21,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <h1 className="mt-1 font-display text-3xl font-light italic">CRM Admin</h1>
         </Link>
         <p className="mt-4 font-body text-sm leading-relaxed text-white/45">
-          Base read-only temporária para espelhar o futuro CRM imobiliário.
+          Gestão do catálogo e do funil comercial da Smolka, conectada ao Firebase.
         </p>
 
         <nav className="mt-8 space-y-1">
@@ -45,10 +45,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <p className="font-body text-xs uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
-                / Admin Preview
+                / Admin
               </p>
               <h2 className="font-display text-2xl font-light italic text-[var(--color-smolka-primary)]">
-                CRM imobiliário em preparação
+                CRM imobiliário Smolka
               </h2>
             </div>
             <div className="flex w-fit gap-2">
