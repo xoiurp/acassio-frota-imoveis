@@ -1,6 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
-import { getFirestore } from 'firebase/firestore'
+import { initializeFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
 
 /**
@@ -23,6 +23,6 @@ const firebaseConfig = {
 }
 
 export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig)
-export const db = getFirestore(firebaseApp)
+export const db = initializeFirestore(firebaseApp, { ignoreUndefinedProperties: true })
 export const auth = getAuth(firebaseApp)
 export const storage = getStorage(firebaseApp)
