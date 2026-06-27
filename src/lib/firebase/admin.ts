@@ -1,6 +1,5 @@
 import 'server-only'
 import { cert, getApp, getApps, initializeApp, type App } from 'firebase-admin/app'
-import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 
 /**
@@ -20,7 +19,7 @@ function initAdmin(): App {
   return initializeApp()
 }
 
-const adminApp = initAdmin()
+export const adminApp = initAdmin()
 export const adminDb = getFirestore(adminApp)
 // settings() só pode ser chamado uma vez por instância de Firestore; em builds
 // o módulo pode ser avaliado mais de uma vez (chunks distintos), então é idempotente.
@@ -29,4 +28,8 @@ try {
 } catch {
   // já configurado em outra avaliação do módulo
 }
-export const adminAuth = getAuth(adminApp)
+
+// NOTA: `adminAuth` (firebase-admin/auth) vive em `./admin-auth` de propósito.
+// Aquele pacote arrasta jwks-rsa→jose (ESM) e quebra no runtime serverless do
+// Vercel; mantê-lo fora deste módulo evita que as páginas públicas (que só
+// precisam do Firestore) o carreguem.
