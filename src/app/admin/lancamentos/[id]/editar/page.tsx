@@ -1,28 +1,26 @@
+'use client'
+
+import { use, useEffect, useState } from 'react'
 import { notFound } from 'next/navigation'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { DevelopmentForm } from '@/components/admin/DevelopmentForm'
 import { listRegions } from '@/lib/repositories/regions.repository'
-import {
-  getDevelopmentById,
-  listCrmDevelopments,
-} from '@/lib/repositories/developments.repository'
+import { getDevelopmentById } from '@/lib/repositories/developments.admin'
 import { developmentToFormState } from '@/domain/development-form'
+import type { Development } from '@/types/development'
 
-export function generateStaticParams() {
-  return listCrmDevelopments().map((development) => ({ id: development.id }))
-}
+export default function EditDevelopmentPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params)
+  const [development, setDevelopment] = useState<Development | null | undefined>(null)
 
-export default async function EditDevelopmentPage({
-  params,
-}: {
-  params: Promise<{ id: string }>
-}) {
-  const { id } = await params
-  const development = getDevelopmentById(id)
+  useEffect(() => {
+    getDevelopmentById(id).then((d) => setDevelopment(d ?? undefined))
+  }, [id])
 
-  if (!development) {
-    notFound()
+  if (development === null) {
+    return <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Carregando…</p>
   }
+  if (development === undefined) notFound()
 
   const regionOptions = listRegions().map((region) => ({
     value: region.slug,
@@ -34,7 +32,7 @@ export default async function EditDevelopmentPage({
       <AdminPageHeader
         eyebrow="/ Empreendimentos / Lançamentos"
         title={`Editar: ${development.title}`}
-        description="Edite os dados do empreendimento. As alterações são validadas no client, mas ainda não são gravadas — a persistência entra com o Firebase no Plano 4."
+        description="Edite os dados do empreendimento."
       />
       <DevelopmentForm
         mode="edit"

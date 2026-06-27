@@ -1,8 +1,11 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { formatPrice } from '@/lib/formatters'
-import { listCrmDevelopments } from '@/lib/repositories/developments.repository'
+import { listCrmDevelopments } from '@/lib/repositories/developments.admin'
 import { DEVELOPMENT_STATUS_OPTIONS } from '@/domain/development-form'
 import type { Development } from '@/types/development'
 
@@ -11,7 +14,12 @@ function statusLabel(status: Development['status']): string {
 }
 
 export default function AdminDevelopmentsPage() {
-  const developments = listCrmDevelopments()
+  const [developments, setDevelopments] = useState<Development[] | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    listCrmDevelopments().then(setDevelopments).catch(() => setError(true))
+  }, [])
 
   return (
     <>
@@ -19,7 +27,7 @@ export default function AdminDevelopmentsPage() {
         <AdminPageHeader
           eyebrow="/ Empreendimentos"
           title="Lançamentos"
-          description="Gestão de empreendimentos, plantas e unidades. O cadastro e a edição já validam os dados no client; gravação e upload de materiais entram com o Firebase no Plano 4."
+          description="Gestão de empreendimentos, plantas e unidades."
         />
         <Link
           href="/admin/lancamentos/novo"
@@ -28,33 +36,41 @@ export default function AdminDevelopmentsPage() {
           Novo lançamento
         </Link>
       </div>
-      <AdminDataTable<Development>
-        rows={developments}
-        getRowKey={(development) => development.id}
-        columns={[
-          { header: 'Código', render: (development) => development.code },
-          { header: 'Título', render: (development) => development.title },
-          { header: 'Bairro', render: (development) => development.neighborhood },
-          {
-            header: 'A partir de',
-            render: (development) =>
-              development.priceFrom ? formatPrice(development.priceFrom) : 'Sob consulta',
-          },
-          { header: 'Unidades', render: (development) => development.unitsAvailable ?? '-' },
-          { header: 'Status', render: (development) => statusLabel(development.status) },
-          {
-            header: 'Ações',
-            render: (development) => (
-              <Link
-                href={`/admin/lancamentos/${development.id}/editar`}
-                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-              >
-                Editar
-              </Link>
-            ),
-          },
-        ]}
-      />
+      {error ? (
+        <p className="font-body text-sm text-red-600">Erro ao carregar lançamentos.</p>
+      ) : developments === null ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Carregando…</p>
+      ) : developments.length === 0 ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Nenhum lançamento cadastrado.</p>
+      ) : (
+        <AdminDataTable<Development>
+          rows={developments}
+          getRowKey={(development) => development.id}
+          columns={[
+            { header: 'Código', render: (development) => development.code },
+            { header: 'Título', render: (development) => development.title },
+            { header: 'Bairro', render: (development) => development.neighborhood },
+            {
+              header: 'A partir de',
+              render: (development) =>
+                development.priceFrom ? formatPrice(development.priceFrom) : 'Sob consulta',
+            },
+            { header: 'Unidades', render: (development) => development.unitsAvailable ?? '-' },
+            { header: 'Status', render: (development) => statusLabel(development.status) },
+            {
+              header: 'Ações',
+              render: (development) => (
+                <Link
+                  href={`/admin/lancamentos/${development.id}/editar`}
+                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                >
+                  Editar
+                </Link>
+              ),
+            },
+          ]}
+        />
+      )}
     </>
   )
 }

@@ -13,7 +13,7 @@ export default function NewDevelopmentPage() {
       <AdminPageHeader
         eyebrow="/ Empreendimentos / Lançamentos"
         title="Novo lançamento"
-        description="Cadastre um novo empreendimento. O formulário valida os dados no client e monta o registro, sem gravar — a persistência entra com o Firebase no Plano 4."
+        description="Cadastre um novo lançamento."
       />
       <DevelopmentForm mode="create" regionOptions={regionOptions} />
     </>
