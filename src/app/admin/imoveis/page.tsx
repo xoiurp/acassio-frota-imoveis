@@ -1,28 +1,32 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { formatPrice } from '@/lib/formatters'
 import { getPropertyCategoryBySlug } from '@/lib/repositories/categories.repository'
 import { getRegionBySlug } from '@/lib/repositories/regions.repository'
-import { listCrmProperties } from '@/lib/repositories/properties.repository'
+import { listCrmProperties } from '@/lib/repositories/properties.admin'
 import { PROPERTY_STATUS_OPTIONS } from '@/domain/property-form'
 import type { CrmProperty } from '@/types/property'
 
 function statusLabel(status: CrmProperty['status']): string {
-  return PROPERTY_STATUS_OPTIONS.find((option) => option.value === status)?.label ?? status
+  return PROPERTY_STATUS_OPTIONS.find((o) => o.value === status)?.label ?? status
 }
 
 export default function AdminPropertiesPage() {
-  const properties = listCrmProperties()
+  const [properties, setProperties] = useState<CrmProperty[] | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    listCrmProperties().then(setProperties).catch(() => setError(true))
+  }, [])
 
   return (
     <>
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <AdminPageHeader
-          eyebrow="/ Catálogo"
-          title="Imóveis"
-          description="Gestão dos imóveis do CRM. O cadastro e a edição já validam os dados no client; a gravação real entra com o Firebase no Plano 4."
-        />
+        <AdminPageHeader eyebrow="/ Catálogo" title="Imóveis" description="Gestão dos imóveis do CRM." />
         <Link
           href="/admin/imoveis/novo"
           className="inline-flex w-fit shrink-0 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] px-5 py-2.5 font-body text-sm font-medium text-white transition-opacity hover:opacity-90"
@@ -30,36 +34,34 @@ export default function AdminPropertiesPage() {
           Novo imóvel
         </Link>
       </div>
-      <AdminDataTable<CrmProperty>
-        rows={properties}
-        getRowKey={(property) => property.id}
-        columns={[
-          { header: 'Código', render: (property) => property.code },
-          { header: 'Título', render: (property) => property.title },
-          {
-            header: 'Categoria',
-            render: (property) =>
-              getPropertyCategoryBySlug(property.categoryId)?.name ?? property.categoryId,
-          },
-          {
-            header: 'Região',
-            render: (property) => getRegionBySlug(property.regionId)?.name ?? property.regionId,
-          },
-          { header: 'Valor', render: (property) => formatPrice(property.price, property.priceVisible) },
-          { header: 'Status', render: (property) => statusLabel(property.status) },
-          {
-            header: 'Ações',
-            render: (property) => (
-              <Link
-                href={`/admin/imoveis/${property.id}/editar`}
-                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-              >
-                Editar
-              </Link>
-            ),
-          },
-        ]}
-      />
+      {error ? (
+        <p className="font-body text-sm text-red-600">Erro ao carregar imóveis.</p>
+      ) : properties === null ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Carregando…</p>
+      ) : properties.length === 0 ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Nenhum imóvel cadastrado.</p>
+      ) : (
+        <AdminDataTable<CrmProperty>
+          rows={properties}
+          getRowKey={(p) => p.id}
+          columns={[
+            { header: 'Código', render: (p) => p.code },
+            { header: 'Título', render: (p) => p.title },
+            { header: 'Categoria', render: (p) => getPropertyCategoryBySlug(p.categoryId)?.name ?? p.categoryId },
+            { header: 'Região', render: (p) => getRegionBySlug(p.regionId)?.name ?? p.regionId },
+            { header: 'Valor', render: (p) => formatPrice(p.price, p.priceVisible) },
+            { header: 'Status', render: (p) => statusLabel(p.status) },
+            {
+              header: 'Ações',
+              render: (p) => (
+                <Link href={`/admin/imoveis/${p.id}/editar`} className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline">
+                  Editar
+                </Link>
+              ),
+            },
+          ]}
+        />
+      )}
     </>
   )
 }

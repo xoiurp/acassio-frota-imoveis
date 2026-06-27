@@ -18,7 +18,7 @@ export default function NewPropertyPage() {
       <AdminPageHeader
         eyebrow="/ Catálogo / Imóveis"
         title="Novo imóvel"
-        description="Cadastre um novo imóvel. O formulário valida os campos no client e monta o registro, mas ainda não grava — a persistência entra com o Firebase no Plano 4."
+        description="Cadastre um novo imóvel."
       />
       <PropertyForm mode="create" categoryOptions={categoryOptions} regionOptions={regionOptions} />
     </>

@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   AdminCurrencyField,
   AdminNumberField,
@@ -20,11 +21,7 @@ import {
   type PropertyFormErrors,
   type PropertyFormState,
 } from '@/domain/property-form'
-import {
-  createPropertyMock,
-  updatePropertyMock,
-  type MockPersistResult,
-} from '@/lib/repositories/properties.repository'
+import { createProperty, updateProperty } from '@/lib/repositories/properties.admin'
 
 type PropertyFormProps = {
   mode: 'create' | 'edit'
@@ -43,29 +40,36 @@ export function PropertyForm({
 }: PropertyFormProps) {
   const [state, setState] = useState<PropertyFormState>(initialState ?? EMPTY_PROPERTY_FORM)
   const [errors, setErrors] = useState<PropertyFormErrors>({})
-  const [result, setResult] = useState<MockPersistResult | null>(null)
+  const router = useRouter()
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   function update<K extends keyof PropertyFormState>(key: K, value: PropertyFormState[K]) {
     setState((current) => ({ ...current, [key]: value }))
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setResult(null)
-
+    setSubmitError(null)
     const validation = parsePropertyForm(state)
     if (!validation.ok) {
       setErrors(validation.errors)
       return
     }
-
     setErrors({})
-    const persistResult =
-      mode === 'edit' && propertyId
-        ? updatePropertyMock(propertyId, validation.payload)
-        : createPropertyMock(validation.payload)
-
-    setResult(persistResult)
+    setSubmitting(true)
+    try {
+      if (mode === 'edit' && propertyId) {
+        await updateProperty(propertyId, validation.payload)
+      } else {
+        await createProperty(validation.payload)
+      }
+      router.push('/admin/imoveis')
+    } catch {
+      setSubmitError('Erro ao salvar. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -305,30 +309,12 @@ export function PropertyForm({
         />
       </AdminFormSection>
 
-      {result ? (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-smolka-accent)] bg-[var(--color-smolka-accent)]/10 p-5">
-          <p className="font-body text-sm font-medium text-[var(--color-smolka-primary)]">
-            {mode === 'edit' ? 'Edição validada' : 'Cadastro validado'} — persistência pendente
-          </p>
-          <p className="mt-1 font-body text-sm text-[var(--color-smolka-text-muted)]">
-            Os dados foram validados e o registro montado, mas ainda não há gravação real. O salvar
-            será ativado quando o Firebase (Auth, Firestore e Storage) for plugado no Plano 4.
-          </p>
-          <details className="mt-3">
-            <summary className="cursor-pointer font-body text-xs uppercase tracking-[0.1em] text-[var(--color-smolka-accent)]">
-              Ver objeto que seria gravado
-            </summary>
-            <pre className="mt-2 max-h-72 overflow-auto rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] p-3 font-mono text-[11px] leading-relaxed text-white/80">
-              {JSON.stringify(result.property, null, 2)}
-            </pre>
-          </details>
-        </div>
-      ) : null}
+      {submitError ? <p className="font-body text-sm text-red-600">{submitError}</p> : null}
 
       <AdminFormActions
-        submitLabel={mode === 'edit' ? 'Validar edição' : 'Validar cadastro'}
+        submitLabel={mode === 'edit' ? 'Salvar alterações' : 'Cadastrar imóvel'}
         cancelHref="/admin/imoveis"
-        disabledHint="Salvar real será ativado com Firebase (Plano 4)."
+        isSubmitting={submitting}
       />
     </form>
   )
