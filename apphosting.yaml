@@ -1,0 +1,17 @@
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+
+env:
+  - variable: NEXT_PUBLIC_FIREBASE_API_KEY
+    secret: NEXT_PUBLIC_FIREBASE_API_KEY
+  - variable: NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+    value: acassiofrotaimoveis.firebaseapp.com
+  - variable: NEXT_PUBLIC_FIREBASE_PROJECT_ID
+    value: acassiofrotaimoveis
+  - variable: NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET
+    value: acassiofrotaimoveis.firebasestorage.app
+  - variable: NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID
+    value: "417123827585"
+  - variable: NEXT_PUBLIC_FIREBASE_APP_ID
+    value: "1:417123827585:web:7151424345fcb155a5f280"
