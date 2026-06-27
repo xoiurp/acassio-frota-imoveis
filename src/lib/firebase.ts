@@ -4,12 +4,11 @@ import { initializeFirestore } from 'firebase/firestore'
 import { getStorage } from 'firebase/storage'
 
 /**
- * Inicialização do Firebase (SDK client).
+ * Inicialização do Firebase (SDK client) — usado SÓ no /admin (auth + CRUD).
  *
- * O site é export estático (`output: 'export'`), então não há servidor: tudo
- * roda no browser e a proteção dos dados vem das Security Rules do Firestore/
- * Storage — NÃO do segredo da config. Os valores abaixo são públicos por
- * natureza e ficam em `NEXT_PUBLIC_*` (inlined no build).
+ * As leituras públicas rodam no servidor via Admin SDK (`src/lib/firebase/admin.ts`);
+ * este SDK client cobre login e escrita do admin, protegidos pelas Security Rules.
+ * Os valores de config são públicos por natureza e ficam em `NEXT_PUBLIC_*`.
  *
  * ponytail: sem analytics/emulator aqui — adicionar quando precisar.
  */

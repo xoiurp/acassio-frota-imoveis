@@ -2,13 +2,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Leitura pública é server-side (Admin SDK, ignora estas rules).
-    // O client só é o admin autenticado.
-    match /{collection}/{doc}
-      where collection in ['properties','developments','products','showcases','clients','opportunities'] {
-      allow read, write: if request.auth != null;
+    // O client só é o admin autenticado. Paths não listados são negados por padrão.
+    function isAdmin() {
+      return request.auth != null;
     }
-    match /{document=**} {
-      allow read, write: if false;
-    }
+    match /properties/{doc}    { allow read, write: if isAdmin(); }
+    match /developments/{doc}  { allow read, write: if isAdmin(); }
+    match /products/{doc}      { allow read, write: if isAdmin(); }
+    match /showcases/{doc}     { allow read, write: if isAdmin(); }
+    match /clients/{doc}       { allow read, write: if isAdmin(); }
+    match /opportunities/{doc} { allow read, write: if isAdmin(); }
   }
 }
