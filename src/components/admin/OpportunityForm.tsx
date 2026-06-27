@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
 import {
   AdminCurrencyField,
   AdminNumberField,
@@ -20,11 +21,9 @@ import {
   type OpportunityFormState,
 } from '@/domain/opportunity-form'
 import {
-  createOpportunityMock,
-  updateOpportunityMock,
-} from '@/lib/repositories/opportunities.repository'
-import type { MockPersistResult } from '@/lib/repositories/mock-persist'
-import type { Opportunity } from '@/types/opportunity'
+  createOpportunity,
+  updateOpportunity,
+} from '@/lib/repositories/opportunities.admin'
 
 type OpportunityFormProps = {
   mode: 'create' | 'edit'
@@ -43,15 +42,17 @@ export function OpportunityForm({
     initialState ?? EMPTY_OPPORTUNITY_FORM,
   )
   const [errors, setErrors] = useState<OpportunityFormErrors>({})
-  const [result, setResult] = useState<MockPersistResult<Opportunity> | null>(null)
+  const router = useRouter()
+  const [submitting, setSubmitting] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
 
   function update<K extends keyof OpportunityFormState>(key: K, value: OpportunityFormState[K]) {
     setState((current) => ({ ...current, [key]: value }))
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setResult(null)
+    setSubmitError(null)
 
     const validation = parseOpportunityForm(state)
     if (!validation.ok) {
@@ -60,11 +61,19 @@ export function OpportunityForm({
     }
 
     setErrors({})
-    setResult(
-      mode === 'edit' && opportunityId
-        ? updateOpportunityMock(opportunityId, validation.payload)
-        : createOpportunityMock(validation.payload),
-    )
+    setSubmitting(true)
+    try {
+      if (mode === 'edit' && opportunityId) {
+        await updateOpportunity(opportunityId, validation.payload)
+      } else {
+        await createOpportunity(validation.payload)
+      }
+      router.push('/admin/oportunidades')
+    } catch {
+      setSubmitError('Erro ao salvar. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -179,30 +188,12 @@ export function OpportunityForm({
         />
       </AdminFormSection>
 
-      {result ? (
-        <div className="rounded-[var(--radius-md)] border border-[var(--color-smolka-accent)] bg-[var(--color-smolka-accent)]/10 p-5">
-          <p className="font-body text-sm font-medium text-[var(--color-smolka-primary)]">
-            {mode === 'edit' ? 'Edição validada' : 'Cadastro validado'} — persistência pendente
-          </p>
-          <p className="mt-1 font-body text-sm text-[var(--color-smolka-text-muted)]">
-            Dados validados e registro montado, sem gravação real. Salvar será ativado com o
-            Firebase no Plano 4.
-          </p>
-          <details className="mt-3">
-            <summary className="cursor-pointer font-body text-xs uppercase tracking-[0.1em] text-[var(--color-smolka-accent)]">
-              Ver objeto que seria gravado
-            </summary>
-            <pre className="mt-2 max-h-72 overflow-auto rounded-[var(--radius-md)] bg-[var(--color-smolka-primary)] p-3 font-mono text-[11px] leading-relaxed text-white/80">
-              {JSON.stringify(result.record, null, 2)}
-            </pre>
-          </details>
-        </div>
-      ) : null}
+      {submitError ? <p className="font-body text-sm text-red-600">{submitError}</p> : null}
 
       <AdminFormActions
-        submitLabel={mode === 'edit' ? 'Validar edição' : 'Validar cadastro'}
+        submitLabel={mode === 'edit' ? 'Salvar alterações' : 'Cadastrar oportunidade'}
         cancelHref="/admin/oportunidades"
-        disabledHint="Salvar real será ativado com Firebase (Plano 4)."
+        isSubmitting={submitting}
       />
     </form>
   )

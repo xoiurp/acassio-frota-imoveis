@@ -1,8 +1,11 @@
+'use client'
+
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { formatPrice } from '@/lib/formatters'
-import { listOpportunities } from '@/lib/repositories/opportunities.repository'
+import { listOpportunities } from '@/lib/repositories/opportunities.admin'
 import {
   OPPORTUNITY_STAGE_OPTIONS,
   OPPORTUNITY_TYPE_OPTIONS,
@@ -18,7 +21,12 @@ function stageLabel(stage: Opportunity['stage']): string {
 }
 
 export default function AdminOpportunitiesPage() {
-  const opportunities = listOpportunities()
+  const [opportunities, setOpportunities] = useState<Opportunity[] | null>(null)
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    listOpportunities().then(setOpportunities).catch(() => setError(true))
+  }, [])
 
   return (
     <>
@@ -26,7 +34,7 @@ export default function AdminOpportunitiesPage() {
         <AdminPageHeader
           eyebrow="/ Funil"
           title="Oportunidades"
-          description="Funil comercial: compradores, investidores, captações e negociações. Cadastro e edição já validam no client; gravação real entra com o Firebase no Plano 4."
+          description="Funil comercial: compradores, investidores, captações e negociações."
         />
         <Link
           href="/admin/oportunidades/novo"
@@ -35,40 +43,48 @@ export default function AdminOpportunitiesPage() {
           Nova oportunidade
         </Link>
       </div>
-      <AdminDataTable<Opportunity>
-        rows={opportunities}
-        getRowKey={(opportunity) => opportunity.id}
-        columns={[
-          { header: 'Oportunidade', render: (opportunity) => opportunity.title },
-          { header: 'Tipo', render: (opportunity) => typeLabel(opportunity.type) },
-          { header: 'Etapa', render: (opportunity) => stageLabel(opportunity.stage) },
-          {
-            header: 'Regiões',
-            render: (opportunity) => opportunity.interest.regionIds.join(', '),
-          },
-          {
-            header: 'Valor estimado',
-            render: (opportunity) =>
-              opportunity.valueEstimate ? formatPrice(opportunity.valueEstimate) : '-',
-          },
-          {
-            header: 'Prob.',
-            render: (opportunity) =>
-              opportunity.probability ? `${opportunity.probability}%` : '-',
-          },
-          {
-            header: 'Ações',
-            render: (opportunity) => (
-              <Link
-                href={`/admin/oportunidades/${opportunity.id}/editar`}
-                className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-              >
-                Editar
-              </Link>
-            ),
-          },
-        ]}
-      />
+      {error ? (
+        <p className="font-body text-sm text-red-600">Erro ao carregar oportunidades.</p>
+      ) : opportunities === null ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Carregando…</p>
+      ) : opportunities.length === 0 ? (
+        <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">Nenhuma oportunidade cadastrada.</p>
+      ) : (
+        <AdminDataTable<Opportunity>
+          rows={opportunities}
+          getRowKey={(opportunity) => opportunity.id}
+          columns={[
+            { header: 'Oportunidade', render: (opportunity) => opportunity.title },
+            { header: 'Tipo', render: (opportunity) => typeLabel(opportunity.type) },
+            { header: 'Etapa', render: (opportunity) => stageLabel(opportunity.stage) },
+            {
+              header: 'Regiões',
+              render: (opportunity) => opportunity.interest.regionIds.join(', '),
+            },
+            {
+              header: 'Valor estimado',
+              render: (opportunity) =>
+                opportunity.valueEstimate ? formatPrice(opportunity.valueEstimate) : '-',
+            },
+            {
+              header: 'Prob.',
+              render: (opportunity) =>
+                opportunity.probability ? `${opportunity.probability}%` : '-',
+            },
+            {
+              header: 'Ações',
+              render: (opportunity) => (
+                <Link
+                  href={`/admin/oportunidades/${opportunity.id}/editar`}
+                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                >
+                  Editar
+                </Link>
+              ),
+            },
+          ]}
+        />
+      )}
     </>
   )
 }
