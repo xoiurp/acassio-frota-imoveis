@@ -10,7 +10,7 @@ import {
   OpportunitiesSection,
   type OpportunityCard,
 } from '@/components/home/OpportunitiesSection'
-import { ValorizationSection } from '@/components/home/ValorizationSection'
+import { InteractiveMap } from '@/components/home/InteractiveMap'
 import { AboutAcassio } from '@/components/home/AboutAcassio'
 import { CreatorSection } from '@/components/home/CreatorSection'
 import { ProcessSection } from '@/components/home/ProcessSection'
@@ -66,8 +66,8 @@ export default async function HomePage() {
       id="main-content"
       style={{
         fontFamily: 'var(--font-hanken), system-ui, sans-serif',
-        background: '#100F0E',
-        color: '#F4F1EA',
+        background: 'var(--bg)',
+        color: 'var(--ink)',
         overflowX: 'hidden',
       }}
     >
@@ -75,7 +75,7 @@ export default async function HomePage() {
       <StatStrip />
       <GoalsSection />
       <OpportunitiesSection cards={cards} />
-      <ValorizationSection />
+      <InteractiveMap />
       <AboutAcassio />
       <CreatorSection />
       <ProcessSection />

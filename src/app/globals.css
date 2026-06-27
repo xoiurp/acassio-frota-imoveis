@@ -312,3 +312,28 @@
     opacity: 1;
   }
 }
+
+/* Mapa interativo (home) */
+@keyframes mapPulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.1);
+    opacity: 0;
+  }
+}
+@keyframes mapCardIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.map-pin:hover {
+  transform: rotate(-45deg) scale(1.2);
+}
