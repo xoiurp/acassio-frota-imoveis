@@ -1,7 +1,6 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
 import { getAuth } from 'firebase/auth'
 import { initializeFirestore } from 'firebase/firestore'
-import { getStorage } from 'firebase/storage'
 
 /**
  * Inicialização do Firebase (SDK client) — usado SÓ no /admin (auth + CRUD).
@@ -24,4 +23,3 @@ const firebaseConfig = {
 export const firebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig)
 export const db = initializeFirestore(firebaseApp, { ignoreUndefinedProperties: true })
 export const auth = getAuth(firebaseApp)
-export const storage = getStorage(firebaseApp)

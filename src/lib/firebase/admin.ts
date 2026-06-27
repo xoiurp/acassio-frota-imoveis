@@ -1,5 +1,6 @@
 import 'server-only'
 import { cert, getApp, getApps, initializeApp, type App } from 'firebase-admin/app'
+import { getAuth } from 'firebase-admin/auth'
 import { getFirestore } from 'firebase-admin/firestore'
 
 /**
@@ -21,4 +22,11 @@ function initAdmin(): App {
 
 const adminApp = initAdmin()
 export const adminDb = getFirestore(adminApp)
-adminDb.settings({ ignoreUndefinedProperties: true })
+// settings() só pode ser chamado uma vez por instância de Firestore; em builds
+// o módulo pode ser avaliado mais de uma vez (chunks distintos), então é idempotente.
+try {
+  adminDb.settings({ ignoreUndefinedProperties: true })
+} catch {
+  // já configurado em outra avaliação do módulo
+}
+export const adminAuth = getAuth(adminApp)
