@@ -3,7 +3,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
-import { listPropertiesByRegion } from '@/lib/repositories/properties.repository'
+import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
 
 export const metadata = {
   title: 'Balneário Camboriú',
@@ -11,8 +11,8 @@ export const metadata = {
     'Imóveis de luxo em Balneário Camboriú. Coberturas, apartamentos alto padrão e o metro quadrado mais caro do Brasil.',
 }
 
-export default function BalnearioCamboriuPage() {
-  const properties = listPropertiesByRegion('balneario-camboriu')
+export default async function BalnearioCamboriuPage() {
+  const properties = await listPropertiesByRegion('balneario-camboriu')
 
   return (
     <>

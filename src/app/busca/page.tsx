@@ -2,6 +2,7 @@ import { Suspense } from 'react'
 import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { SearchContent } from './SearchContent'
+import { listPublicProperties } from '@/lib/repositories/properties.public'
 
 export const metadata = {
   title: 'Buscar Imóveis',
@@ -9,7 +10,9 @@ export const metadata = {
     'Encontre imóveis de luxo em Florianópolis, Jurerê Internacional e Balneário Camboriú. Filtros por tipo, região, quartos e preço.',
 }
 
-export default function BuscaPage() {
+export default async function BuscaPage() {
+  const properties = await listPublicProperties()
+
   return (
     <>
       <Navbar />
@@ -25,7 +28,7 @@ export default function BuscaPage() {
           </div>
 
           <Suspense fallback={<div className="h-96" />}>
-            <SearchContent />
+            <SearchContent properties={properties} />
           </Suspense>
         </div>
       </main>

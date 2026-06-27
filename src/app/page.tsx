@@ -7,15 +7,18 @@ import { FounderSection } from '@/components/sections/FounderSection'
 import { AwardsSection } from '@/components/sections/AwardsSection'
 import { TestimonialsSection } from '@/components/sections/TestimonialsSection'
 import { ContactSection } from '@/components/sections/ContactSection'
+import { listFeaturedProperties } from '@/lib/repositories/properties.public'
 
-export default function HomePage() {
+export default async function HomePage() {
+  const featured = await listFeaturedProperties()
+
   return (
     <>
       <Navbar />
       <main id="main-content">
         <HeroSection />
         <RegionsSection />
-        <FeaturedListings />
+        <FeaturedListings properties={featured} />
         <FounderSection />
         <AwardsSection />
         <TestimonialsSection />

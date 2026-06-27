@@ -4,6 +4,7 @@ import type {
   CreatePropertyInput,
   CrmProperty,
   PublicProperty,
+  PublicPropertyFilters,
 } from '../../types/property'
 
 export function toPublicProperty(property: CrmProperty): PublicProperty | null {
@@ -47,6 +48,28 @@ export function toPublicProperty(property: CrmProperty): PublicProperty | null {
     whatsappMessage:
       property.whatsappMessage ??
       `Olá! Tenho interesse no imóvel ${property.title} (código ${property.code}). Podemos conversar?`,
+  }
+}
+
+export function filterPublicProperties(
+  properties: PublicProperty[],
+  filters: PublicPropertyFilters = {},
+): PublicProperty[] {
+  let result = properties
+  if (filters.categoryId) result = result.filter((p) => p.categoryId === filters.categoryId)
+  if (filters.regionId) result = result.filter((p) => p.regionId === filters.regionId)
+  if (filters.minBedrooms !== null && filters.minBedrooms !== undefined) {
+    result = result.filter((p) => p.bedrooms >= Number(filters.minBedrooms))
+  }
+  switch (filters.orderBy) {
+    case 'price_asc':
+      return [...result].sort((a, b) => a.price - b.price)
+    case 'price_desc':
+      return [...result].sort((a, b) => b.price - a.price)
+    case 'area_desc':
+      return [...result].sort((a, b) => b.areaPrivate - a.areaPrivate)
+    default:
+      return result
   }
 }
 

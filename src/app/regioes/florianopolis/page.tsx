@@ -3,7 +3,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
-import { listPropertiesByRegion } from '@/lib/repositories/properties.repository'
+import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
 
 export const metadata = {
   title: 'Florianópolis',
@@ -11,8 +11,8 @@ export const metadata = {
     'Imóveis de luxo em Florianópolis. Apartamentos, casas e terrenos na capital catarinense — a ilha da magia.',
 }
 
-export default function FlorianopolisPage() {
-  const properties = listPropertiesByRegion('florianopolis')
+export default async function FlorianopolisPage() {
+  const properties = await listPropertiesByRegion('florianopolis')
 
   return (
     <>

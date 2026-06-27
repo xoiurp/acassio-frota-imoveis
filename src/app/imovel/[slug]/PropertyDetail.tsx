@@ -7,19 +7,14 @@ import { PropertyMap } from '@/components/property/PropertyMap'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { formatPrice } from '@/lib/formatters'
-import { listPropertiesByRegion } from '@/lib/repositories/properties.repository'
-import type { Property } from '@/types/property'
+import type { PublicProperty } from '@/types/property'
 
 interface PropertyDetailProps {
-  property: Property
+  property: PublicProperty
+  similar: PublicProperty[]
 }
 
-export function PropertyDetail({ property }: PropertyDetailProps) {
-  const similar = listPropertiesByRegion(property.regionId, {
-    excludeId: property.id,
-    limit: 3,
-  })
-
+export function PropertyDetail({ property, similar }: PropertyDetailProps) {
   const specs = [
     ...(property.bedrooms > 0
       ? [{ icon: Bed, value: property.bedrooms, label: 'Dormitórios' }]

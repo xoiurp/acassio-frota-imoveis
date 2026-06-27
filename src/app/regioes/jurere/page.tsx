@@ -3,7 +3,7 @@ import { Navbar } from '@/components/layout/Navbar'
 import { Footer } from '@/components/layout/Footer'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
-import { listPropertiesByRegion } from '@/lib/repositories/properties.repository'
+import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
 
 export const metadata = {
   title: 'Jurerê Internacional',
@@ -11,8 +11,8 @@ export const metadata = {
     'Imóveis de luxo em Jurerê Internacional, Florianópolis. Casas, coberturas e apartamentos no bairro mais exclusivo de Santa Catarina.',
 }
 
-export default function JurerePage() {
-  const properties = listPropertiesByRegion('jurere')
+export default async function JurerePage() {
+  const properties = await listPropertiesByRegion('jurere')
 
   return (
     <>

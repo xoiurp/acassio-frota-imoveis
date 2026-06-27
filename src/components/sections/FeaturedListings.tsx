@@ -4,15 +4,13 @@ import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import { gsap } from '@/lib/gsap'
-import { listShowcaseItems } from '@/lib/repositories/showcases.repository'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { SectionLabel } from '@/components/shared/SectionLabel'
+import type { PublicProperty } from '@/types/property'
 
-export function FeaturedListings() {
+export function FeaturedListings({ properties }: { properties: PublicProperty[] }) {
   const sectionRef = useRef<HTMLElement>(null)
-  const featured = listShowcaseItems('home-featured-properties')
-    .filter((item) => item.itemType === 'property')
-    .map((item) => item.item)
+  const featured = properties.slice(0, 3)
 
   useEffect(() => {
     const el = sectionRef.current

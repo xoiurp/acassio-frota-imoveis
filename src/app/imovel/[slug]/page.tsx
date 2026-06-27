@@ -6,20 +6,16 @@ import { PropertyDetail } from './PropertyDetail'
 import { formatPrice } from '@/lib/formatters'
 import {
   getPublicPropertyBySlug,
-  listPropertyStaticParams,
-} from '@/lib/repositories/properties.repository'
+  listPropertiesByRegion,
+} from '@/lib/repositories/properties.public'
 
 interface Props {
   params: Promise<{ slug: string }>
 }
 
-export async function generateStaticParams() {
-  return listPropertyStaticParams()
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
-  const property = getPublicPropertyBySlug(slug)
+  const property = await getPublicPropertyBySlug(slug)
   if (!property) return { title: 'Imóvel não encontrado' }
 
   return {
@@ -33,14 +29,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ImovelPage({ params }: Props) {
   const { slug } = await params
-  const property = getPublicPropertyBySlug(slug)
+  const property = await getPublicPropertyBySlug(slug)
   if (!property) notFound()
+
+  const similar = await listPropertiesByRegion(property.regionId, {
+    excludeId: property.id,
+    limit: 3,
+  })
 
   return (
     <>
       <Navbar />
       <main id="main-content" className="pt-20">
-        <PropertyDetail property={property} />
+        <PropertyDetail property={property} similar={similar} />
       </main>
       <Footer />
     </>

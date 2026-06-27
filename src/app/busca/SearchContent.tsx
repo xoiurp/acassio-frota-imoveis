@@ -4,8 +4,8 @@ import { useMemo } from 'react'
 import { useQueryState } from 'nuqs'
 import { PropertyFilters } from '@/components/property/PropertyFilters'
 import { PropertyGrid } from '@/components/property/PropertyGrid'
-import { listPublicProperties } from '@/lib/repositories/properties.repository'
-import type { PublicPropertyFilters } from '@/types/property'
+import { filterPublicProperties } from '@/lib/repositories/properties.mappers'
+import type { PublicProperty, PublicPropertyFilters } from '@/types/property'
 
 function normalizeOrder(order: string | null): PublicPropertyFilters['orderBy'] {
   switch (order) {
@@ -20,20 +20,20 @@ function normalizeOrder(order: string | null): PublicPropertyFilters['orderBy'] 
   }
 }
 
-export function SearchContent() {
+export function SearchContent({ properties }: { properties: PublicProperty[] }) {
   const [tipo] = useQueryState('tipo')
   const [regiao] = useQueryState('regiao')
   const [quartos] = useQueryState('quartos')
   const [ordem] = useQueryState('ordem')
 
   const filtered = useMemo(() => {
-    return listPublicProperties({
+    return filterPublicProperties(properties, {
       categoryId: tipo,
       regionId: regiao,
       minBedrooms: quartos ? parseInt(quartos, 10) : null,
       orderBy: normalizeOrder(ordem),
     })
-  }, [tipo, regiao, quartos, ordem])
+  }, [properties, tipo, regiao, quartos, ordem])
 
   return (
     <>
