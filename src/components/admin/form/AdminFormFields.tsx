@@ -71,7 +71,8 @@ export function AdminTextField({
   helper,
   placeholder,
   fullWidth,
-}: BaseFieldProps) {
+  type = 'text',
+}: BaseFieldProps & { type?: string }) {
   return (
     <AdminFieldShell
       label={label}
@@ -84,7 +85,7 @@ export function AdminTextField({
       <input
         id={id}
         name={id}
-        type="text"
+        type={type}
         value={value}
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
