@@ -9,6 +9,8 @@ import { TestimonialsSection } from '@/components/sections/TestimonialsSection'
 import { ContactSection } from '@/components/sections/ContactSection'
 import { listFeaturedProperties } from '@/lib/repositories/properties.public'
 
+export const dynamic = 'force-dynamic'
+
 export default async function HomePage() {
   const featured = await listFeaturedProperties()
 

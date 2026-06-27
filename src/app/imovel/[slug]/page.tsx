@@ -9,6 +9,8 @@ import {
   listPropertiesByRegion,
 } from '@/lib/repositories/properties.public'
 
+export const dynamic = 'force-dynamic'
+
 interface Props {
   params: Promise<{ slug: string }>
 }

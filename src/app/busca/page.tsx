@@ -4,6 +4,8 @@ import { Footer } from '@/components/layout/Footer'
 import { SearchContent } from './SearchContent'
 import { listPublicProperties } from '@/lib/repositories/properties.public'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Buscar Imóveis',
   description:

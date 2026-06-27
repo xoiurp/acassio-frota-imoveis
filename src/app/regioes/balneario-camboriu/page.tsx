@@ -5,6 +5,8 @@ import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Balneário Camboriú',
   description:
