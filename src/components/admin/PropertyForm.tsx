@@ -13,6 +13,7 @@ import {
 } from '@/components/admin/form/AdminFormFields'
 import { AdminFormActions } from '@/components/admin/form/AdminFormActions'
 import { AdminFormSection } from '@/components/admin/form/AdminFormSection'
+import { AdminImageUpload } from '@/components/admin/form/AdminImageUpload'
 import {
   EMPTY_PROPERTY_FORM,
   PROPERTY_PURPOSE_OPTIONS,
@@ -21,12 +22,18 @@ import {
   type PropertyFormErrors,
   type PropertyFormState,
 } from '@/domain/property-form'
-import { createProperty, updateProperty } from '@/lib/repositories/properties.admin'
+import {
+  createProperty,
+  setPropertyImages,
+  updateProperty,
+} from '@/lib/repositories/properties.admin'
+import type { ImageAsset } from '@/types/common'
 
 type PropertyFormProps = {
   mode: 'create' | 'edit'
   propertyId?: string
   initialState?: PropertyFormState
+  initialImages?: ImageAsset[]
   categoryOptions: AdminSelectOption[]
   regionOptions: AdminSelectOption[]
 }
@@ -35,10 +42,12 @@ export function PropertyForm({
   mode,
   propertyId,
   initialState,
+  initialImages,
   categoryOptions,
   regionOptions,
 }: PropertyFormProps) {
   const [state, setState] = useState<PropertyFormState>(initialState ?? EMPTY_PROPERTY_FORM)
+  const [images, setImages] = useState<ImageAsset[]>(initialImages ?? [])
   const [errors, setErrors] = useState<PropertyFormErrors>({})
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
@@ -61,8 +70,10 @@ export function PropertyForm({
     try {
       if (mode === 'edit' && propertyId) {
         await updateProperty(propertyId, validation.payload)
+        await setPropertyImages(propertyId, images)
       } else {
-        await createProperty(validation.payload)
+        const created = await createProperty(validation.payload)
+        if (images.length) await setPropertyImages(created.id, images)
       }
       router.push('/admin/imoveis')
     } catch {
@@ -306,6 +317,18 @@ export function PropertyForm({
           rows={2}
           error={errors.whatsappMessage}
           helper="Deixe em branco para gerar automaticamente a partir do título e código."
+        />
+      </AdminFormSection>
+
+      <AdminFormSection title="Imagens" description="Fotos exibidas na vitrine pública.">
+        {/* ponytail: na criação o id ainda não existe; o Storage usa o prefixo
+            `properties/novos`. Só a URL é persistida no doc (o `path` não é relido),
+            então o caminho órfão é aceitável e a imagem é vinculada ao imóvel certo
+            via `setPropertyImages(created.id, images)` no submit. */}
+        <AdminImageUpload
+          basePath={`properties/${propertyId ?? 'novos'}`}
+          value={images}
+          onChange={setImages}
         />
       </AdminFormSection>
 

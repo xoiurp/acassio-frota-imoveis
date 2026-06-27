@@ -1,7 +1,8 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { buildCrmPropertyFromInput } from './properties.mappers'
+import type { ImageAsset } from '../../types/common'
 import type {
   CreatePropertyInput,
   CrmProperty,
@@ -36,4 +37,8 @@ export async function updateProperty(
   const property = buildCrmPropertyFromInput(input, { id, existing })
   await setDoc(doc(db, COLLECTION, id), stripId(property))
   return property
+}
+
+export async function setPropertyImages(id: string, images: ImageAsset[]): Promise<void> {
+  await updateDoc(doc(db, COLLECTION, id), { images, updatedAt: new Date().toISOString() })
 }

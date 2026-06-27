@@ -1,7 +1,8 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { buildDevelopmentFromInput } from './developments.mappers'
+import type { ImageAsset } from '../../types/common'
 import type {
   CreateDevelopmentInput,
   Development,
@@ -36,4 +37,8 @@ export async function updateDevelopment(
   const development = buildDevelopmentFromInput(input, { id, existing })
   await setDoc(doc(db, COLLECTION, id), stripId(development))
   return development
+}
+
+export async function setDevelopmentImages(id: string, images: ImageAsset[]): Promise<void> {
+  await updateDoc(doc(db, COLLECTION, id), { images, updatedAt: new Date().toISOString() })
 }

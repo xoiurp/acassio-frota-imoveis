@@ -34,6 +34,7 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
         mode="edit"
         propertyId={property.id}
         initialState={initialState}
+        initialImages={property.images}
         categoryOptions={categoryOptions}
         regionOptions={regionOptions}
       />

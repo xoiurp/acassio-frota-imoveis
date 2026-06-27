@@ -38,6 +38,7 @@ export default function EditDevelopmentPage({ params }: { params: Promise<{ id: 
         mode="edit"
         developmentId={development.id}
         initialState={developmentToFormState(development)}
+        initialImages={development.images}
         regionOptions={regionOptions}
       />
     </>

@@ -12,6 +12,7 @@ import {
 } from '@/components/admin/form/AdminFormFields'
 import { AdminFormActions } from '@/components/admin/form/AdminFormActions'
 import { AdminFormSection } from '@/components/admin/form/AdminFormSection'
+import { AdminImageUpload } from '@/components/admin/form/AdminImageUpload'
 import {
   DEVELOPMENT_STATUS_OPTIONS,
   EMPTY_DEVELOPMENT_FORM,
@@ -21,13 +22,16 @@ import {
 } from '@/domain/development-form'
 import {
   createDevelopment,
+  setDevelopmentImages,
   updateDevelopment,
 } from '@/lib/repositories/developments.admin'
+import type { ImageAsset } from '@/types/common'
 
 type DevelopmentFormProps = {
   mode: 'create' | 'edit'
   developmentId?: string
   initialState?: DevelopmentFormState
+  initialImages?: ImageAsset[]
   regionOptions: AdminSelectOption[]
 }
 
@@ -35,11 +39,13 @@ export function DevelopmentForm({
   mode,
   developmentId,
   initialState,
+  initialImages,
   regionOptions,
 }: DevelopmentFormProps) {
   const [state, setState] = useState<DevelopmentFormState>(
     initialState ?? EMPTY_DEVELOPMENT_FORM,
   )
+  const [images, setImages] = useState<ImageAsset[]>(initialImages ?? [])
   const [errors, setErrors] = useState<DevelopmentFormErrors>({})
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
@@ -62,8 +68,10 @@ export function DevelopmentForm({
     try {
       if (mode === 'edit' && developmentId) {
         await updateDevelopment(developmentId, validation.payload)
+        await setDevelopmentImages(developmentId, images)
       } else {
-        await createDevelopment(validation.payload)
+        const created = await createDevelopment(validation.payload)
+        if (images.length) await setDevelopmentImages(created.id, images)
       }
       router.push('/admin/lancamentos')
     } catch {
@@ -204,6 +212,18 @@ export function DevelopmentForm({
           onChange={(value) => update('amenities', value)}
           fullWidth
           helper="Separe por vírgula. Ex.: Rooftop, Piscina aquecida, Spa."
+        />
+      </AdminFormSection>
+
+      <AdminFormSection title="Imagens" description="Fotos exibidas na vitrine pública.">
+        {/* ponytail: na criação o id ainda não existe; o Storage usa o prefixo
+            `developments/novos`. Só a URL é persistida no doc (o `path` não é relido),
+            então o caminho órfão é aceitável e a imagem é vinculada ao lançamento certo
+            via `setDevelopmentImages(created.id, images)` no submit. */}
+        <AdminImageUpload
+          basePath={`developments/${developmentId ?? 'novos'}`}
+          value={images}
+          onChange={setImages}
         />
       </AdminFormSection>
 
