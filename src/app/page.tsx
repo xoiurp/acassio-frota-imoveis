@@ -68,7 +68,9 @@ export default async function HomePage() {
         fontFamily: 'var(--font-hanken), system-ui, sans-serif',
         background: 'var(--bg)',
         color: 'var(--ink)',
-        overflowX: 'hidden',
+        // 'clip' (não 'hidden'): previne scroll horizontal sem forçar overflow-y:auto,
+        // que estava recortando o box-shadow do card do corretor (BrokerCard).
+        overflowX: 'clip',
       }}
     >
       <AcassioHero categories={categories} regions={regions} />

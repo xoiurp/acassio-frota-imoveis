@@ -419,6 +419,12 @@
   .busca-hero-grid {
     grid-template-columns: 1fr !important;
   }
+  .detail-body-grid {
+    grid-template-columns: 1fr !important;
+  }
+  .detail-gallery-grid {
+    grid-template-columns: 1fr !important;
+  }
 }
 /* ponytail: animação do card roda mesmo com prefers-reduced-motion (a pedido,
    p/ pré-visualizar o drift dos empreendimentos). Honrar reduced-motion se virar produção. */
