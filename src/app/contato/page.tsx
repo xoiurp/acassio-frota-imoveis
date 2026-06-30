@@ -1,6 +1,7 @@
 import { AcassioNav } from '@/components/layout/AcassioNav'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
-import { ContactSection } from '@/components/sections/ContactSection'
+import { ListingHero } from '@/components/listing/ListingHero'
+import { ContactPanel } from '@/components/contact/ContactPanel'
 
 export const metadata = {
   title: 'Contato',
@@ -12,16 +13,18 @@ export default function ContatoPage() {
   return (
     <>
       <AcassioNav />
-      <main id="main-content">
-        <div className="section-padding mx-auto max-w-[1400px]">
-          <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
-            / Contato
-          </span>
-          <h1 className="mt-3 font-display text-4xl font-light italic text-[var(--color-smolka-primary)] md:text-6xl">
-            Estamos aqui para você.
-          </h1>
-        </div>
-        <ContactSection />
+      <main id="main-content" style={{ background: 'var(--bg)' }}>
+        <ListingHero
+          eyebrow="/ CONTATO"
+          title={
+            <>
+              Vamos <span style={{ fontStyle: 'italic', color: '#E6CC9A' }}>conversar</span> sobre o seu próximo imóvel.
+            </>
+          }
+          description="Atendimento direto comigo — por WhatsApp, Instagram ou e-mail. De segunda a sábado, das 9h às 19h."
+          stats={[]}
+        />
+        <ContactPanel />
       </main>
       <AcassioFooter />
     </>

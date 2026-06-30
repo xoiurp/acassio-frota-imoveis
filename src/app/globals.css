@@ -415,6 +415,20 @@
   background: #1f4e5f !important;
   color: #fff !important;
 }
+/* Contato (mesma identidade da listagem/detalhe) */
+.contact-method:hover {
+  border-color: #1f4e5f;
+  box-shadow: 0 14px 32px rgba(24, 42, 51, 0.08);
+}
+.contact-submit:hover {
+  background: #1fb558;
+  transform: translateY(-2px);
+}
+@media (max-width: 900px) {
+  .contact-panel-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
 @media (max-width: 900px) {
   .busca-hero-grid {
     grid-template-columns: 1fr !important;
