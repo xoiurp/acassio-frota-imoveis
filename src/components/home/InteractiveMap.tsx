@@ -135,7 +135,7 @@ export function InteractiveMap() {
         <h2 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 40, lineHeight: 1 }}>
           Mapa de empreendimentos
         </h2>
-        <p style={{ font: '400 14px/1.6 sans-serif', color: 'var(--muted)', marginTop: 10, maxWidth: 560 }}>
+        <p style={{ font: '400 14px/1.6 sans-serif', color: 'var(--home-muted)', marginTop: 10, maxWidth: 560 }}>
           Arraste para navegar pela região, use o zoom e clique em um pin para ver o resumo do empreendimento.
         </p>
       </div>

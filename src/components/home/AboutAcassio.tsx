@@ -1,4 +1,5 @@
 import { ACASSIO } from '@/lib/constants'
+import { BrokerCard } from './BrokerCard'
 
 const GOLD = 'var(--gold)'
 
@@ -17,21 +18,13 @@ export function AboutAcassio() {
           maxWidth: 1200,
           margin: '0 auto',
           display: 'grid',
-          gridTemplateColumns: '420px 1fr',
+          gridTemplateColumns: '460px 1fr',
           gap: 56,
           alignItems: 'center',
         }}
       >
-        {/* Foto editorial placeholder */}
-        <div
-          style={{
-            aspectRatio: '3 / 4',
-            borderRadius: 18,
-            background:
-              'linear-gradient(160deg, #1F4E5F 0%, #15323D 100%)',
-            border: '1px solid var(--line)',
-          }}
-        />
+        {/* Card animado do corretor (Claude Design "Card Corretor") */}
+        <BrokerCard />
 
         <div>
           <p

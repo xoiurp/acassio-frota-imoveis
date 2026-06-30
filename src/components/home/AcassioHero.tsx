@@ -7,9 +7,9 @@ import { HeroVideo } from './HeroVideo'
 type Option = { slug: string; name: string }
 
 const HERO_VIDEO =
-  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio.mp4'
+  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio-floripa-trim.mp4'
 const HERO_POSTER =
-  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio-poster.jpg'
+  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio-floripa-trim-poster.jpg'
 
 const NAV = [
   { label: 'Imóveis', href: '/busca' },

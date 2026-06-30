@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ACASSIO } from '@/lib/constants'
+import { InstagramPhone } from './InstagramPhone'
 
 const GOLD = 'var(--gold)'
 
@@ -24,13 +25,6 @@ const POINTS = [
     title: 'Bastidores reais',
     desc: 'Visitas, obras e rotina no mercado imobiliário.',
   },
-]
-
-const POST_GRADIENTS = [
-  'linear-gradient(135deg, #2d5751 0%, #15323D 100%)',
-  'linear-gradient(135deg, #C7D6D6 0%, #5e9d96 100%)',
-  'linear-gradient(135deg, #AD8246 0%, #15323D 100%)',
-  'linear-gradient(135deg, #1b2c2a 0%, #DCE6E6 100%)',
 ]
 
 export function CreatorSection() {
@@ -102,62 +96,8 @@ export function CreatorSection() {
           </Link>
         </div>
 
-        {/* Centro — mockup de celular */}
-        <div
-          className="creator-phone"
-          style={{
-            background: 'var(--footer-bg)',
-            borderRadius: 36,
-            padding: 14,
-            border: '1px solid rgba(255,255,255,0.08)',
-            justifySelf: 'center',
-            width: '100%',
-            maxWidth: 300,
-          }}
-        >
-          <div
-            style={{
-              background: 'var(--primary-900)',
-              borderRadius: 24,
-              overflow: 'hidden',
-            }}
-          >
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                padding: '16px',
-                borderBottom: '1px solid rgba(255,255,255,0.06)',
-              }}
-            >
-              <span
-                style={{
-                  width: 34,
-                  height: 34,
-                  borderRadius: 999,
-                  background: 'linear-gradient(135deg, #AD8246, #7AA9B0)',
-                  flexShrink: 0,
-                }}
-              />
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#F4F1EA' }}>
-                acassiofrota
-              </span>
-            </div>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: 2,
-                padding: 2,
-              }}
-            >
-              {POST_GRADIENTS.map((g, i) => (
-                <div key={i} style={{ aspectRatio: '1 / 1', background: g }} />
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Centro — iPhone com perfil do Instagram (Claude Design "iPhone Instagram") */}
+        <InstagramPhone />
 
         {/* Direita — pontos */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>

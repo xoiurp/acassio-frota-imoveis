@@ -38,16 +38,15 @@ export const SMOLKA_DATA = {
 
 export const ACASSIO = {
   name: 'Acássio Frota',
-  // TODO: confirmar telefone real do Acássio (placeholder herdado da Smolka)
-  phone: '(48) 99940-9000',
-  whatsapp: '5548999409000',
+  phone: '(48) 98836-7473',
+  whatsapp: '5548988367473',
   email: 'contato@acassiofrota.com.br',
   instagram: '@acassiofrota',
   instagramUrl: 'https://instagram.com/acassiofrota',
   creci: 'CRECI-SC 62293-F',
   location: 'Florianópolis · Santa Catarina',
   whatsappUrl: (msg: string) =>
-    `https://wa.me/5548999409000?text=${encodeURIComponent(msg)}`,
+    `https://wa.me/5548988367473?text=${encodeURIComponent(msg)}`,
 } as const
 
 export const NAV_LINKS = [
