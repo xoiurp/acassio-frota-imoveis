@@ -1,8 +1,8 @@
-import Image from 'next/image'
 import { AcassioNav } from '@/components/layout/AcassioNav'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
+import { ListingHero } from '@/components/listing/ListingHero'
+import { ListingCta } from '@/components/listing/ListingCta'
 import { ACASSIO } from '@/lib/constants'
-import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 
 export const metadata = {
   title: 'Sobre o Acássio',
@@ -10,11 +10,7 @@ export const metadata = {
     'Conheça o Acássio Frota — corretor de imóveis em Florianópolis e região. Lançamentos, alto padrão, investimento e short stay com atendimento próximo.',
 }
 
-const STATS = [
-  { value: '+8', label: 'anos de mercado' },
-  { value: '+150', label: 'empreendimentos' },
-  { value: '+500', label: 'clientes' },
-]
+const BROKER_PHOTO = '/sobre/acassio.jpg'
 
 const VALUES = [
   {
@@ -35,105 +31,64 @@ export default function SobrePage() {
   return (
     <>
       <AcassioNav />
-      <main id="main-content">
-        {/* Hero */}
-        <section className="section-padding mx-auto max-w-[1400px]">
-          <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
-            / Sobre Acássio
-          </span>
-          <h1 className="mt-3 max-w-2xl font-display text-4xl font-light italic leading-tight text-[var(--color-smolka-primary)] md:text-6xl">
-            Corretor focado em resultados e relações de confiança.
-          </h1>
-          <p className="mt-6 max-w-xl font-body text-lg leading-relaxed text-[var(--color-smolka-text-muted)]">
-            Atuo em Florianópolis e região com lançamentos, alto padrão e
-            imóveis para investimento, short stay e oportunidades com potencial
-            de valorização. Meu objetivo é ajudar você a fazer uma escolha
-            inteligente, alinhada ao seu momento de vida e aos seus objetivos.
-          </p>
-        </section>
+      <main id="main-content" style={{ background: 'var(--bg)' }}>
+        <ListingHero
+          eyebrow="/ SOBRE"
+          title={
+            <>
+              Florianópolis é onde escolho <span style={{ fontStyle: 'italic', color: '#E6CC9A' }}>viver</span> e trabalhar.
+            </>
+          }
+          description="Atuo em Florianópolis e região com lançamentos, alto padrão e imóveis para investimento, short stay e oportunidades com potencial de valorização. Meu objetivo é ajudar você a fazer a escolha certa, alinhada ao seu momento de vida."
+          stats={[
+            { value: '+8', label: 'anos de mercado' },
+            { value: '+150', label: 'empreendimentos' },
+            { value: '+500', label: 'clientes' },
+          ]}
+          featured={{
+            image: BROKER_PHOTO,
+            title: ACASSIO.name,
+            specs: `${ACASSIO.creci} · ${ACASSIO.location}`,
+            aspect: '3 / 4',
+            imagePosition: 'center 18%',
+          }}
+        />
 
-        {/* Bio */}
-        <section className="bg-[var(--color-smolka-primary)] text-white">
-          <div className="mx-auto grid max-w-[1400px] lg:grid-cols-2">
-            <div className="relative" style={{ minHeight: 400 }}>
-              <Image
-                src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=800&q=80"
-                alt="Acássio Frota"
-                fill
-                className="object-cover object-top"
-              />
-            </div>
-            <div className="flex flex-col justify-center px-6 py-14 lg:py-20 lg:pl-16 lg:pr-10">
-              <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-white/40">
-                / O corretor
-              </span>
-              <h2 className="mt-4 font-display text-3xl font-light italic md:text-4xl">
-                Florianópolis é onde escolho viver e trabalhar.
-              </h2>
-              <p className="mt-6 font-body text-base leading-relaxed text-white/60">
-                Conheço a ilha e a região como quem vive aqui. Cada negociação
-                é conduzida com cuidado, discrição e responsabilidade — porque
-                escolher um imóvel não é só uma transação, é uma decisão que
-                acompanha você por anos.
-              </p>
-              <div className="mt-8 flex gap-8">
-                {STATS.map((stat) => (
-                  <div key={stat.label}>
-                    <span className="font-display text-3xl font-semibold text-[var(--color-smolka-accent-light)]">
-                      {stat.value}
-                    </span>
-                    <p className="mt-1 font-body text-xs uppercase tracking-wider text-white/40">
-                      {stat.label}
-                    </p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-8 border-t border-white/10 pt-6">
-                <p className="font-display text-xl italic text-[var(--color-smolka-accent-light)]">
-                  {ACASSIO.name}
-                </p>
-                <p className="mt-1 font-body text-xs text-white/40">
-                  {ACASSIO.creci} · {ACASSIO.location}
-                </p>
-              </div>
-            </div>
+        {/* FILOSOFIA */}
+        <section style={{ background: 'var(--surface)', padding: '76px clamp(20px,5vw,48px)' }}>
+          <div style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
+            <div style={{ font: "600 11px 'Hanken Grotesk',sans-serif", letterSpacing: '0.3em', color: 'var(--gold)', marginBottom: 18 }}>/ O CORRETOR</div>
+            <p style={{ fontFamily: 'var(--font-cormorant)', fontStyle: 'italic', fontSize: 'clamp(22px,3.4vw,32px)', lineHeight: 1.4, color: '#182A33', margin: 0 }}>
+              Conheço a ilha e a região como quem vive aqui. Cada negociação é conduzida com cuidado, discrição e responsabilidade — porque escolher um imóvel não é só uma transação, é uma decisão que acompanha você por anos.
+            </p>
           </div>
         </section>
 
-        {/* Values */}
-        <section className="section-padding bg-[var(--color-smolka-surface)]">
-          <div className="mx-auto max-w-[1400px]">
-            <h2 className="mb-10 text-center font-display text-3xl font-light italic text-[var(--color-smolka-primary)]">
-              Como eu trabalho
+        {/* COMO EU TRABALHO */}
+        <section style={{ background: 'var(--bg)', padding: '20px clamp(20px,5vw,48px) 84px' }}>
+          <div style={{ maxWidth: 1280, margin: '0 auto' }}>
+            <div style={{ font: "600 11px 'Hanken Grotesk',sans-serif", letterSpacing: '0.3em', color: 'var(--gold)', marginBottom: 12 }}>/ COMO EU TRABALHO</div>
+            <h2 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 'clamp(28px,4vw,40px)', lineHeight: 1.05, color: '#182A33', margin: '0 0 36px' }}>
+              Princípios que guiam cada negociação.
             </h2>
-            <div className="grid gap-8 md:grid-cols-3">
-              {VALUES.map((value) => (
-                <div key={value.title} className="text-center md:text-left">
-                  <h3 className="font-display text-xl font-medium text-[var(--color-smolka-primary)]">
-                    {value.title}
-                  </h3>
-                  <p className="mt-2 font-body text-sm leading-relaxed text-[var(--color-smolka-text-muted)]">
-                    {value.text}
-                  </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 26 }}>
+              {VALUES.map((v, i) => (
+                <div key={v.title} style={{ background: '#fff', border: '1px solid #E4E9E9', borderRadius: 16, padding: '28px 26px' }}>
+                  <div style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 22, color: 'var(--gold)' }}>0{i + 1}</div>
+                  <h3 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 24, color: '#182A33', margin: '12px 0 10px' }}>{v.title}</h3>
+                  <p style={{ font: "400 14.5px/1.65 'Hanken Grotesk',sans-serif", color: '#5b6770', margin: 0 }}>{v.text}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* CTA */}
-        <section className="section-padding text-center">
-          <div className="mx-auto max-w-lg">
-            <h2 className="font-display text-2xl font-light italic text-[var(--color-smolka-primary)] md:text-3xl">
-              Vamos encontrar o imóvel certo para você?
-            </h2>
-            <div className="mt-6">
-              <WhatsAppButton variant="green">
-                Fale pelo WhatsApp
-              </WhatsAppButton>
-            </div>
-          </div>
-        </section>
+        <ListingCta
+          eyebrow="VAMOS CONVERSAR?"
+          title="Vamos encontrar o imóvel certo para você?"
+          href={ACASSIO.whatsappUrl('Olá Acássio! Vim pela página Sobre e gostaria de conversar.')}
+          label="Falar pelo WhatsApp"
+        />
       </main>
       <AcassioFooter />
     </>

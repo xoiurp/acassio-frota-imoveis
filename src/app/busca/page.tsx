@@ -1,38 +1,77 @@
-import { Suspense } from 'react'
 import { AcassioNav } from '@/components/layout/AcassioNav'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
-import { SearchContent } from './SearchContent'
+import { ListingHero } from '@/components/listing/ListingHero'
+import { ListingResults } from '@/components/listing/ListingResults'
+import { ListingCta } from '@/components/listing/ListingCta'
+import { mapProperty, mapDevelopment } from '@/components/listing/data'
 import { listPublicProperties } from '@/lib/repositories/properties.public'
+import { listPublicDevelopments } from '@/lib/repositories/developments.public'
+import { formatPrice } from '@/lib/formatters'
+import { ACASSIO } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Buscar Imóveis',
+  title: 'Imóveis e Lançamentos',
   description:
-    'Encontre imóveis de luxo em Florianópolis, Jurerê Internacional e Balneário Camboriú. Filtros por tipo, região, quartos e preço.',
+    'Portfólio de imóveis e lançamentos em Florianópolis e região — curadoria de Acássio Frota. Filtre por tipo, região, quartos e faixa de preço.',
 }
 
 export default async function BuscaPage() {
-  const properties = await listPublicProperties()
+  const [properties, developments] = await Promise.all([
+    listPublicProperties(),
+    listPublicDevelopments(),
+  ])
+
+  const items = [...properties.map(mapProperty), ...developments.map(mapDevelopment)]
+  const regioesCobertas = new Set(items.map((i) => i.regionId)).size
+
+  const featured = properties.find((p) => p.featured) ?? properties[0] ?? null
+  const featuredSpecs = featured
+    ? [
+        featured.priceVisible ? formatPrice(featured.price) : null,
+        (featured.suites ?? featured.bedrooms) > 0 ? `${featured.suites ?? featured.bedrooms} suítes` : null,
+        featured.areaPrivate > 0 ? `${featured.areaPrivate} m²` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
 
   return (
     <>
       <AcassioNav />
-      <main id="main-content">
-        <div className="section-padding mx-auto max-w-[1400px]">
-          <div className="mb-8">
-            <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
-              / Portfólio
-            </span>
-            <h1 className="mt-2 font-display text-3xl font-light italic text-[var(--color-smolka-primary)] md:text-5xl">
-              Encontre seu imóvel.
-            </h1>
-          </div>
+      <main id="main-content" style={{ background: 'var(--bg)' }}>
+        <ListingHero
+          eyebrow="/ PORTFÓLIO"
+          title={
+            <>
+              Encontre seu <span style={{ fontStyle: 'italic', color: '#E6CC9A' }}>imóvel</span> em Floripa.
+            </>
+          }
+          description="Lançamentos, alto padrão e oportunidades de investimento — curadoria de Acássio Frota em Florianópolis e região."
+          stats={[
+            { value: properties.length, label: 'imóveis disponíveis' },
+            { value: developments.length, label: 'lançamentos ativos' },
+            { value: regioesCobertas, label: 'regiões cobertas' },
+          ]}
+          featured={featured ? { image: featured.images[0] ?? null, title: featured.title, specs: featuredSpecs, badge: 'DESTAQUE' } : null}
+        />
 
-          <Suspense fallback={<div className="h-96" />}>
-            <SearchContent properties={properties} />
-          </Suspense>
-        </div>
+        <ListingResults
+          items={items}
+          tabs={[
+            { id: 'todos', label: 'Todos' },
+            { id: 'imovel', label: 'Imóveis' },
+            { id: 'empreendimento', label: 'Lançamentos' },
+          ]}
+          loadMoreLabel="Carregar mais imóveis ↓"
+        />
+
+        <ListingCta
+          eyebrow="NÃO ENCONTROU O IDEAL?"
+          title="Me conte o que procura — busco a oportunidade certa pra você."
+          href={ACASSIO.whatsappUrl('Olá Acássio! Estou buscando um imóvel e não encontrei o ideal no site. Pode me ajudar?')}
+        />
       </main>
       <AcassioFooter />
     </>

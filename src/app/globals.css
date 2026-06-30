@@ -406,5 +406,19 @@
 .igscroll::-webkit-scrollbar {
   display: none;
 }
+/* Listagem /busca (design "Listagem") */
+.busca-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 50px rgba(24, 42, 51, 0.14);
+}
+.busca-loadmore:hover {
+  background: #1f4e5f !important;
+  color: #fff !important;
+}
+@media (max-width: 900px) {
+  .busca-hero-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
 /* ponytail: animação do card roda mesmo com prefers-reduced-motion (a pedido,
    p/ pré-visualizar o drift dos empreendimentos). Honrar reduced-motion se virar produção. */

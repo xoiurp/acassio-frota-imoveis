@@ -1,48 +1,64 @@
 import { AcassioNav } from '@/components/layout/AcassioNav'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
-import { DevelopmentCard } from '@/components/development/DevelopmentCard'
+import { ListingHero } from '@/components/listing/ListingHero'
+import { ListingResults } from '@/components/listing/ListingResults'
+import { ListingCta } from '@/components/listing/ListingCta'
+import { mapDevelopment } from '@/components/listing/data'
 import { listPublicDevelopments } from '@/lib/repositories/developments.public'
+import { ACASSIO } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
   title: 'Lançamentos',
   description:
-    'Lançamentos de alto padrão em Florianópolis, Jurerê Internacional e Balneário Camboriú. Empreendimentos exclusivos selecionados pelo Acássio Frota.',
+    'Lançamentos de alto padrão em Florianópolis e região — empreendimentos na planta e oportunidades selecionadas pelo Acássio Frota.',
 }
 
 export default async function LancamentosPage() {
   const developments = await listPublicDevelopments()
+  const items = developments.map(mapDevelopment)
+  const regioesCobertas = new Set(items.map((i) => i.regionId)).size
+
+  const feat = items[0] ?? null
+  const featuredSpecs = feat
+    ? [`${feat.prefix}${feat.price}`, feat.beds ? `${feat.beds} dorm` : null, feat.area || null]
+        .filter(Boolean)
+        .join(' · ')
+    : ''
 
   return (
     <>
       <AcassioNav />
-      <main id="main-content">
-        <div className="section-padding mx-auto max-w-[1400px]">
-          <div className="mb-8">
-            <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
-              / Lançamentos
-            </span>
-            <h1 className="mt-2 font-display text-3xl font-light italic text-[var(--color-smolka-primary)] md:text-5xl">
-              Empreendimentos em destaque.
-            </h1>
-          </div>
+      <main id="main-content" style={{ background: 'var(--bg)' }}>
+        <ListingHero
+          eyebrow="/ LANÇAMENTOS"
+          title={
+            <>
+              Empreendimentos <span style={{ fontStyle: 'italic', color: '#E6CC9A' }}>em destaque</span>.
+            </>
+          }
+          description="Lançamentos de alto padrão e oportunidades na planta em Florianópolis e região, com a curadoria de Acássio Frota."
+          stats={[
+            { value: developments.length, label: 'lançamentos ativos' },
+            { value: regioesCobertas, label: 'regiões cobertas' },
+          ]}
+          featured={feat ? { image: feat.image, title: feat.title, specs: featuredSpecs, badge: 'LANÇAMENTO' } : null}
+        />
 
-          {developments.length === 0 ? (
-            <p className="py-24 text-center font-body text-base text-[var(--color-smolka-text-muted)]">
-              Nenhum lançamento disponível no momento.
-            </p>
-          ) : (
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {developments.map((development) => (
-                <DevelopmentCard
-                  key={development.id}
-                  development={development}
-                />
-              ))}
-            </div>
-          )}
-        </div>
+        <ListingResults
+          items={items}
+          defaultTab="empreendimento"
+          showTypeFilter={false}
+          resultsTitle="Lançamentos e empreendimentos"
+          loadMoreLabel="Carregar mais lançamentos ↓"
+        />
+
+        <ListingCta
+          eyebrow="QUER ENTRAR ANTES?"
+          title="Me chame para conhecer os lançamentos com as melhores condições de pré-venda."
+          href={ACASSIO.whatsappUrl('Olá Acássio! Quero saber mais sobre os lançamentos disponíveis.')}
+        />
       </main>
       <AcassioFooter />
     </>
