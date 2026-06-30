@@ -1,18 +1,18 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { ContactSection } from '@/components/sections/ContactSection'
 
 export const metadata = {
   title: 'Contato',
   description:
-    'Entre em contato com a Smolka Imóveis. Escritórios em Florianópolis Centro e Jurerê Internacional. WhatsApp: (48) 99940-9000.',
+    'Fale com o Acássio Frota sobre imóveis em Florianópolis e região. Atendimento por WhatsApp, Instagram e e-mail.',
 }
 
 export default function ContatoPage() {
   return (
     <>
-      <Navbar />
-      <main id="main-content" className="pt-24">
+      <AcassioNav />
+      <main id="main-content">
         <div className="section-padding mx-auto max-w-[1400px]">
           <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
             / Contato
@@ -23,7 +23,7 @@ export default function ContatoPage() {
         </div>
         <ContactSection />
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

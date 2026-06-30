@@ -1,6 +1,6 @@
 import { Suspense } from 'react'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { SearchContent } from './SearchContent'
 import { listPublicProperties } from '@/lib/repositories/properties.public'
 
@@ -17,8 +17,8 @@ export default async function BuscaPage() {
 
   return (
     <>
-      <Navbar />
-      <main id="main-content" className="pt-24">
+      <AcassioNav />
+      <main id="main-content">
         <div className="section-padding mx-auto max-w-[1400px]">
           <div className="mb-8">
             <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
@@ -34,7 +34,7 @@ export default async function BuscaPage() {
           </Suspense>
         </div>
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

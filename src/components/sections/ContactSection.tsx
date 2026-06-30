@@ -1,9 +1,9 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { MapPin, Phone, Mail } from 'lucide-react'
+import { AtSign, Mail } from 'lucide-react'
 import { gsap } from '@/lib/gsap'
-import { SMOLKA_DATA } from '@/lib/constants'
+import { ACASSIO } from '@/lib/constants'
 import { SectionLabel } from '@/components/shared/SectionLabel'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 
@@ -60,7 +60,7 @@ export function ContactSection() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const msg = `Olá! Meu nome é ${formData.name}. ${formData.message} (Região de interesse: ${formData.region || 'Não especificada'})`
-    window.open(SMOLKA_DATA.whatsapp.url(msg), '_blank')
+    window.open(ACASSIO.whatsappUrl(msg), '_blank')
   }
 
   return (
@@ -85,27 +85,27 @@ export function ContactSection() {
             </WhatsAppButton>
           </div>
 
-          {/* Offices */}
-          <div className="mt-10 space-y-6">
-            {[SMOLKA_DATA.matriz, SMOLKA_DATA.jurere].map((office) => (
-              <div key={office.name} className="space-y-2">
-                <h3 className="font-body text-sm font-semibold text-[var(--color-smolka-primary)]">
-                  {office.name}
-                </h3>
-                <p className="flex items-start gap-2 font-body text-sm text-[var(--color-smolka-text-muted)]">
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-smolka-accent)]" />
-                  {office.address}, {office.city}
-                </p>
-                <p className="flex items-center gap-2 font-body text-sm text-[var(--color-smolka-text-muted)]">
-                  <Phone className="h-4 w-4 shrink-0 text-[var(--color-smolka-accent)]" />
-                  {office.phone}
-                </p>
-                <p className="flex items-center gap-2 font-body text-sm text-[var(--color-smolka-text-muted)]">
-                  <Mail className="h-4 w-4 shrink-0 text-[var(--color-smolka-accent)]" />
-                  {office.email}
-                </p>
-              </div>
-            ))}
+          {/* Direct contact */}
+          <div className="mt-10 space-y-4">
+            <a
+              href={ACASSIO.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:text-[var(--color-smolka-accent)]"
+            >
+              <AtSign className="h-4 w-4 shrink-0 text-[var(--color-smolka-accent)]" />
+              {ACASSIO.instagram}
+            </a>
+            <a
+              href={`mailto:${ACASSIO.email}`}
+              className="flex items-center gap-2 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:text-[var(--color-smolka-accent)]"
+            >
+              <Mail className="h-4 w-4 shrink-0 text-[var(--color-smolka-accent)]" />
+              {ACASSIO.email}
+            </a>
+            <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">
+              {ACASSIO.creci} · {ACASSIO.location}
+            </p>
           </div>
         </div>
 

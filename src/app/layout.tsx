@@ -4,27 +4,27 @@ import { cormorant, dmSans, hankenGrotesk } from '@/lib/fonts'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://smolkaimoveis.com.br'),
+  metadataBase: new URL('https://acassio-frota-imoveis.vercel.app'),
   title: {
-    default: 'Smolka Imóveis — Imóveis de Luxo em Florianópolis e Balneário Camboriú',
-    template: '%s | Smolka Imóveis',
+    default: 'Acássio Frota Imóveis — Lançamentos e alto padrão em Florianópolis',
+    template: '%s | Acássio Frota Imóveis',
   },
   description:
-    '4× eleita melhor imobiliária de Florianópolis. Especialistas em Jurerê Internacional, Balneário Camboriú e imóveis de alto padrão em Santa Catarina.',
+    'Corretor especialista em lançamentos, imóveis de alto padrão e investimento (short stay) em Florianópolis e região. Atendimento próximo e curadoria de oportunidades.',
   keywords: [
+    'acássio frota',
     'imóveis florianópolis',
-    'imóveis jurerê internacional',
-    'imóveis balneário camboriú',
-    'apartamento jurerê',
-    'casa jurerê',
-    'imobiliária florianópolis luxo',
-    'smolka imóveis',
+    'lançamentos florianópolis',
+    'apartamento florianópolis',
+    'imóveis alto padrão santa catarina',
+    'short stay florianópolis',
+    'corretor de imóveis florianópolis',
   ],
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    url: 'https://smolkaimoveis.com.br',
-    siteName: 'Smolka Imóveis',
+    url: 'https://acassio-frota-imoveis.vercel.app',
+    siteName: 'Acássio Frota Imóveis',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
   },
   robots: {

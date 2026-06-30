@@ -11,12 +11,11 @@ import {
   MapPin,
   Check,
 } from 'lucide-react'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { formatPrice } from '@/lib/formatters'
 import { getRegionBySlug } from '@/lib/repositories/regions.repository'
-import { SMOLKA_DATA } from '@/lib/constants'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
 
 export const dynamic = 'force-dynamic'
@@ -104,8 +103,8 @@ export default async function LancamentoPage({ params }: Props) {
 
   return (
     <>
-      <Navbar />
-      <main id="main-content" className="pt-20">
+      <AcassioNav />
+      <main id="main-content">
         <div className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
           <div className="mb-6 flex items-center gap-2">
             <Link
@@ -217,11 +216,11 @@ export default async function LancamentoPage({ params }: Props) {
                   Interessado neste lançamento?
                 </p>
                 <h3 className="font-display text-lg font-medium text-[var(--color-smolka-primary)]">
-                  Fale com a Smolka
+                  Fale com o Acássio
                 </h3>
                 <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">
-                  Nossa equipe apresenta as plantas, condições e disponibilidade
-                  de unidades deste empreendimento.
+                  Apresento as plantas, condições e disponibilidade de unidades
+                  deste empreendimento.
                 </p>
                 <WhatsAppButton
                   message={whatsappMessage}
@@ -235,7 +234,7 @@ export default async function LancamentoPage({ params }: Props) {
           </div>
         </div>
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

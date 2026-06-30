@@ -1,6 +1,6 @@
 import Image from 'next/image'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
@@ -18,7 +18,7 @@ export default async function BalnearioCamboriuPage() {
 
   return (
     <>
-      <Navbar />
+      <AcassioNav />
       <main id="main-content">
         {/* Hero */}
         <section className="relative h-[60vh] min-h-[400px] overflow-hidden">
@@ -80,7 +80,7 @@ export default async function BalnearioCamboriuPage() {
               os números comprovam.
             </p>
             <p className="mt-3 font-body text-base leading-relaxed text-[var(--color-smolka-text-muted)]">
-              A Smolka Imóveis oferece acesso às coberturas e apartamentos mais
+              O Acássio Frota oferece acesso às coberturas e apartamentos mais
               exclusivos de BC, com acompanhamento de ponta a ponta na sua
               aquisição.
             </p>
@@ -125,7 +125,7 @@ export default async function BalnearioCamboriuPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

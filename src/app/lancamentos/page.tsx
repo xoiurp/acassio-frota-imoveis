@@ -1,5 +1,5 @@
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { DevelopmentCard } from '@/components/development/DevelopmentCard'
 import { listPublicDevelopments } from '@/lib/repositories/developments.public'
 
@@ -8,7 +8,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = {
   title: 'Lançamentos',
   description:
-    'Lançamentos de alto padrão em Florianópolis, Jurerê Internacional e Balneário Camboriú. Empreendimentos exclusivos selecionados pela Smolka Imóveis.',
+    'Lançamentos de alto padrão em Florianópolis, Jurerê Internacional e Balneário Camboriú. Empreendimentos exclusivos selecionados pelo Acássio Frota.',
 }
 
 export default async function LancamentosPage() {
@@ -16,8 +16,8 @@ export default async function LancamentosPage() {
 
   return (
     <>
-      <Navbar />
-      <main id="main-content" className="pt-24">
+      <AcassioNav />
+      <main id="main-content">
         <div className="section-padding mx-auto max-w-[1400px]">
           <div className="mb-8">
             <span className="font-body text-xs font-medium uppercase tracking-[0.2em] text-[var(--color-smolka-accent)]">
@@ -44,7 +44,7 @@ export default async function LancamentosPage() {
           )}
         </div>
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }
