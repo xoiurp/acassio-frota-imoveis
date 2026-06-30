@@ -77,11 +77,12 @@ export function AcassioHero({
           href="/"
           style={{
             fontFamily: 'var(--font-cormorant)',
-            fontSize: 22,
+            fontSize: 'clamp(14px, 4.2vw, 22px)',
             fontWeight: 600,
             letterSpacing: '0.12em',
             color: '#F4F1EA',
             textDecoration: 'none',
+            whiteSpace: 'nowrap',
           }}
         >
           ACÁSSIO FROTA
@@ -130,11 +131,11 @@ export function AcassioHero({
         </Link>
       </nav>
 
-      {/* CONTEÚDO CENTRAL */}
+      {/* CONTEÚDO CENTRAL — sem z-index próprio para o mix-blend-mode do título
+          enxergar o vídeo como backdrop (senão o título ficaria isolado) */}
       <div
         style={{
           position: 'relative',
-          zIndex: 2,
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -152,12 +153,8 @@ export function AcassioHero({
             lineHeight: 0.92,
             letterSpacing: '0.01em',
             margin: 0,
-            backgroundImage:
-              'linear-gradient(165deg, #13343F 0%, #1F4E5F 40%, #7AA9B0 72%, #CFE0DC 100%)',
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            color: 'transparent',
+            color: '#fff',
+            mixBlendMode: 'difference',
           }}
         >
           ACÁSSIO

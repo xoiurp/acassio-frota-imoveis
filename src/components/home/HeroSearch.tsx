@@ -50,7 +50,7 @@ export function HeroSearch({
     <div
       style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr 1fr auto',
+        gridTemplateColumns: '1fr 1fr 1fr',
         gap: 12,
         alignItems: 'end',
         width: '100%',
@@ -116,9 +116,9 @@ export function HeroSearch({
         onClick={handleSearch}
         aria-label="Buscar imóveis"
         style={{
+          gridColumn: '1 / -1',
           height: 50,
-          width: 50,
-          minWidth: 50,
+          width: '100%',
           borderRadius: 10,
           border: 'none',
           background: PRIMARY,
@@ -127,12 +127,18 @@ export function HeroSearch({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
+          gap: 10,
+          fontSize: 14,
+          fontWeight: 600,
+          letterSpacing: '0.02em',
+          fontFamily: 'var(--font-hanken)',
           transition: 'background 0.25s ease',
         }}
         onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--primary-hover)')}
         onMouseLeave={(e) => (e.currentTarget.style.background = PRIMARY)}
       >
-        <Search size={20} strokeWidth={2.2} />
+        <Search size={18} strokeWidth={2.2} />
+        Buscar
       </button>
     </div>
   )

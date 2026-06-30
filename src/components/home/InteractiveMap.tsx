@@ -49,29 +49,56 @@ const LABELS: { x: number; y: number; text: string; size: number; color: string 
 
 const W = 1600
 const H = 1100
-const VW = 1180
+const VW = 1180 // viewport de referência (desktop); o real é medido em runtime
 const VH = 680
 const MIN_SCALE = 0.72
 const MAX_SCALE = 1.8
-
-function clamp(tx: number, ty: number, s: number): [number, number] {
-  const ws = W * s
-  const hs = H * s
-  const nx = ws <= VW ? (VW - ws) / 2 : Math.min(0, Math.max(VW - ws, tx))
-  const ny = hs <= VH ? (VH - hs) / 2 : Math.min(0, Math.max(VH - hs, ty))
-  return [nx, ny]
-}
 
 export function InteractiveMap() {
   const frameRef = useRef<HTMLDivElement>(null)
   const start = useRef({ x: 0, y: 0, tx: 0, ty: 0 })
   const moved = useRef(false)
+  // dimensões reais do frame (no mobile o frame encolhe via maxWidth:100%);
+  // sem isso o clamp usava 1180 fixo e travava o pan p/ a direita no mobile.
+  const vp = useRef({ w: VW, h: VH })
+  const view = useRef({ tx: -210, ty: -230, scale: 1 })
 
   const [tx, setTx] = useState(-210)
   const [ty, setTy] = useState(-230)
   const [scale, setScale] = useState(1)
   const [selected, setSelected] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
+
+  function clamp(nx: number, ny: number, s: number): [number, number] {
+    const { w: vw, h: vh } = vp.current
+    const ws = W * s
+    const hs = H * s
+    const cx = ws <= vw ? (vw - ws) / 2 : Math.min(0, Math.max(vw - ws, nx))
+    const cy = hs <= vh ? (vh - hs) / 2 : Math.min(0, Math.max(vh - hs, ny))
+    return [cx, cy]
+  }
+
+  useEffect(() => {
+    view.current = { tx, ty, scale }
+  }, [tx, ty, scale])
+
+  // mede o frame e re-encaixa a posição quando o tamanho muda (resize/mobile)
+  useEffect(() => {
+    const el = frameRef.current
+    if (!el) return
+    const measure = () => {
+      vp.current = { w: el.clientWidth, h: el.clientHeight }
+      const v = view.current
+      const [nx, ny] = clamp(v.tx, v.ty, v.scale)
+      setTx(nx)
+      setTy(ny)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   function zoomAt(ns: number, cx: number, cy: number) {
     const s0 = scale
@@ -118,7 +145,7 @@ export function InteractiveMap() {
   function selectPin(i: number) {
     if (moved.current) return
     const p = EMP[i]
-    const [nx, ny] = clamp(VW * 0.34 - p.x * scale, VH * 0.46 - p.y * scale, scale)
+    const [nx, ny] = clamp(vp.current.w * 0.34 - p.x * scale, vp.current.h * 0.46 - p.y * scale, scale)
     setSelected(i)
     setTx(nx)
     setTy(ny)
