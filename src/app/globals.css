@@ -440,5 +440,20 @@
     grid-template-columns: 1fr !important;
   }
 }
+/* stats do hero numa linha só no mobile (não quebram p/ 2 linhas) */
+@media (max-width: 600px) {
+  .lh-stats {
+    gap: 14px !important;
+  }
+  .lh-stats .lh-stat {
+    flex: 1;
+    min-width: 0;
+    border-left: none !important;
+    padding-left: 0 !important;
+  }
+  .lh-stats .lh-stat-v {
+    font-size: 22px !important;
+  }
+}
 /* ponytail: animação do card roda mesmo com prefers-reduced-motion (a pedido,
    p/ pré-visualizar o drift dos empreendimentos). Honrar reduced-motion se virar produção. */

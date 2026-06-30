@@ -127,7 +127,7 @@ export function AcassioHero({
           }}
         >
           <MessageCircle size={16} strokeWidth={2.2} />
-          {ACASSIO.phone}
+          Fale Comigo
         </Link>
       </nav>
 

@@ -59,10 +59,10 @@ export function ListingHero({ eyebrow, title, description, stats, featured }: Li
           </h1>
           <p style={{ font: "400 15.5px/1.7 'Hanken Grotesk',sans-serif", color: 'rgba(255,255,255,.74)', marginTop: 22, maxWidth: 430 }}>{description}</p>
           {stats.length > 0 ? (
-            <div style={{ display: 'flex', gap: 34, marginTop: 34, flexWrap: 'wrap' }}>
+            <div className="lh-stats" style={{ display: 'flex', gap: 34, marginTop: 34, flexWrap: 'nowrap' }}>
               {stats.map((s, i) => (
-                <div key={s.label} style={i > 0 ? { borderLeft: '1px solid rgba(255,255,255,.18)', paddingLeft: 34 } : undefined}>
-                  <div style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 30, color: '#fff', lineHeight: 1 }}>{s.value}</div>
+                <div key={s.label} className="lh-stat" style={i > 0 ? { borderLeft: '1px solid rgba(255,255,255,.18)', paddingLeft: 34 } : undefined}>
+                  <div className="lh-stat-v" style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 30, color: '#fff', lineHeight: 1 }}>{s.value}</div>
                   <div style={{ font: "500 11.5px 'Hanken Grotesk',sans-serif", color: 'rgba(255,255,255,.55)', marginTop: 5, letterSpacing: '0.04em' }}>{s.label}</div>
                 </div>
               ))}
