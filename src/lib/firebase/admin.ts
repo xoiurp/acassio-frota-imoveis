@@ -29,7 +29,7 @@ try {
   // já configurado em outra avaliação do módulo
 }
 
-// NOTA: `adminAuth` (firebase-admin/auth) vive em `./admin-auth` de propósito.
-// Aquele pacote arrasta jwks-rsa→jose (ESM) e quebra no runtime serverless do
-// Vercel; mantê-lo fora deste módulo evita que as páginas públicas (que só
-// precisam do Firestore) o carreguem.
+// NOTA: este módulo NÃO usa `firebase-admin/auth` de propósito — aquele pacote
+// arrasta jwks-rsa→jose (ESM) e quebra no runtime serverless do Vercel
+// (ERR_REQUIRE_ESM). A verificação de ID token (rota de upload) é feita em
+// `./verify-id-token` com a `jose` importada diretamente como ESM.

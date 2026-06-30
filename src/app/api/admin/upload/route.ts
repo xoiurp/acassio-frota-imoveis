@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
-import { adminAuth } from '@/lib/firebase/admin-auth'
+import { verifyFirebaseIdToken } from '@/lib/firebase/verify-id-token'
 
 const r2 = new S3Client({
   region: 'auto',
@@ -16,7 +16,7 @@ export async function POST(request: NextRequest) {
   const token = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null
   if (!token) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   try {
-    await adminAuth.verifyIdToken(token)
+    await verifyFirebaseIdToken(token)
   } catch {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
