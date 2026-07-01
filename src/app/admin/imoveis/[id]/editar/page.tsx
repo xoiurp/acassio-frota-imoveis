@@ -4,8 +4,6 @@ import { use, useEffect, useState } from 'react'
 import { notFound } from 'next/navigation'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { PropertyForm } from '@/components/admin/PropertyForm'
-import { listPropertyCategories } from '@/lib/repositories/categories.repository'
-import { listRegions } from '@/lib/repositories/regions.repository'
 import { getCrmPropertyById } from '@/lib/repositories/properties.admin'
 import { propertyToFormState, type PropertyFormState } from '@/domain/property-form'
 import type { CrmProperty } from '@/types/property'
@@ -23,8 +21,6 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
   }
   if (property === undefined) notFound()
 
-  const categoryOptions = listPropertyCategories().map((c) => ({ value: c.slug, label: c.name }))
-  const regionOptions = listRegions().map((r) => ({ value: r.slug, label: r.name }))
   const initialState: PropertyFormState = propertyToFormState(property)
 
   return (
@@ -35,8 +31,6 @@ export default function EditPropertyPage({ params }: { params: Promise<{ id: str
         propertyId={property.id}
         initialState={initialState}
         initialImages={property.images}
-        categoryOptions={categoryOptions}
-        regionOptions={regionOptions}
       />
     </>
   )

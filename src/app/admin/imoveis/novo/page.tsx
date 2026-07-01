@@ -1,18 +1,7 @@
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { PropertyForm } from '@/components/admin/PropertyForm'
-import { listPropertyCategories } from '@/lib/repositories/categories.repository'
-import { listRegions } from '@/lib/repositories/regions.repository'
 
 export default function NewPropertyPage() {
-  const categoryOptions = listPropertyCategories().map((category) => ({
-    value: category.slug,
-    label: category.name,
-  }))
-  const regionOptions = listRegions().map((region) => ({
-    value: region.slug,
-    label: region.name,
-  }))
-
   return (
     <>
       <AdminPageHeader
@@ -20,7 +9,7 @@ export default function NewPropertyPage() {
         title="Novo imóvel"
         description="Cadastre um novo imóvel."
       />
-      <PropertyForm mode="create" categoryOptions={categoryOptions} regionOptions={regionOptions} />
+      <PropertyForm mode="create" />
     </>
   )
 }
