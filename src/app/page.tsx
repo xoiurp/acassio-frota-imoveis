@@ -20,6 +20,7 @@ import { LeadCapture } from '@/components/home/LeadCapture'
 import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { FinalCta } from '@/components/home/FinalCta'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
+import { PropertyQuiz } from '@/components/home/PropertyQuiz'
 
 export const dynamic = 'force-dynamic'
 
@@ -62,6 +63,7 @@ export default async function HomePage() {
   const cards = await getOpportunities()
   const categories = (await listAllCategories()).map((c) => ({ slug: c.slug, name: c.name }))
   const regions = (await listAllRegions()).map((r) => ({ slug: r.slug, name: r.name }))
+  const allPublic = await listPublicProperties()
 
   return (
     <main
@@ -79,6 +81,7 @@ export default async function HomePage() {
       <StatStrip />
       <GoalsSection />
       <WhyInvestSection />
+      <PropertyQuiz properties={allPublic} />
       <OpportunitiesSection cards={cards} />
       <InteractiveMap />
       <AboutAcassio />

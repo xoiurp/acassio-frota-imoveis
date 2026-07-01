@@ -1,0 +1,150 @@
+'use client'
+
+import { useState } from 'react'
+import Link from 'next/link'
+import { filterQuizMatches, type QuizAnswers } from '@/domain/property-quiz'
+import { formatPrice } from '@/lib/formatters'
+import type { PublicProperty } from '@/types/property'
+
+type Step = { key: keyof QuizAnswers; label: string; options: { value: string; label: string }[] }
+
+const STEPS: Step[] = [
+  { key: 'orcamento', label: 'Quanto pretende investir?', options: [
+    { value: 'ate-500k', label: 'Até R$ 500 mil' },
+    { value: '500k-1mi', label: 'R$ 500 mil – 1 milhão' },
+    { value: '1mi-3mi', label: 'R$ 1 – 3 milhões' },
+    { value: 'acima-3mi', label: 'Acima de R$ 3 milhões' },
+  ] },
+  { key: 'objetivo', label: 'Qual o seu objetivo?', options: [
+    { value: 'morar', label: 'Morar' },
+    { value: 'investir', label: 'Investir' },
+    { value: 'airbnb', label: 'Airbnb / short stay' },
+  ] },
+  { key: 'regiao', label: 'Região de interesse?', options: [
+    { value: 'jurere', label: 'Jurerê Internacional' },
+    { value: 'balneario-camboriu', label: 'Balneário Camboriú' },
+    { value: 'florianopolis', label: 'Florianópolis' },
+    { value: 'indiferente', label: 'Indiferente' },
+  ] },
+  { key: 'tipo', label: 'Que tipo de imóvel?', options: [
+    { value: 'apartamento', label: 'Apartamento' },
+    { value: 'casa', label: 'Casa' },
+    { value: 'cobertura', label: 'Cobertura' },
+    { value: 'terreno', label: 'Terreno' },
+    { value: 'tanto-faz', label: 'Tanto faz' },
+  ] },
+  { key: 'quartos', label: 'Quantos dormitórios?', options: [
+    { value: '1', label: '1 ou mais' },
+    { value: '2', label: '2 ou mais' },
+    { value: '3', label: '3 ou mais' },
+    { value: '4', label: '4 ou mais' },
+  ] },
+]
+
+const card: React.CSSProperties = {
+  background: '#fff', border: '1px solid #E4E9E9', borderRadius: 14, padding: '14px 18px',
+  font: "600 15px 'Hanken Grotesk',sans-serif", color: '#182A33', cursor: 'pointer', textAlign: 'left',
+}
+
+export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
+  const [step, setStep] = useState(0)
+  const [answers, setAnswers] = useState<Partial<QuizAnswers>>({})
+  const [done, setDone] = useState(false)
+  const [name, setName] = useState('')
+  const [whats, setWhats] = useState('')
+  const [leadSent, setLeadSent] = useState(false)
+
+  function choose(value: string) {
+    const key = STEPS[step].key
+    const parsed = key === 'quartos' ? (Number(value) as QuizAnswers['quartos']) : value
+    const next = { ...answers, [key]: parsed }
+    setAnswers(next)
+    if (step + 1 < STEPS.length) setStep(step + 1)
+    else setDone(true)
+  }
+
+  const matches = done ? filterQuizMatches(properties, answers as QuizAnswers) : []
+
+  async function sendLead(e: React.FormEvent) {
+    e.preventDefault()
+    if (whats.replace(/\D/g, '').length < 10) return
+    const a = answers as QuizAnswers
+    await fetch('/api/lead', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        source: 'quiz',
+        name,
+        phone: whats,
+        objetivo: a.objetivo,
+        message: `Perfil do quiz — orçamento: ${a.orcamento}, região: ${a.regiao}, tipo: ${a.tipo}, dorms: ${a.quartos}+`,
+      }),
+    }).catch(() => {})
+    setLeadSent(true)
+  }
+
+  return (
+    <section style={{ background: 'var(--bg)', padding: '72px clamp(20px,5vw,48px)' }}>
+      <div style={{ maxWidth: 720, margin: '0 auto' }}>
+        <div style={{ font: "600 11px 'Hanken Grotesk',sans-serif", letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: 12 }}>
+          / Ferramenta
+        </div>
+        <h2 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 'clamp(28px,4vw,42px)', lineHeight: 1.1, color: '#182A33', margin: '0 0 8px' }}>
+          Descubra o imóvel ideal
+        </h2>
+
+        {!done ? (
+          <>
+            <p style={{ font: "500 13px 'Hanken Grotesk',sans-serif", color: '#8893a0', margin: '0 0 24px' }}>
+              Pergunta {step + 1} de {STEPS.length}
+            </p>
+            <h3 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 24, color: '#182A33', margin: '0 0 18px' }}>
+              {STEPS[step].label}
+            </h3>
+            <div style={{ display: 'grid', gap: 10 }}>
+              {STEPS[step].options.map((o) => (
+                <button key={o.value} type="button" onClick={() => choose(o.value)} style={card}>
+                  {o.label}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <p style={{ font: "500 15px/1.6 'Hanken Grotesk',sans-serif", color: '#182A33', margin: '4px 0 24px' }}>
+              Com base no seu perfil, estes são os melhores empreendimentos.
+            </p>
+            {matches.length === 0 ? (
+              <p style={{ color: '#8893a0' }}>Ainda não temos um imóvel publicado que bata 100% com o perfil — deixe seu contato que o Acássio busca a oportunidade certa.</p>
+            ) : (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(200px,1fr))', gap: 14, marginBottom: 28 }}>
+                {matches.map((p) => (
+                  <Link key={p.id} href={`/imovel/${p.slug}`} style={{ textDecoration: 'none', color: 'inherit', border: '1px solid #E4E9E9', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {p.images[0] ? <img src={p.images[0]} alt={p.title} style={{ width: '100%', height: 120, objectFit: 'cover' }} /> : <div style={{ height: 120, background: '#EAF0EF' }} />}
+                    <div style={{ padding: '10px 12px' }}>
+                      <div style={{ font: "600 13px 'Hanken Grotesk',sans-serif", color: '#182A33' }}>{p.title}</div>
+                      <div style={{ font: "500 12px 'Hanken Grotesk',sans-serif", color: '#1F4E5F', marginTop: 4 }}>{formatPrice(p.price, p.priceVisible)}</div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            {leadSent ? (
+              <p style={{ font: "600 15px 'Hanken Grotesk',sans-serif", color: '#1fb558' }}>Recebido! O Acássio vai te enviar as melhores opções.</p>
+            ) : (
+              <form onSubmit={sendLead} style={{ display: 'grid', gap: 10, maxWidth: 420 }}>
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" aria-label="Seu nome" style={{ border: '1px solid #DDE2E2', borderRadius: 9, padding: '13px 15px', font: "500 14px 'Hanken Grotesk',sans-serif" }} />
+                <input type="tel" value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="Seu WhatsApp com DDD" aria-label="Seu WhatsApp" style={{ border: '1px solid #DDE2E2', borderRadius: 9, padding: '13px 15px', font: "500 14px 'Hanken Grotesk',sans-serif" }} />
+                <button type="submit" style={{ background: '#1F4E5F', color: '#fff', border: 'none', borderRadius: 9, padding: '13px 0', font: "700 14px 'Hanken Grotesk',sans-serif", cursor: 'pointer' }}>
+                  Receber essas opções
+                </button>
+              </form>
+            )}
+          </>
+        )}
+      </div>
+    </section>
+  )
+}
