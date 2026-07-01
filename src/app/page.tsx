@@ -1,6 +1,8 @@
 import { listFeaturedProperties, listPublicProperties } from '@/lib/repositories/properties.public'
 import { listAllCategories } from '@/lib/repositories/categories.public'
 import { listAllRegions } from '@/lib/repositories/regions.public'
+import { listPublicDevelopments } from '@/lib/repositories/developments.public'
+import { buildMapPins } from '@/components/home/map-data'
 import { formatPrice } from '@/lib/formatters'
 import type { PublicProperty } from '@/types/property'
 import { AcassioHero } from '@/components/home/AcassioHero'
@@ -64,6 +66,8 @@ export default async function HomePage() {
   const categories = (await listAllCategories()).map((c) => ({ slug: c.slug, name: c.name }))
   const regions = (await listAllRegions()).map((r) => ({ slug: r.slug, name: r.name }))
   const allPublic = await listPublicProperties()
+  const developments = await listPublicDevelopments()
+  const mapPins = buildMapPins(allPublic, developments)
 
   return (
     <main
@@ -83,7 +87,7 @@ export default async function HomePage() {
       <WhyInvestSection />
       <PropertyQuiz properties={allPublic} />
       <OpportunitiesSection cards={cards} />
-      <InteractiveMap />
+      <InteractiveMap pins={mapPins} />
       <AboutAcassio />
       <CreatorSection />
       <ProcessSection />
