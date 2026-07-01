@@ -89,28 +89,28 @@ const DIFERENCIAIS: { label: string; icon: ReactNode }[] = [
 
 export function WhyInvestSection() {
   return (
-    <section style={{ background: '#EEF0EF', color: '#182A33', padding: '72px clamp(20px,5vw,64px)' }}>
-      <div style={{ maxWidth: 1180, margin: '0 auto' }}>
-        <div
+    <section style={{ background: 'var(--bg)', color: 'var(--ink)', padding: '80px clamp(20px, 5vw, 48px)' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <p
           style={{
-            fontFamily: 'var(--font-hanken)',
-            fontSize: 11,
-            fontWeight: 600,
-            letterSpacing: '0.3em',
+            fontSize: 12,
+            letterSpacing: '0.22em',
             textTransform: 'uppercase',
             color: 'var(--gold)',
+            marginBottom: 16,
           }}
         >
-          / Diferenciais
-        </div>
+          Diferenciais
+        </p>
         <h2
           style={{
             fontFamily: 'var(--font-cormorant)',
-            fontWeight: 600,
-            fontSize: 'clamp(28px,4vw,44px)',
+            fontSize: 'clamp(28px, 4vw, 44px)',
+            fontWeight: 500,
             lineHeight: 1.1,
-            color: '#182A33',
-            margin: '14px 0 0',
+            color: 'var(--ink)',
+            margin: '0 0 48px',
+            maxWidth: 720,
           }}
         >
           Por que investir comigo?
@@ -120,9 +120,8 @@ export function WhyInvestSection() {
           className="dif-grid"
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3,1fr)',
-            gap: 20,
-            marginTop: 36,
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 24,
           }}
         >
           {DIFERENCIAIS.map((d) => (
@@ -132,17 +131,17 @@ export function WhyInvestSection() {
               style={{
                 display: 'flex',
                 alignItems: 'center',
-                gap: 16,
-                background: '#fff',
-                border: '1px solid #E7EBEB',
-                borderRadius: 14,
-                padding: '22px 24px',
+                gap: 18,
+                background: 'var(--surface)',
+                border: '1px solid #DDE2E2',
+                borderRadius: 16,
+                padding: 32,
               }}
             >
               <span
                 style={{
-                  width: 46,
-                  height: 46,
+                  width: 52,
+                  height: 52,
                   borderRadius: '50%',
                   background: '#E7F1EA',
                   display: 'flex',
@@ -155,11 +154,11 @@ export function WhyInvestSection() {
               </span>
               <span
                 style={{
-                  fontFamily: 'var(--font-hanken)',
-                  fontSize: 15,
+                  fontFamily: 'var(--font-cormorant)',
+                  fontSize: 21,
                   fontWeight: 600,
-                  lineHeight: 1.3,
-                  color: '#182A33',
+                  lineHeight: 1.15,
+                  color: 'var(--ink)',
                 }}
               >
                 {d.label}
