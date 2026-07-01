@@ -1,0 +1,35 @@
+import { describe, it, expect } from 'vitest'
+import { buildMapPins, REGION_POINTS } from './map-data'
+import type { PublicProperty } from '@/types/property'
+
+function prop(over: Partial<PublicProperty>): PublicProperty {
+  return {
+    id: 'x', slug: 'casa-x', code: '', title: 'Casa X', description: '', status: 'published',
+    purpose: 'sale', categoryId: 'casa', categoryName: 'Casa', regionId: 'jurere',
+    regionName: 'Jurerê', city: 'Floripa', neighborhood: 'Centro', publicLocation: 'Rua A',
+    price: 900_000, priceVisible: true, bedrooms: 3, bathrooms: 2, areaPrivate: 120,
+    amenities: [], images: ['/img.jpg'], imageAssets: [], featured: false, showcaseIds: [],
+    whatsappMessage: '', ...over,
+  }
+}
+
+describe('buildMapPins', () => {
+  it('posiciona imóvel no ponto da sua região', () => {
+    const pins = buildMapPins([prop({ regionId: 'jurere' })], [])
+    expect(pins).toHaveLength(1)
+    expect(pins[0].x).toBe(REGION_POINTS.jurere.x)
+    expect(pins[0].href).toBe('/imovel/casa-x')
+    expect(pins[0].image).toBe('/img.jpg')
+  })
+
+  it('omite imóvel de região sem ponto no mapa', () => {
+    const pins = buildMapPins([prop({ regionId: 'regiao-fantasma' })], [])
+    expect(pins).toHaveLength(0)
+  })
+
+  it('espalha vários imóveis da mesma região (posições distintas)', () => {
+    const pins = buildMapPins([prop({ id: 'a', slug: 'a' }), prop({ id: 'b', slug: 'b' })], [])
+    expect(pins).toHaveLength(2)
+    expect(pins[0].x !== pins[1].x || pins[0].y !== pins[1].y).toBe(true)
+  })
+})
