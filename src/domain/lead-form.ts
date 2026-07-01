@@ -18,13 +18,18 @@ export type LeadParseResult =
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
+/** Normaliza um campo vindo de JSON não confiável: só string, aparada e limitada. */
+function field(value: unknown, max: number): string {
+  return typeof value === 'string' ? value.trim().slice(0, max) : ''
+}
+
 export function parseLeadForm(input: LeadInput): LeadParseResult {
-  if (input.company && input.company.trim() !== '') {
+  if (field(input.company, 100) !== '') {
     return { ok: false, reason: 'spam' }
   }
 
-  const email = input.email?.trim() ?? ''
-  const phone = input.phone?.trim() ?? ''
+  const email = field(input.email, 200)
+  const phone = field(input.phone, 40)
 
   if (email === '' && phone === '') {
     return { ok: false, reason: 'invalid', error: 'Informe e-mail ou telefone.' }
@@ -36,9 +41,9 @@ export function parseLeadForm(input: LeadInput): LeadParseResult {
     return { ok: false, reason: 'invalid', error: 'Telefone inválido (inclua DDD).' }
   }
 
-  const name = input.name?.trim() || email || phone
-  const message = input.message?.trim() ?? ''
-  const region = input.region?.trim() ?? ''
+  const name = field(input.name, 120) || email || phone
+  const message = field(input.message, 2000)
+  const region = field(input.region, 120)
   const notes =
     [message, region ? `Região de interesse: ${region}` : ''].filter(Boolean).join(' — ') ||
     undefined
@@ -49,7 +54,7 @@ export function parseLeadForm(input: LeadInput): LeadParseResult {
     email: email || undefined,
     phone: phone || undefined,
     tags: ['lead-site', 'novo'],
-    source: input.source,
+    source: field(input.source, 60),
     notes,
   }
 

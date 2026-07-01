@@ -56,12 +56,12 @@ export function PropertyForm({
   const [regionOptions, setRegionOptions] = useState<AdminSelectOption[]>([])
 
   useEffect(() => {
-    listAllCategories().then((cs) =>
-      setCategoryOptions(cs.map((c) => ({ value: c.slug, label: c.name }))),
-    )
-    listAllRegions().then((rs) =>
-      setRegionOptions(rs.map((r) => ({ value: r.slug, label: r.name }))),
-    )
+    listAllCategories()
+      .then((cs) => setCategoryOptions(cs.map((c) => ({ value: c.slug, label: c.name }))))
+      .catch(() => setSubmitError('Falha ao carregar categorias. Recarregue a página.'))
+    listAllRegions()
+      .then((rs) => setRegionOptions(rs.map((r) => ({ value: r.slug, label: r.name }))))
+      .catch(() => setSubmitError('Falha ao carregar regiões. Recarregue a página.'))
   }, [])
 
   async function handleCreateCategory(name: string): Promise<AdminSelectOption> {

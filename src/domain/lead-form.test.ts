@@ -35,6 +35,19 @@ describe('parseLeadForm', () => {
     }
   })
 
+  it('não quebra com campos de tipo inesperado (JSON malformado)', () => {
+    // @ts-expect-error simulando body não confiável vindo de JSON
+    const r = parseLeadForm({ source: 'home', email: 123, company: {} })
+    expect(r.ok).toBe(false)
+    if (!r.ok) expect(r.reason).toBe('invalid')
+  })
+
+  it('trunca mensagem muito longa (limite de tamanho)', () => {
+    const r = parseLeadForm({ source: 'home', email: 'a@b.com', message: 'x'.repeat(5000) })
+    expect(r.ok).toBe(true)
+    if (r.ok) expect((r.payload.notes ?? '').length).toBeLessThanOrEqual(2000)
+  })
+
   it('inclui mensagem e região nas notes (contato)', () => {
     const r = parseLeadForm({
       source: 'contato',

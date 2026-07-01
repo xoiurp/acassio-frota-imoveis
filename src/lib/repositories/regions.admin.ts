@@ -20,6 +20,7 @@ export async function listAllRegions(): Promise<Region[]> {
 /** Cria uma região leve (só nome). Reutiliza se o slug já existe (seed ou Firestore). */
 export async function createRegion(name: string): Promise<Region> {
   const slug = slugify(name)
+  if (!slug) throw new Error('Nome inválido para gerar identificador.')
   const existing = (await listAllRegions()).find((r) => r.slug === slug)
   if (existing) return existing
   const region: Region = { id: slug, slug, name: name.trim(), order: 900, active: true }

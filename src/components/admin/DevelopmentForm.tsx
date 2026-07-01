@@ -54,9 +54,9 @@ export function DevelopmentForm({
   const [regionOptions, setRegionOptions] = useState<AdminSelectOption[]>([])
 
   useEffect(() => {
-    listAllRegions().then((rs) =>
-      setRegionOptions(rs.map((r) => ({ value: r.slug, label: r.name }))),
-    )
+    listAllRegions()
+      .then((rs) => setRegionOptions(rs.map((r) => ({ value: r.slug, label: r.name }))))
+      .catch(() => setSubmitError('Falha ao carregar regiões. Recarregue a página.'))
   }, [])
 
   async function handleCreateRegion(name: string): Promise<AdminSelectOption> {

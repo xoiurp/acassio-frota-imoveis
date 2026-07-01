@@ -20,6 +20,7 @@ export async function listAllCategories(): Promise<PropertyCategory[]> {
 /** Cria uma categoria leve (só nome). Reutiliza se o slug já existe. */
 export async function createCategory(name: string): Promise<PropertyCategory> {
   const slug = slugify(name)
+  if (!slug) throw new Error('Nome inválido para gerar identificador.')
   const existing = (await listAllCategories()).find((c) => c.slug === slug)
   if (existing) return existing
   const category: PropertyCategory = { id: slug, slug, name: name.trim(), order: 900, active: true }
