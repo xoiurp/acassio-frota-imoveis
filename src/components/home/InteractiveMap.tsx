@@ -75,7 +75,6 @@ export function InteractiveMap({ pins }: { pins: MapPin[] }) {
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   function zoomAt(ns: number, cx: number, cy: number) {
