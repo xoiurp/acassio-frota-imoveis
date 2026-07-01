@@ -1,11 +1,14 @@
 import { listFeaturedProperties, listPublicProperties } from '@/lib/repositories/properties.public'
-import { listPropertyCategories } from '@/lib/repositories/categories.repository'
-import { listRegions } from '@/lib/repositories/regions.repository'
+import { listAllCategories } from '@/lib/repositories/categories.public'
+import { listAllRegions } from '@/lib/repositories/regions.public'
+import { listPublicDevelopments } from '@/lib/repositories/developments.public'
+import { buildMapPins } from '@/components/home/map-data'
 import { formatPrice } from '@/lib/formatters'
 import type { PublicProperty } from '@/types/property'
 import { AcassioHero } from '@/components/home/AcassioHero'
 import { StatStrip } from '@/components/home/StatStrip'
 import { GoalsSection } from '@/components/home/GoalsSection'
+import { WhyInvestSection } from '@/components/home/WhyInvestSection'
 import {
   OpportunitiesSection,
   type OpportunityCard,
@@ -16,8 +19,10 @@ import { CreatorSection } from '@/components/home/CreatorSection'
 import { ProcessSection } from '@/components/home/ProcessSection'
 import { FaqSection } from '@/components/home/FaqSection'
 import { LeadCapture } from '@/components/home/LeadCapture'
+import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { FinalCta } from '@/components/home/FinalCta'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
+import { PropertyQuiz } from '@/components/home/PropertyQuiz'
 
 export const dynamic = 'force-dynamic'
 
@@ -57,9 +62,16 @@ async function getOpportunities(): Promise<OpportunityCard[]> {
 }
 
 export default async function HomePage() {
-  const cards = await getOpportunities()
-  const categories = listPropertyCategories().map((c) => ({ slug: c.slug, name: c.name }))
-  const regions = listRegions().map((r) => ({ slug: r.slug, name: r.name }))
+  const [cards, categoriesRaw, regionsRaw, allPublic, developments] = await Promise.all([
+    getOpportunities(),
+    listAllCategories(),
+    listAllRegions(),
+    listPublicProperties(),
+    listPublicDevelopments(),
+  ])
+  const categories = categoriesRaw.map((c) => ({ slug: c.slug, name: c.name }))
+  const regions = regionsRaw.map((r) => ({ slug: r.slug, name: r.name }))
+  const mapPins = buildMapPins(allPublic, developments)
 
   return (
     <main
@@ -68,19 +80,24 @@ export default async function HomePage() {
         fontFamily: 'var(--font-hanken), system-ui, sans-serif',
         background: 'var(--bg)',
         color: 'var(--ink)',
-        overflowX: 'hidden',
+        // 'clip' (não 'hidden'): previne scroll horizontal sem forçar overflow-y:auto,
+        // que estava recortando o box-shadow do card do corretor (BrokerCard).
+        overflowX: 'clip',
       }}
     >
       <AcassioHero categories={categories} regions={regions} />
       <StatStrip />
       <GoalsSection />
+      <WhyInvestSection />
+      <PropertyQuiz properties={allPublic} />
       <OpportunitiesSection cards={cards} />
-      <InteractiveMap />
+      <InteractiveMap pins={mapPins} />
       <AboutAcassio />
       <CreatorSection />
       <ProcessSection />
       <FaqSection />
       <LeadCapture />
+      <TestimonialsSection />
       <FinalCta />
       <AcassioFooter />
     </main>

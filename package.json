@@ -1,5 +1,5 @@
 {
-  "name": "smolka-imoveis",
+  "name": "acassio-frota-imoveis",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -24,6 +24,7 @@
     "firebase-admin": "^14.1.0",
     "framer-motion": "^12.38.0",
     "gsap": "^3.14.2",
+    "jose": "^6.2.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^1.7.0",
     "next": "16.2.2",

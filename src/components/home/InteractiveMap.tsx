@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import Link from 'next/link'
 import { ACASSIO } from '@/lib/constants'
+import type { MapPin } from './map-data'
 
 /**
  * Mapa interativo de empreendimentos (pan + zoom + pins clicáveis).
@@ -11,29 +12,6 @@ import { ACASSIO } from '@/lib/constants'
  * de design, não geo real) — por isso a curadoria fica no próprio componente.
  */
 
-type Emp = {
-  title: string
-  loc: string
-  x: number
-  y: number
-  badge: string
-  badgeBg: string
-  badgeColor: string
-  tint: string
-  specs: string
-  prefix: string
-  price: string
-  priceShort: string
-}
-
-const EMP: Emp[] = [
-  { title: 'Aurora Jurerê', loc: 'Jurerê Internacional · SC', x: 845, y: 295, badge: 'LANÇAMENTO', badgeBg: '#182A33', badgeColor: '#fff', tint: 'linear-gradient(135deg,#aebccb,#74859a)', specs: '2–4 dorm · 124–286 m² · entrega 2028', prefix: 'a partir de ', price: 'R$ 2,4 mi', priceShort: 'a partir de R$ 2,4 mi' },
-  { title: 'Casa em Jurerê', loc: 'Jurerê Internacional · SC', x: 935, y: 235, badge: 'EXCLUSIVO', badgeBg: '#1F4E5F', badgeColor: '#fff', tint: 'linear-gradient(135deg,#9fb6ad,#6f8f84)', specs: '4 suítes · 6 vagas · 480 m²', prefix: '', price: 'R$ 5,5 mi', priceShort: 'R$ 5,5 mi' },
-  { title: 'Upside Beach Studios', loc: 'Ponta das Canas · SC', x: 1035, y: 195, badge: 'LANÇAMENTO', badgeBg: '#182A33', badgeColor: '#fff', tint: 'linear-gradient(135deg,#a8b4bf,#74828f)', specs: 'Studios · 17 m² · entrega 2028', prefix: 'a partir de ', price: 'R$ 216 mil', priceShort: 'a partir de R$ 216 mil' },
-  { title: 'Jardim Padre Rohr', loc: 'Santo Antônio de Lisboa · SC', x: 770, y: 500, badge: 'FRENTE-MAR', badgeBg: '#fff', badgeColor: '#182A33', tint: 'linear-gradient(135deg,#b6c2c8,#84969e)', specs: '3 suítes · 2 vagas · 191 m²', prefix: '', price: 'R$ 1,37 mi', priceShort: 'R$ 1,37 mi' },
-  { title: 'Reserva Campeche', loc: 'Campeche · SC', x: 1085, y: 800, badge: 'ALTO PADRÃO', badgeBg: '#fff', badgeColor: '#182A33', tint: 'linear-gradient(135deg,#aebfb4,#7f9a8c)', specs: '3 suítes · 2 vagas · 168 m²', prefix: '', price: 'R$ 1,9 mi', priceShort: 'R$ 1,9 mi' },
-  { title: 'Jardim Forquilhas', loc: 'São José · SC', x: 430, y: 560, badge: 'CONDOMÍNIO', badgeBg: '#fff', badgeColor: '#182A33', tint: 'linear-gradient(135deg,#bdc4ad,#8f9b76)', specs: '2 suítes · 86–121 m² · lazer', prefix: 'a partir de ', price: 'R$ 430 mil', priceShort: 'a partir de R$ 430 mil' },
-]
 
 const LABELS: { x: number; y: number; text: string; size: number; color: string }[] = [
   { x: 1010, y: 150, text: 'PONTA DAS CANAS', size: 11, color: '#7c8790' },
@@ -49,29 +27,55 @@ const LABELS: { x: number; y: number; text: string; size: number; color: string 
 
 const W = 1600
 const H = 1100
-const VW = 1180
+const VW = 1180 // viewport de referência (desktop); o real é medido em runtime
 const VH = 680
 const MIN_SCALE = 0.72
 const MAX_SCALE = 1.8
 
-function clamp(tx: number, ty: number, s: number): [number, number] {
-  const ws = W * s
-  const hs = H * s
-  const nx = ws <= VW ? (VW - ws) / 2 : Math.min(0, Math.max(VW - ws, tx))
-  const ny = hs <= VH ? (VH - hs) / 2 : Math.min(0, Math.max(VH - hs, ty))
-  return [nx, ny]
-}
-
-export function InteractiveMap() {
+export function InteractiveMap({ pins }: { pins: MapPin[] }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const start = useRef({ x: 0, y: 0, tx: 0, ty: 0 })
   const moved = useRef(false)
+  // dimensões reais do frame (no mobile o frame encolhe via maxWidth:100%);
+  // sem isso o clamp usava 1180 fixo e travava o pan p/ a direita no mobile.
+  const vp = useRef({ w: VW, h: VH })
+  const view = useRef({ tx: -210, ty: -230, scale: 1 })
 
   const [tx, setTx] = useState(-210)
   const [ty, setTy] = useState(-230)
   const [scale, setScale] = useState(1)
   const [selected, setSelected] = useState<number | null>(null)
   const [dragging, setDragging] = useState(false)
+
+  function clamp(nx: number, ny: number, s: number): [number, number] {
+    const { w: vw, h: vh } = vp.current
+    const ws = W * s
+    const hs = H * s
+    const cx = ws <= vw ? (vw - ws) / 2 : Math.min(0, Math.max(vw - ws, nx))
+    const cy = hs <= vh ? (vh - hs) / 2 : Math.min(0, Math.max(vh - hs, ny))
+    return [cx, cy]
+  }
+
+  useEffect(() => {
+    view.current = { tx, ty, scale }
+  }, [tx, ty, scale])
+
+  // mede o frame e re-encaixa a posição quando o tamanho muda (resize/mobile)
+  useEffect(() => {
+    const el = frameRef.current
+    if (!el) return
+    const measure = () => {
+      vp.current = { w: el.clientWidth, h: el.clientHeight }
+      const v = view.current
+      const [nx, ny] = clamp(v.tx, v.ty, v.scale)
+      setTx(nx)
+      setTy(ny)
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   function zoomAt(ns: number, cx: number, cy: number) {
     const s0 = scale
@@ -117,14 +121,14 @@ export function InteractiveMap() {
 
   function selectPin(i: number) {
     if (moved.current) return
-    const p = EMP[i]
-    const [nx, ny] = clamp(VW * 0.34 - p.x * scale, VH * 0.46 - p.y * scale, scale)
+    const p = pins[i]
+    const [nx, ny] = clamp(vp.current.w * 0.34 - p.x * scale, vp.current.h * 0.46 - p.y * scale, scale)
     setSelected(i)
     setTx(nx)
     setTy(ny)
   }
 
-  const sel = selected !== null ? EMP[selected] : null
+  const sel = selected !== null ? pins[selected] : null
 
   return (
     <section style={{ padding: '40px clamp(20px, 5vw, 48px)', background: 'var(--bg)', color: 'var(--ink)' }}>
@@ -135,7 +139,7 @@ export function InteractiveMap() {
         <h2 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 40, lineHeight: 1 }}>
           Mapa de empreendimentos
         </h2>
-        <p style={{ font: '400 14px/1.6 sans-serif', color: 'var(--muted)', marginTop: 10, maxWidth: 560 }}>
+        <p style={{ font: '400 14px/1.6 sans-serif', color: 'var(--home-muted)', marginTop: 10, maxWidth: 560 }}>
           Arraste para navegar pela região, use o zoom e clique em um pin para ver o resumo do empreendimento.
         </p>
       </div>
@@ -193,12 +197,21 @@ export function InteractiveMap() {
           ))}
 
           {/* pins */}
-          {EMP.map((p, i) => {
+          {pins.map((p, i) => {
             const isSel = i === selected
             return (
               <div
-                key={p.title}
+                key={p.href}
+                role="button"
+                tabIndex={0}
+                aria-label={`Ver ${p.title}`}
                 onClick={() => selectPin(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    selectPin(i)
+                  }
+                }}
                 style={{ position: 'absolute', left: p.x, top: p.y, transform: 'translate(-50%,-100%)', cursor: 'pointer', zIndex: isSel ? 30 : 10 }}
               >
                 {isSel ? (
@@ -251,9 +264,12 @@ export function InteractiveMap() {
         {/* SUMMARY CARD */}
         {sel ? (
           <div style={{ position: 'absolute', right: 18, top: 18, width: 322, background: '#fff', borderRadius: 16, overflow: 'hidden', boxShadow: '0 24px 50px rgba(24,42,51,.28)', animation: 'mapCardIn .35s cubic-bezier(.2,.7,.2,1)' }}>
-            <div style={{ position: 'relative', aspectRatio: '16/10', background: sel.tint }}>
-              <div style={{ position: 'absolute', inset: 0, background: 'repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 2px,transparent 2px 11px)' }} />
-              <span style={{ position: 'absolute', top: 12, left: 12, background: sel.badgeBg, color: sel.badgeColor, font: '700 9.5px sans-serif', letterSpacing: '0.1em', padding: '6px 12px', borderRadius: 30, border: sel.badgeBg === '#fff' ? '1px solid #DDE2E2' : 'none' }}>
+            <div style={{ position: 'relative', aspectRatio: '16/10', background: '#EAF0EF', overflow: 'hidden' }}>
+              {sel.image ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={sel.image} alt={sel.title} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : null}
+              <span style={{ position: 'absolute', top: 12, left: 12, background: '#182A33', color: '#fff', font: '700 9.5px sans-serif', letterSpacing: '0.1em', padding: '6px 12px', borderRadius: 30 }}>
                 {sel.badge}
               </span>
               <button type="button" onClick={() => setSelected(null)} aria-label="Fechar" style={{ position: 'absolute', top: 12, right: 12, width: 30, height: 30, borderRadius: '50%', background: 'rgba(24,42,51,.55)', backdropFilter: 'blur(4px)', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 15, cursor: 'pointer' }}>
@@ -265,21 +281,20 @@ export function InteractiveMap() {
               <h3 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 24, lineHeight: 1.05 }}>{sel.title}</h3>
               <div style={{ font: '500 12px sans-serif', color: '#8893a0', marginTop: 10, paddingTop: 12, borderTop: '1px solid #EEF1F1' }}>{sel.specs}</div>
               <div style={{ marginTop: 14 }}>
-                <span style={{ font: '500 11px sans-serif', color: '#8893a0' }}>{sel.prefix}</span>
-                <span style={{ font: '700 22px sans-serif', color: '#1F4E5F' }}>{sel.price}</span>
+                <span style={{ font: '700 20px sans-serif', color: '#1F4E5F' }}>{sel.price}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
-                <Link
-                  href={ACASSIO.whatsappUrl(`Olá Acássio! Tenho interesse no empreendimento ${sel.title} (${sel.loc}).`)}
+                <a
+                  href={ACASSIO.whatsappUrl(`Olá Acássio! Tenho interesse no empreendimento ${sel.whatsappTitle} (${sel.loc}).`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#1F4E5F', color: '#fff', font: '700 13px sans-serif', padding: 13, borderRadius: 8, textDecoration: 'none' }}
                 >
                   <span style={{ width: 14, height: 14, borderRadius: '50%', border: '1.5px solid #fff' }} />
                   WhatsApp
-                </Link>
+                </a>
                 <Link
-                  href="/busca"
+                  href={sel.href}
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #DDE2E2', color: '#182A33', font: '600 13px sans-serif', padding: '13px 16px', borderRadius: 8, textDecoration: 'none' }}
                 >
                   Detalhes

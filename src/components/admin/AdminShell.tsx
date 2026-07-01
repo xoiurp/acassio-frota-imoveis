@@ -17,11 +17,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-[var(--color-smolka-secondary)] text-[var(--color-smolka-text)]">
       <aside className="fixed inset-y-0 left-0 hidden w-72 border-r border-[var(--color-smolka-border)] bg-[var(--color-smolka-primary)] px-5 py-6 text-white lg:block">
         <Link href="/" className="block">
-          <p className="font-body text-xs uppercase tracking-[0.3em] text-white/40">Smolka</p>
+          <p className="font-body text-xs uppercase tracking-[0.3em] text-white/40">Acássio Frota</p>
           <h1 className="mt-1 font-display text-3xl font-light italic">CRM Admin</h1>
         </Link>
         <p className="mt-4 font-body text-sm leading-relaxed text-white/45">
-          Gestão do catálogo e do funil comercial da Smolka, conectada ao Firebase.
+          Gestão do catálogo e do funil comercial do Acássio Frota, conectada ao Firebase.
         </p>
 
         <nav className="mt-8 space-y-1">
@@ -48,7 +48,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 / Admin
               </p>
               <h2 className="font-display text-2xl font-light italic text-[var(--color-smolka-primary)]">
-                CRM imobiliário Smolka
+                CRM imobiliário Acássio Frota
               </h2>
             </div>
             <div className="flex w-fit gap-2">

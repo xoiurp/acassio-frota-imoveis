@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { PropertyDetail } from './PropertyDetail'
 import { formatPrice } from '@/lib/formatters'
 import {
@@ -41,11 +41,11 @@ export default async function ImovelPage({ params }: Props) {
 
   return (
     <>
-      <Navbar />
-      <main id="main-content" className="pt-20">
+      <AcassioNav />
+      <main id="main-content">
         <PropertyDetail property={property} similar={similar} />
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

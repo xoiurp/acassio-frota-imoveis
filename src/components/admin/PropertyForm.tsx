@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   AdminCurrencyField,
@@ -14,6 +14,9 @@ import {
 import { AdminFormActions } from '@/components/admin/form/AdminFormActions'
 import { AdminFormSection } from '@/components/admin/form/AdminFormSection'
 import { AdminImageUpload } from '@/components/admin/form/AdminImageUpload'
+import { AdminCreatableSelect } from '@/components/admin/form/AdminCreatableSelect'
+import { listAllCategories, createCategory } from '@/lib/repositories/categories.admin'
+import { listAllRegions, createRegion } from '@/lib/repositories/regions.admin'
 import {
   EMPTY_PROPERTY_FORM,
   PROPERTY_PURPOSE_OPTIONS,
@@ -34,8 +37,6 @@ type PropertyFormProps = {
   propertyId?: string
   initialState?: PropertyFormState
   initialImages?: ImageAsset[]
-  categoryOptions: AdminSelectOption[]
-  regionOptions: AdminSelectOption[]
 }
 
 export function PropertyForm({
@@ -43,8 +44,6 @@ export function PropertyForm({
   propertyId,
   initialState,
   initialImages,
-  categoryOptions,
-  regionOptions,
 }: PropertyFormProps) {
   const [state, setState] = useState<PropertyFormState>(initialState ?? EMPTY_PROPERTY_FORM)
   const [images, setImages] = useState<ImageAsset[]>(initialImages ?? [])
@@ -52,6 +51,32 @@ export function PropertyForm({
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const [categoryOptions, setCategoryOptions] = useState<AdminSelectOption[]>([])
+  const [regionOptions, setRegionOptions] = useState<AdminSelectOption[]>([])
+
+  useEffect(() => {
+    listAllCategories()
+      .then((cs) => setCategoryOptions(cs.map((c) => ({ value: c.slug, label: c.name }))))
+      .catch(() => setSubmitError('Falha ao carregar categorias. Recarregue a página.'))
+    listAllRegions()
+      .then((rs) => setRegionOptions(rs.map((r) => ({ value: r.slug, label: r.name }))))
+      .catch(() => setSubmitError('Falha ao carregar regiões. Recarregue a página.'))
+  }, [])
+
+  async function handleCreateCategory(name: string): Promise<AdminSelectOption> {
+    const c = await createCategory(name)
+    const opt = { value: c.slug, label: c.name }
+    setCategoryOptions((prev) => (prev.some((o) => o.value === opt.value) ? prev : [...prev, opt]))
+    return opt
+  }
+
+  async function handleCreateRegion(name: string): Promise<AdminSelectOption> {
+    const r = await createRegion(name)
+    const opt = { value: r.slug, label: r.name }
+    setRegionOptions((prev) => (prev.some((o) => o.value === opt.value) ? prev : [...prev, opt]))
+    return opt
+  }
 
   function update<K extends keyof PropertyFormState>(key: K, value: PropertyFormState[K]) {
     setState((current) => ({ ...current, [key]: value }))
@@ -156,21 +181,23 @@ export function PropertyForm({
         title="Localização"
         description="Categoria, região e endereço público do imóvel."
       >
-        <AdminSelect
+        <AdminCreatableSelect
           id="categoryId"
           label="Categoria"
           value={state.categoryId}
           onChange={(value) => update('categoryId', value)}
           options={categoryOptions}
+          onCreate={handleCreateCategory}
           required
           error={errors.categoryId}
         />
-        <AdminSelect
+        <AdminCreatableSelect
           id="regionId"
           label="Região"
           value={state.regionId}
           onChange={(value) => update('regionId', value)}
           options={regionOptions}
+          onCreate={handleCreateRegion}
           required
           error={errors.regionId}
         />

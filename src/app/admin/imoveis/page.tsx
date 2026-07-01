@@ -5,8 +5,8 @@ import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { formatPrice } from '@/lib/formatters'
-import { getPropertyCategoryBySlug } from '@/lib/repositories/categories.repository'
-import { getRegionBySlug } from '@/lib/repositories/regions.repository'
+import { listAllCategories } from '@/lib/repositories/categories.admin'
+import { listAllRegions } from '@/lib/repositories/regions.admin'
 import { listCrmProperties } from '@/lib/repositories/properties.admin'
 import { PROPERTY_STATUS_OPTIONS } from '@/domain/property-form'
 import type { CrmProperty } from '@/types/property'
@@ -18,9 +18,17 @@ function statusLabel(status: CrmProperty['status']): string {
 export default function AdminPropertiesPage() {
   const [properties, setProperties] = useState<CrmProperty[] | null>(null)
   const [error, setError] = useState(false)
+  const [categoryNames, setCategoryNames] = useState<Map<string, string>>(new Map())
+  const [regionNames, setRegionNames] = useState<Map<string, string>>(new Map())
 
   useEffect(() => {
     listCrmProperties().then(setProperties).catch(() => setError(true))
+    listAllCategories()
+      .then((cs) => setCategoryNames(new Map(cs.map((c) => [c.slug, c.name]))))
+      .catch(() => {})
+    listAllRegions()
+      .then((rs) => setRegionNames(new Map(rs.map((r) => [r.slug, r.name]))))
+      .catch(() => {})
   }, [])
 
   return (
@@ -47,8 +55,8 @@ export default function AdminPropertiesPage() {
           columns={[
             { header: 'Código', render: (p) => p.code },
             { header: 'Título', render: (p) => p.title },
-            { header: 'Categoria', render: (p) => getPropertyCategoryBySlug(p.categoryId)?.name ?? p.categoryId },
-            { header: 'Região', render: (p) => getRegionBySlug(p.regionId)?.name ?? p.regionId },
+            { header: 'Categoria', render: (p) => categoryNames.get(p.categoryId) ?? p.categoryId },
+            { header: 'Região', render: (p) => regionNames.get(p.regionId) ?? p.regionId },
             { header: 'Valor', render: (p) => formatPrice(p.price, p.priceVisible) },
             { header: 'Status', render: (p) => statusLabel(p.status) },
             {

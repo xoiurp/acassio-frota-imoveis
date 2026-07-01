@@ -1,6 +1,6 @@
 import Image from 'next/image'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
@@ -18,7 +18,7 @@ export default async function JurerePage() {
 
   return (
     <>
-      <Navbar />
+      <AcassioNav />
       <main id="main-content">
         {/* Hero */}
         <section className="relative h-[60vh] min-h-[400px] overflow-hidden">
@@ -81,9 +81,9 @@ export default async function JurerePage() {
               é uma escolha diária.
             </p>
             <p className="mt-3 font-body text-base leading-relaxed text-[var(--color-smolka-text-muted)]">
-              A Smolka Imóveis é a imobiliária de referência em Jurerê, com
-              escritório próprio na região e um portfólio curado das melhores
-              oportunidades disponíveis.
+              O Acássio Frota acompanha de perto o mercado de Jurerê, com uma
+              curadoria das melhores oportunidades disponíveis e atendimento
+              dedicado em cada etapa da negociação.
             </p>
           </div>
         </section>
@@ -126,7 +126,7 @@ export default async function JurerePage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

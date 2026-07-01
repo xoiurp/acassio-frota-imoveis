@@ -1,5 +1,8 @@
 import { Phone } from 'lucide-react'
-import { SMOLKA_DATA } from '@/lib/constants'
+import { ACASSIO } from '@/lib/constants'
+
+const DEFAULT_MESSAGE =
+  'Olá! Tenho interesse em imóveis com o Acássio. Podemos conversar?'
 
 interface WhatsAppButtonProps {
   message?: string
@@ -14,8 +17,8 @@ export function WhatsAppButton({
   variant = 'primary',
   children,
 }: WhatsAppButtonProps) {
-  const msg = message ?? SMOLKA_DATA.whatsapp.default
-  const url = SMOLKA_DATA.whatsapp.url(msg)
+  const msg = message ?? DEFAULT_MESSAGE
+  const url = ACASSIO.whatsappUrl(msg)
 
   const variants = {
     primary:
@@ -34,7 +37,7 @@ export function WhatsAppButton({
       className={`inline-flex items-center gap-2 rounded-[var(--radius-md)] px-6 py-3 font-body text-sm font-medium transition-all duration-base ${variants[variant]} ${className}`}
     >
       <Phone className="h-4 w-4" />
-      {children ?? SMOLKA_DATA.whatsapp.display}
+      {children ?? ACASSIO.phone}
     </a>
   )
 }

@@ -1,0 +1,35 @@
+import { describe, it, expect } from 'vitest'
+import { toPublicProperty } from './properties.mappers'
+import type { CrmProperty } from '@/types/property'
+
+const base: CrmProperty = {
+  id: '1', slug: 'casa-x', code: '10', title: 'Casa X', description: 'd',
+  status: 'published', purpose: 'sale', categoryId: 'casa', regionId: 'jurere',
+  city: 'Floripa', neighborhood: 'Centro', addressPublic: 'Rua A',
+  price: 100, priceVisible: true, bedrooms: 3, bathrooms: 2, areaPrivate: 120,
+  amenities: [], images: [], featured: false, showcaseIds: [],
+  createdAt: 'now', updatedAt: 'now',
+}
+
+const lookups = {
+  regionName: new Map([['jurere', 'Jurerê']]),
+  categoryName: new Map([['casa', 'Casa']]),
+}
+
+describe('toPublicProperty', () => {
+  it('resolve nome via lookup', () => {
+    const pub = toPublicProperty(base, lookups)
+    expect(pub?.regionName).toBe('Jurerê')
+    expect(pub?.categoryName).toBe('Casa')
+  })
+
+  it('oculta (null) quando taxonomia não resolve', () => {
+    const pub = toPublicProperty({ ...base, regionId: 'fantasma' }, lookups)
+    expect(pub).toBeNull()
+  })
+
+  it('oculta imóvel não publicado', () => {
+    const pub = toPublicProperty({ ...base, status: 'draft' }, lookups)
+    expect(pub).toBeNull()
+  })
+})

@@ -1,11 +1,16 @@
 'use client'
 
-import Link from 'next/link'
-import { Bed, Bath, Maximize, Grid3X3, MapPin, ArrowLeft } from 'lucide-react'
-import { PropertyGallery } from '@/components/property/PropertyGallery'
+import type { ReactNode } from 'react'
+import { Bed, Bath, Maximize, Tag, Car, Check } from 'lucide-react'
 import { PropertyMap } from '@/components/property/PropertyMap'
-import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { PropertyCard } from '@/components/property/PropertyCard'
+import { DetailMasthead } from '@/components/detail/DetailMasthead'
+import { DetailGallery } from '@/components/detail/DetailGallery'
+import { DetailTiles } from '@/components/detail/DetailTiles'
+import { DetailSection } from '@/components/detail/DetailSection'
+import { DetailContactCard } from '@/components/detail/DetailContactCard'
+import { ListingCta } from '@/components/listing/ListingCta'
+import { ACASSIO } from '@/lib/constants'
 import { formatPrice } from '@/lib/formatters'
 import type { PublicProperty } from '@/types/property'
 
@@ -14,140 +19,206 @@ interface PropertyDetailProps {
   similar: PublicProperty[]
 }
 
+const ICON = { size: 24, strokeWidth: 1.6 } as const
+
 export function PropertyDetail({ property, similar }: PropertyDetailProps) {
-  const specs = [
+  const tiles: { icon: ReactNode; value: string; label: string }[] = [
+    {
+      icon: <Tag {...ICON} />,
+      value: formatPrice(property.price, property.priceVisible),
+      label: 'Valor',
+    },
+    {
+      icon: <Maximize {...ICON} />,
+      value: `${property.areaPrivate}m²`,
+      label: 'Área privativa',
+    },
     ...(property.bedrooms > 0
-      ? [{ icon: Bed, value: property.bedrooms, label: 'Dormitórios' }]
-      : []),
-    ...(property.bathrooms > 0
-      ? [{ icon: Bath, value: property.bathrooms, label: 'Banheiros' }]
-      : []),
-    { icon: Maximize, value: `${property.areaPrivate}m²`, label: 'Área privativa' },
-    ...(property.areaTotal
       ? [
           {
-            icon: Grid3X3,
-            value: `${property.areaTotal}m²`,
-            label: 'Área total',
+            icon: <Bed {...ICON} />,
+            value: String(property.bedrooms),
+            label: 'Dormitórios',
+          },
+        ]
+      : []),
+    ...(property.bathrooms > 0
+      ? [
+          {
+            icon: <Bath {...ICON} />,
+            value: String(property.bathrooms),
+            label: 'Banheiros',
+          },
+        ]
+      : []),
+    ...(property.parkingSpaces && property.parkingSpaces > 0
+      ? [
+          {
+            icon: <Car {...ICON} />,
+            value: String(property.parkingSpaces),
+            label: 'Vagas',
           },
         ]
       : []),
   ]
 
+  const whatsappHref = ACASSIO.whatsappUrl(property.whatsappMessage)
+
   return (
-    <div className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
-      <div className="mb-6 flex items-center gap-2">
-        <Link
-          href="/busca"
-          className="flex items-center gap-1.5 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:text-[var(--color-smolka-accent)]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Voltar ao portfólio
-        </Link>
-      </div>
+    <>
+      <DetailMasthead
+        backHref="/busca"
+        backLabel="Voltar ao portfólio"
+        badge={property.categoryName}
+        code={property.code}
+        title={property.title}
+        location={property.publicLocation}
+      />
 
-      <PropertyGallery images={property.images} title={property.title} />
+      <DetailGallery
+        images={property.images}
+        photoCount={property.images.length}
+      />
 
-      <div className="mt-8 grid gap-10 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <div className="flex items-center gap-3">
-            <span className="rounded-[var(--radius-sm)] bg-[var(--color-smolka-accent)]/10 px-2.5 py-1 font-body text-xs font-medium text-[var(--color-smolka-accent)]">
-              {property.categoryName}
-            </span>
-            <span className="font-body text-xs text-[var(--color-smolka-text-light)]">
-              Cód. {property.code}
-            </span>
-          </div>
+      <div
+        className="detail-body-grid"
+        style={{
+          maxWidth: 1280,
+          margin: '0 auto',
+          padding: '40px clamp(20px,5vw,48px) 56px',
+          display: 'grid',
+          gridTemplateColumns: '1fr 360px',
+          gap: 44,
+          alignItems: 'start',
+        }}
+      >
+        <div>
+          <DetailTiles tiles={tiles} />
 
-          <h1 className="mt-3 font-display text-2xl font-medium text-[var(--color-smolka-primary)] md:text-4xl">
-            {property.title}
-          </h1>
-
-          <div className="mt-2 flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
-            <MapPin className="h-4 w-4" />
-            <span className="font-body text-sm">{property.publicLocation}</span>
-          </div>
-
-          <p className="mt-6 font-display text-3xl font-semibold text-[var(--color-smolka-accent)] md:text-4xl">
-            {formatPrice(property.price, property.priceVisible)}
-          </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {specs.map((spec) => (
-              <div
-                key={spec.label}
-                className="rounded-[var(--radius-md)] bg-[var(--color-smolka-surface)] p-4 text-center"
-              >
-                <spec.icon className="mx-auto h-5 w-5 text-[var(--color-smolka-accent)]" />
-                <p className="mt-2 font-display text-xl font-semibold text-[var(--color-smolka-primary)]">
-                  {spec.value}
-                </p>
-                <p className="mt-0.5 font-body text-[11px] uppercase tracking-wider text-[var(--color-smolka-text-muted)]">
-                  {spec.label}
-                </p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-10">
-            <h2 className="font-display text-xl font-medium text-[var(--color-smolka-primary)]">
-              Sobre o imóvel
-            </h2>
-            <p className="mt-3 font-body text-base leading-relaxed text-[var(--color-smolka-text-muted)]">
+          <DetailSection title="Sobre o imóvel">
+            <p
+              style={{
+                font: "400 15.5px/1.75 'Hanken Grotesk',sans-serif",
+                color: '#5b6770',
+                whiteSpace: 'pre-line',
+                margin: 0,
+              }}
+            >
               {property.description}
             </p>
-          </div>
+          </DetailSection>
 
-          <div className="mt-10">
-            <h2 className="mb-4 font-display text-xl font-medium text-[var(--color-smolka-primary)]">
-              Localização
-            </h2>
+          {property.amenities.length > 0 ? (
+            <DetailSection title="Diferenciais">
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                  gap: 14,
+                }}
+              >
+                {property.amenities.map((amenity) => (
+                  <div
+                    key={amenity}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 12,
+                      font: "500 14.5px 'Hanken Grotesk',sans-serif",
+                      color: '#3a474d',
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: 26,
+                        height: 26,
+                        borderRadius: '50%',
+                        background: '#EAF0EF',
+                        flexShrink: 0,
+                      }}
+                    >
+                      <Check size={15} stroke="#1F4E5F" strokeWidth={2.4} />
+                    </span>
+                    {amenity}
+                  </div>
+                ))}
+              </div>
+            </DetailSection>
+          ) : null}
+
+          <DetailSection title="Localização">
             <PropertyMap region={property.regionId} />
-          </div>
+          </DetailSection>
         </div>
 
-        <div className="lg:col-span-1">
-          <div className="sticky top-24 space-y-4 rounded-[var(--radius-md)] bg-[var(--color-smolka-surface)] p-6">
-            <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">
-              Interessado neste imóvel?
-            </p>
-            <h3 className="font-display text-lg font-medium text-[var(--color-smolka-primary)]">
-              Agende uma visita
-            </h3>
-            <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">
-              Nossa equipe está pronta para apresentar este imóvel com todos os
-              detalhes que você merece.
-            </p>
-            <WhatsAppButton
-              message={property.whatsappMessage}
-              variant="green"
-              className="w-full justify-center"
-            >
-              Falar pelo WhatsApp
-            </WhatsAppButton>
-            <WhatsAppButton
-              message={property.whatsappMessage}
-              variant="outline"
-              className="w-full justify-center"
-            >
-              Agendar visita
-            </WhatsAppButton>
-          </div>
-        </div>
+        <DetailContactCard
+          eyebrow="Interessado neste imóvel?"
+          title="Agende uma visita"
+          text="Apresento este imóvel com todos os detalhes e organizo a melhor data para a sua visita."
+          whatsappHref={whatsappHref}
+          secondaryLabel="Agendar visita"
+          secondaryHref={whatsappHref}
+        />
       </div>
 
-      {similar.length > 0 && (
-        <div className="mt-16 border-t border-[var(--color-smolka-border-light)] pt-12">
-          <h2 className="mb-6 font-display text-2xl font-light italic text-[var(--color-smolka-primary)]">
-            Imóveis similares
-          </h2>
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {similar.length > 0 ? (
+        <div
+          style={{
+            maxWidth: 1280,
+            margin: '0 auto',
+            padding: '0 clamp(20px,5vw,48px) 64px',
+          }}
+        >
+          <div
+            style={{
+              borderTop: '1px solid #EDF0F0',
+              paddingTop: 44,
+              marginBottom: 24,
+            }}
+          >
+            <div
+              style={{
+                font: "600 11px 'Hanken Grotesk',sans-serif",
+                letterSpacing: '0.24em',
+                color: '#AD8246',
+                textTransform: 'uppercase',
+              }}
+            >
+              Continue explorando
+            </div>
+            <h2
+              style={{
+                fontFamily: 'var(--font-cormorant)',
+                fontWeight: 600,
+                fontSize: 30,
+                color: '#182A33',
+                margin: '8px 0 0',
+              }}
+            >
+              Imóveis similares
+            </h2>
+          </div>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))',
+              gap: 26,
+            }}
+          >
             {similar.map((p) => (
               <PropertyCard key={p.id} property={p} />
             ))}
           </div>
         </div>
-      )}
-    </div>
+      ) : null}
+
+      <ListingCta
+        title="Vamos visitar este imóvel juntos?"
+        href={whatsappHref}
+      />
+    </>
   )
 }

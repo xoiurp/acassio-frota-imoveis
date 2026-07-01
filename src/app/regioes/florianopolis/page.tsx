@@ -1,6 +1,6 @@
 import Image from 'next/image'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { PropertyCard } from '@/components/property/PropertyCard'
 import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
 import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
@@ -18,7 +18,7 @@ export default async function FlorianopolisPage() {
 
   return (
     <>
-      <Navbar />
+      <AcassioNav />
       <main id="main-content">
         {/* Hero */}
         <section className="relative h-[60vh] min-h-[400px] overflow-hidden">
@@ -79,7 +79,7 @@ export default async function FlorianopolisPage() {
               natureza que impressiona até quem já morou em metrópoles globais.
               Bairros como Sambaqui, João Paulo e Canasvieiras oferecem
               experiências de vida únicas — cada um com sua personalidade, todos
-              com a qualidade Smolka de curadoria.
+              com a curadoria e o atendimento próximo do Acássio Frota.
             </p>
           </div>
         </section>
@@ -122,7 +122,7 @@ export default async function FlorianopolisPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

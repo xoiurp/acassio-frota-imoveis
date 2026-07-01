@@ -7,9 +7,9 @@ import { HeroVideo } from './HeroVideo'
 type Option = { slug: string; name: string }
 
 const HERO_VIDEO =
-  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio.mp4'
+  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio-floripa-trim.mp4'
 const HERO_POSTER =
-  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio-poster.jpg'
+  'https://pub-20995048aa2d46c3ba1687151d70c8a1.r2.dev/hero/hero-acassio-floripa-trim-poster.jpg'
 
 const NAV = [
   { label: 'Imóveis', href: '/busca' },
@@ -77,14 +77,15 @@ export function AcassioHero({
           href="/"
           style={{
             fontFamily: 'var(--font-cormorant)',
-            fontSize: 22,
+            fontSize: 'clamp(14px, 4.2vw, 22px)',
             fontWeight: 600,
             letterSpacing: '0.12em',
             color: '#F4F1EA',
             textDecoration: 'none',
+            whiteSpace: 'nowrap',
           }}
         >
-          ACÁSSIO FROTA
+          FROTA IMÓVEIS
         </Link>
 
         <div
@@ -126,15 +127,15 @@ export function AcassioHero({
           }}
         >
           <MessageCircle size={16} strokeWidth={2.2} />
-          {ACASSIO.phone}
+          Fale Comigo
         </Link>
       </nav>
 
-      {/* CONTEÚDO CENTRAL */}
+      {/* CONTEÚDO CENTRAL — sem z-index próprio para o mix-blend-mode do título
+          enxergar o vídeo como backdrop (senão o título ficaria isolado) */}
       <div
         style={{
           position: 'relative',
-          zIndex: 2,
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
@@ -152,12 +153,8 @@ export function AcassioHero({
             lineHeight: 0.92,
             letterSpacing: '0.01em',
             margin: 0,
-            backgroundImage:
-              'linear-gradient(165deg, #13343F 0%, #1F4E5F 40%, #7AA9B0 72%, #CFE0DC 100%)',
-            WebkitBackgroundClip: 'text',
-            backgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            color: 'transparent',
+            color: '#fff',
+            mixBlendMode: 'difference',
           }}
         >
           ACÁSSIO
@@ -179,13 +176,15 @@ export function AcassioHero({
           style={{
             margin: '26px 0 0',
             fontSize: 'clamp(12px, 1.5vw, 15px)',
-            letterSpacing: '0.18em',
+            letterSpacing: '0.12em',
             textTransform: 'uppercase',
             color: 'rgba(244,241,234,0.7)',
-            maxWidth: 620,
+            maxWidth: 720,
           }}
         >
-          O imóvel que você quer viver, com vista para o mar.
+          Especialista em investimentos imobiliários e lançamentos exclusivos em
+          Florianópolis. Curadoria de empreendimentos com potencial de valorização
+          para morar ou investir.
         </p>
 
         <div style={{ marginTop: 40, width: '100%', display: 'flex', justifyContent: 'center' }}>

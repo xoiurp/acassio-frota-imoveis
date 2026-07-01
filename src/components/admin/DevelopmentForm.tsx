@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   AdminCurrencyField,
@@ -13,6 +13,8 @@ import {
 import { AdminFormActions } from '@/components/admin/form/AdminFormActions'
 import { AdminFormSection } from '@/components/admin/form/AdminFormSection'
 import { AdminImageUpload } from '@/components/admin/form/AdminImageUpload'
+import { AdminCreatableSelect } from '@/components/admin/form/AdminCreatableSelect'
+import { listAllRegions, createRegion } from '@/lib/repositories/regions.admin'
 import {
   DEVELOPMENT_STATUS_OPTIONS,
   EMPTY_DEVELOPMENT_FORM,
@@ -32,7 +34,6 @@ type DevelopmentFormProps = {
   developmentId?: string
   initialState?: DevelopmentFormState
   initialImages?: ImageAsset[]
-  regionOptions: AdminSelectOption[]
 }
 
 export function DevelopmentForm({
@@ -40,7 +41,6 @@ export function DevelopmentForm({
   developmentId,
   initialState,
   initialImages,
-  regionOptions,
 }: DevelopmentFormProps) {
   const [state, setState] = useState<DevelopmentFormState>(
     initialState ?? EMPTY_DEVELOPMENT_FORM,
@@ -50,6 +50,21 @@ export function DevelopmentForm({
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
+
+  const [regionOptions, setRegionOptions] = useState<AdminSelectOption[]>([])
+
+  useEffect(() => {
+    listAllRegions()
+      .then((rs) => setRegionOptions(rs.map((r) => ({ value: r.slug, label: r.name }))))
+      .catch(() => setSubmitError('Falha ao carregar regiões. Recarregue a página.'))
+  }, [])
+
+  async function handleCreateRegion(name: string): Promise<AdminSelectOption> {
+    const r = await createRegion(name)
+    const opt = { value: r.slug, label: r.name }
+    setRegionOptions((prev) => (prev.some((o) => o.value === opt.value) ? prev : [...prev, opt]))
+    return opt
+  }
 
   function update<K extends keyof DevelopmentFormState>(key: K, value: DevelopmentFormState[K]) {
     setState((current) => ({ ...current, [key]: value }))
@@ -135,12 +150,13 @@ export function DevelopmentForm({
       </AdminFormSection>
 
       <AdminFormSection title="Localização" description="Região, cidade e bairro.">
-        <AdminSelect
+        <AdminCreatableSelect
           id="regionId"
           label="Região"
           value={state.regionId}
           onChange={(value) => update('regionId', value)}
           options={regionOptions}
+          onCreate={handleCreateRegion}
           required
           error={errors.regionId}
         />

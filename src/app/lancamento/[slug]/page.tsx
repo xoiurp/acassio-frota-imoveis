@@ -1,22 +1,25 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import Image from 'next/image'
-import Link from 'next/link'
+import type { ReactNode } from 'react'
 import {
-  ArrowLeft,
   Bed,
   Maximize,
   Building2,
   CalendarDays,
-  MapPin,
   Check,
+  Tag,
 } from 'lucide-react'
-import { Navbar } from '@/components/layout/Navbar'
-import { Footer } from '@/components/layout/Footer'
-import { WhatsAppButton } from '@/components/shared/WhatsAppButton'
+import { AcassioNav } from '@/components/layout/AcassioNav'
+import { AcassioFooter } from '@/components/home/AcassioFooter'
+import { DetailMasthead } from '@/components/detail/DetailMasthead'
+import { DetailGallery } from '@/components/detail/DetailGallery'
+import { DetailTiles } from '@/components/detail/DetailTiles'
+import { DetailSection } from '@/components/detail/DetailSection'
+import { DetailContactCard } from '@/components/detail/DetailContactCard'
+import { ListingCta } from '@/components/listing/ListingCta'
+import { ACASSIO } from '@/lib/constants'
 import { formatPrice } from '@/lib/formatters'
-import { getRegionBySlug } from '@/lib/repositories/regions.repository'
-import { SMOLKA_DATA } from '@/lib/constants'
+import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
 
 export const dynamic = 'force-dynamic'
@@ -24,6 +27,8 @@ export const dynamic = 'force-dynamic'
 interface Props {
   params: Promise<{ slug: string }>
 }
+
+const ICON = { size: 24, strokeWidth: 1.6 } as const
 
 function formatRange(from?: number, to?: number, suffix = ''): string | null {
   if (from && to && from !== to) return `${from}–${to}${suffix}`
@@ -66,176 +71,239 @@ export default async function LancamentoPage({ params }: Props) {
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) notFound()
 
-  const cover =
-    development.images.find((i) => i.isCover) ?? development.images[0]
-  const regionName = getRegionBySlug(development.regionId)?.name
+  const regionLookup = await buildRegionNameLookup()
+  const regionName = regionLookup.get(development.regionId)
   const location = [development.neighborhood, development.city, regionName]
     .filter(Boolean)
     .join(', ')
 
-  const specs: { icon: typeof Bed; value: string; label: string }[] = []
+  const cover = development.images.find((i) => i.isCover)
+  const orderedImages = cover
+    ? [cover, ...development.images.filter((i) => i.id !== cover.id)]
+    : development.images
+  const galleryImages = orderedImages.map((i) => i.url)
+
+  const tiles: { icon: ReactNode; value: string; label: string }[] = []
   if (development.priceFrom != null) {
-    specs.push({
-      icon: Building2,
+    tiles.push({
+      icon: <Tag {...ICON} />,
       value: formatPrice(development.priceFrom),
       label: 'A partir de',
     })
   }
   const areaRange = formatRange(development.areaFrom, development.areaTo, 'm²')
-  if (areaRange) specs.push({ icon: Maximize, value: areaRange, label: 'Área' })
+  if (areaRange)
+    tiles.push({ icon: <Maximize {...ICON} />, value: areaRange, label: 'Área' })
   const bedroomsRange = formatRange(
     development.bedroomsFrom,
     development.bedroomsTo,
   )
   if (bedroomsRange)
-    specs.push({ icon: Bed, value: bedroomsRange, label: 'Dormitórios' })
+    tiles.push({
+      icon: <Bed {...ICON} />,
+      value: bedroomsRange,
+      label: 'Dormitórios',
+    })
   const delivery = formatDelivery(development.deliveryDate)
   if (delivery)
-    specs.push({ icon: CalendarDays, value: delivery, label: 'Entrega' })
+    tiles.push({
+      icon: <CalendarDays {...ICON} />,
+      value: delivery,
+      label: 'Entrega',
+    })
   if (development.unitsAvailable != null) {
-    specs.push({
-      icon: Building2,
+    tiles.push({
+      icon: <Building2 {...ICON} />,
       value: String(development.unitsAvailable),
-      label: 'Unidades disponíveis',
+      label: 'Unidades',
     })
   }
 
-  const whatsappMessage = `Olá! Tenho interesse no lançamento ${development.title} (cód. ${development.code}). Podemos conversar?`
+  const whatsappHref = ACASSIO.whatsappUrl(
+    `Olá! Tenho interesse no lançamento ${development.title} (cód. ${development.code}).`,
+  )
 
   return (
     <>
-      <Navbar />
-      <main id="main-content" className="pt-20">
-        <div className="mx-auto max-w-[1400px] px-6 pb-16 lg:px-10">
-          <div className="mb-6 flex items-center gap-2">
-            <Link
-              href="/lancamentos"
-              className="flex items-center gap-1.5 font-body text-sm text-[var(--color-smolka-text-muted)] transition-colors hover:text-[var(--color-smolka-accent)]"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Voltar aos lançamentos
-            </Link>
-          </div>
+      <AcassioNav />
+      <main id="main-content">
+        <DetailMasthead
+          backHref="/lancamentos"
+          backLabel="Voltar aos lançamentos"
+          badge="Lançamento"
+          badgeAccent
+          code={development.code}
+          title={development.title}
+          subtitle={development.developerName}
+          location={location}
+        />
 
-          {/* Cover */}
-          <div
-            className="relative overflow-hidden rounded-[var(--radius-md)]"
-            style={{ aspectRatio: '16/9' }}
-          >
-            {cover ? (
-              <Image
-                src={cover.url}
-                alt={cover.alt || development.title}
-                fill
-                priority
-                className="object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center bg-[var(--color-smolka-surface-2)]">
-                <Building2 className="h-16 w-16 text-[var(--color-smolka-text-light)]" />
-              </div>
-            )}
-          </div>
+        <DetailGallery
+          images={galleryImages}
+          photoCount={development.images.length}
+        />
 
-          <div className="mt-8 grid gap-10 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <div className="flex items-center gap-3">
-                <span className="rounded-[var(--radius-sm)] bg-[var(--color-smolka-accent)]/10 px-2.5 py-1 font-body text-xs font-medium text-[var(--color-smolka-accent)]">
-                  Lançamento
-                </span>
-                <span className="font-body text-xs text-[var(--color-smolka-text-light)]">
-                  Cód. {development.code}
-                </span>
-              </div>
+        <div
+          className="detail-body-grid"
+          style={{
+            maxWidth: 1280,
+            margin: '0 auto',
+            padding: '40px clamp(20px,5vw,48px) 56px',
+            display: 'grid',
+            gridTemplateColumns: '1fr 360px',
+            gap: 44,
+            alignItems: 'start',
+          }}
+        >
+          <div>
+            <DetailTiles tiles={tiles} />
 
-              <h1 className="mt-3 font-display text-2xl font-medium text-[var(--color-smolka-primary)] md:text-4xl">
-                {development.title}
-              </h1>
+            <DetailSection title="Sobre o lançamento">
+              <p
+                style={{
+                  font: "400 15.5px/1.75 'Hanken Grotesk',sans-serif",
+                  color: '#5b6770',
+                  whiteSpace: 'pre-line',
+                  margin: 0,
+                }}
+              >
+                {development.description}
+              </p>
+            </DetailSection>
 
-              {development.developerName && (
-                <p className="mt-1.5 font-body text-sm uppercase tracking-wider text-[var(--color-smolka-accent)]">
-                  {development.developerName}
-                </p>
-              )}
-
-              <div className="mt-2 flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
-                <MapPin className="h-4 w-4" />
-                <span className="font-body text-sm">{location}</span>
-              </div>
-
-              {specs.length > 0 && (
-                <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3">
-                  {specs.map((spec) => (
+            {development.amenities.length > 0 ? (
+              <DetailSection title="Diferenciais">
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                    gap: 14,
+                  }}
+                >
+                  {development.amenities.map((amenity) => (
                     <div
-                      key={spec.label}
-                      className="rounded-[var(--radius-md)] bg-[var(--color-smolka-surface)] p-4 text-center"
+                      key={amenity}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 12,
+                        font: "500 14.5px 'Hanken Grotesk',sans-serif",
+                        color: '#3a474d',
+                      }}
                     >
-                      <spec.icon className="mx-auto h-5 w-5 text-[var(--color-smolka-accent)]" />
-                      <p className="mt-2 font-display text-lg font-semibold text-[var(--color-smolka-primary)]">
-                        {spec.value}
-                      </p>
-                      <p className="mt-0.5 font-body text-[11px] uppercase tracking-wider text-[var(--color-smolka-text-muted)]">
-                        {spec.label}
-                      </p>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: 26,
+                          height: 26,
+                          borderRadius: '50%',
+                          background: '#EAF0EF',
+                          flexShrink: 0,
+                        }}
+                      >
+                        <Check size={15} stroke="#1F4E5F" strokeWidth={2.4} />
+                      </span>
+                      {amenity}
                     </div>
                   ))}
                 </div>
-              )}
+              </DetailSection>
+            ) : null}
 
-              <div className="mt-10">
-                <h2 className="font-display text-xl font-medium text-[var(--color-smolka-primary)]">
-                  Sobre o lançamento
-                </h2>
-                <p className="mt-3 whitespace-pre-line font-body text-base leading-relaxed text-[var(--color-smolka-text-muted)]">
-                  {development.description}
-                </p>
-              </div>
-
-              {development.amenities.length > 0 && (
-                <div className="mt-10">
-                  <h2 className="mb-4 font-display text-xl font-medium text-[var(--color-smolka-primary)]">
-                    Diferenciais
-                  </h2>
-                  <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    {development.amenities.map((amenity) => (
-                      <li
-                        key={amenity}
-                        className="flex items-center gap-2 font-body text-sm text-[var(--color-smolka-text-muted)]"
-                      >
-                        <Check className="h-4 w-4 shrink-0 text-[var(--color-smolka-accent)]" />
-                        {amenity}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            <div className="lg:col-span-1">
-              <div className="sticky top-24 space-y-4 rounded-[var(--radius-md)] bg-[var(--color-smolka-surface)] p-6">
-                <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">
-                  Interessado neste lançamento?
-                </p>
-                <h3 className="font-display text-lg font-medium text-[var(--color-smolka-primary)]">
-                  Fale com a Smolka
-                </h3>
-                <p className="font-body text-sm text-[var(--color-smolka-text-muted)]">
-                  Nossa equipe apresenta as plantas, condições e disponibilidade
-                  de unidades deste empreendimento.
-                </p>
-                <WhatsAppButton
-                  message={whatsappMessage}
-                  variant="green"
-                  className="w-full justify-center"
+            {development.floorPlans.length > 0 ? (
+              <DetailSection title="Plantas e tipologias">
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                    gap: 18,
+                  }}
                 >
-                  Falar pelo WhatsApp
-                </WhatsAppButton>
-              </div>
-            </div>
+                  {development.floorPlans.map((plan, i) => (
+                    <div
+                      key={plan.id}
+                      style={{
+                        background: '#fff',
+                        border: '1px solid #E4E9E9',
+                        borderRadius: 14,
+                        overflow: 'hidden',
+                      }}
+                    >
+                      <div
+                        style={{
+                          position: 'relative',
+                          aspectRatio: '4 / 3',
+                          background: '#F1F4F4',
+                        }}
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={plan.url}
+                          alt={plan.alt || `Planta ${i + 1}`}
+                          style={{
+                            width: '100%',
+                            height: '100%',
+                            objectFit: 'contain',
+                            display: 'block',
+                          }}
+                        />
+                      </div>
+                      <div style={{ padding: '14px 16px 16px' }}>
+                        <div
+                          style={{
+                            fontFamily: 'var(--font-cormorant)',
+                            fontWeight: 600,
+                            fontSize: 19,
+                            color: '#182A33',
+                          }}
+                        >
+                          {plan.alt || `Tipologia ${i + 1}`}
+                        </div>
+                        {areaRange ? (
+                          <div
+                            style={{
+                              font: "500 12.5px 'Hanken Grotesk',sans-serif",
+                              color: '#9aa3a6',
+                              marginTop: 4,
+                            }}
+                          >
+                            {areaRange}
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </DetailSection>
+            ) : null}
           </div>
+
+          <DetailContactCard
+            eyebrow="Interessado neste lançamento?"
+            title="Fale com o Acássio"
+            text="Apresento as plantas, condições de pagamento e a disponibilidade de unidades deste empreendimento."
+            whatsappHref={whatsappHref}
+            secondaryLabel="Receber apresentação completa"
+            secondaryHref={whatsappHref}
+          />
         </div>
+
+        <ListingCta
+          title={
+            <>
+              Garanta sua unidade no{' '}
+              <i style={{ color: '#E6CC9A', fontStyle: 'italic' }}>
+                {development.title}
+              </i>{' '}
+              antes do lançamento oficial.
+            </>
+          }
+          href={whatsappHref}
+        />
       </main>
-      <Footer />
+      <AcassioFooter />
     </>
   )
 }

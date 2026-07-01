@@ -1,5 +1,3 @@
-import { getPropertyCategoryBySlug } from './categories.repository'
-import { getRegionBySlug } from './regions.repository'
 import type {
   CreatePropertyInput,
   CrmProperty,
@@ -7,13 +5,29 @@ import type {
   PublicPropertyFilters,
 } from '../../types/property'
 
-export function toPublicProperty(property: CrmProperty): PublicProperty | null {
+export type TaxonomyLookups = {
+  regionName: Map<string, string>
+  categoryName: Map<string, string>
+}
+
+export function toPublicProperty(
+  property: CrmProperty,
+  lookups: TaxonomyLookups,
+): PublicProperty | null {
   if (property.status !== 'published') return null
 
-  const region = getRegionBySlug(property.regionId)
-  const category = getPropertyCategoryBySlug(property.categoryId)
+  const regionName = lookups.regionName.get(property.regionId)
+  const categoryName = lookups.categoryName.get(property.categoryId)
 
-  if (!region || !category) return null
+  if (!regionName || !categoryName) {
+    // ponytail: aviso operacional para o admin não "perder" imóveis sem saber.
+    console.warn(
+      `[public] imóvel ${property.id} (${property.slug}) oculto: ` +
+        `${!regionName ? `região "${property.regionId}"` : `categoria "${property.categoryId}"`} ` +
+        `não existe nas taxonomias.`,
+    )
+    return null
+  }
 
   return {
     id: property.id,
@@ -25,9 +39,9 @@ export function toPublicProperty(property: CrmProperty): PublicProperty | null {
     status: 'published',
     purpose: property.purpose,
     categoryId: property.categoryId,
-    categoryName: category.name,
+    categoryName,
     regionId: property.regionId,
-    regionName: region.name,
+    regionName,
     city: property.city,
     neighborhood: property.neighborhood,
     publicLocation: property.addressPublic,

@@ -2,6 +2,8 @@ import 'server-only'
 import { adminDb } from '@/lib/firebase/admin'
 import { withId } from './firestore-mappers'
 import { filterPublicProperties, toPublicProperty } from './properties.mappers'
+import { buildRegionNameLookup } from './regions.public'
+import { buildCategoryNameLookup } from './categories.public'
 import type {
   CrmProperty,
   PublicProperty,
@@ -11,10 +13,14 @@ import type {
 export { filterPublicProperties }
 
 async function fetchPublished(): Promise<PublicProperty[]> {
-  const snap = await adminDb.collection('properties').where('status', '==', 'published').get()
+  const [snap, regionName, categoryName] = await Promise.all([
+    adminDb.collection('properties').where('status', '==', 'published').get(),
+    buildRegionNameLookup(),
+    buildCategoryNameLookup(),
+  ])
   return snap.docs
     .map((d) => withId(d.id, d.data() as Omit<CrmProperty, 'id'>))
-    .map(toPublicProperty)
+    .map((p) => toPublicProperty(p, { regionName, categoryName }))
     .filter((p): p is PublicProperty => Boolean(p))
 }
 
