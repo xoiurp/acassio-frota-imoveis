@@ -201,8 +201,17 @@ export function InteractiveMap({ pins }: { pins: MapPin[] }) {
             const isSel = i === selected
             return (
               <div
-                key={p.title}
+                key={p.href}
+                role="button"
+                tabIndex={0}
+                aria-label={`Ver ${p.title}`}
                 onClick={() => selectPin(i)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    selectPin(i)
+                  }
+                }}
                 style={{ position: 'absolute', left: p.x, top: p.y, transform: 'translate(-50%,-100%)', cursor: 'pointer', zIndex: isSel ? 30 : 10 }}
               >
                 {isSel ? (
@@ -275,7 +284,7 @@ export function InteractiveMap({ pins }: { pins: MapPin[] }) {
                 <span style={{ font: '700 20px sans-serif', color: '#1F4E5F' }}>{sel.price}</span>
               </div>
               <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
-                <Link
+                <a
                   href={ACASSIO.whatsappUrl(`Olá Acássio! Tenho interesse no empreendimento ${sel.whatsappTitle} (${sel.loc}).`)}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -283,7 +292,7 @@ export function InteractiveMap({ pins }: { pins: MapPin[] }) {
                 >
                   <span style={{ width: 14, height: 14, borderRadius: '50%', border: '1.5px solid #fff' }} />
                   WhatsApp
-                </Link>
+                </a>
                 <Link
                   href={sel.href}
                   style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #DDE2E2', color: '#182A33', font: '600 13px sans-serif', padding: '13px 16px', borderRadius: 8, textDecoration: 'none' }}

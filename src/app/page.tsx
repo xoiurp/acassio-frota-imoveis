@@ -62,11 +62,15 @@ async function getOpportunities(): Promise<OpportunityCard[]> {
 }
 
 export default async function HomePage() {
-  const cards = await getOpportunities()
-  const categories = (await listAllCategories()).map((c) => ({ slug: c.slug, name: c.name }))
-  const regions = (await listAllRegions()).map((r) => ({ slug: r.slug, name: r.name }))
-  const allPublic = await listPublicProperties()
-  const developments = await listPublicDevelopments()
+  const [cards, categoriesRaw, regionsRaw, allPublic, developments] = await Promise.all([
+    getOpportunities(),
+    listAllCategories(),
+    listAllRegions(),
+    listPublicProperties(),
+    listPublicDevelopments(),
+  ])
+  const categories = categoriesRaw.map((c) => ({ slug: c.slug, name: c.name }))
+  const regions = regionsRaw.map((r) => ({ slug: r.slug, name: r.name }))
   const mapPins = buildMapPins(allPublic, developments)
 
   return (

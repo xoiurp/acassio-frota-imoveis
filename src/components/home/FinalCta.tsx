@@ -1,6 +1,5 @@
 'use client'
 
-import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import { ACASSIO } from '@/lib/constants'
 
@@ -26,7 +25,7 @@ export function FinalCta() {
         >
           Agende gratuitamente uma consultoria de investimento imobiliário.
         </h2>
-        <Link
+        <a
           href={ACASSIO.whatsappUrl(
             'Olá Acássio! Quero agendar uma consultoria de investimento imobiliário.',
           )}
@@ -50,7 +49,7 @@ export function FinalCta() {
         >
           <MessageCircle size={18} strokeWidth={2.2} />
           Quero falar com o Acássio Frota
-        </Link>
+        </a>
       </div>
     </section>
   )
