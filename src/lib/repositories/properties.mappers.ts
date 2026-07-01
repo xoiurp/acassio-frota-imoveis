@@ -13,7 +13,16 @@ export function toPublicProperty(property: CrmProperty): PublicProperty | null {
   const region = getRegionBySlug(property.regionId)
   const category = getPropertyCategoryBySlug(property.categoryId)
 
-  if (!region || !category) return null
+  if (!region || !category) {
+    // ponytail: aviso operacional para o admin não "perder" imóveis sem saber;
+    // dispara só em leitura server-side (Admin SDK). Sobe para os logs do App Hosting.
+    console.warn(
+      `[public] imóvel ${property.id} (${property.slug}) oculto: ` +
+        `${!region ? `região "${property.regionId}"` : `categoria "${property.categoryId}"`} ` +
+        `não existe nas taxonomias.`,
+    )
+    return null
+  }
 
   return {
     id: property.id,
