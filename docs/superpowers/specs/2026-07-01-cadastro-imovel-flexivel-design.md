@@ -4,6 +4,8 @@
 **Branch:** `feat/plano-4-firebase`
 **Objetivo:** dar mais liberdade ao corretor no cadastro de imóveis — poder criar categoria/região na hora e deixar quase todos os campos opcionais.
 
+> **Status (2026-07-01):** Fase A implementada e validada (planos A1 + A2). **Fase B DESCARTADA** por decisão do Gustavo: após validar o cadastro com taxonomias criáveis, concluiu-se que tornar os campos opcionais não se justifica — os campos do imóvel seguem obrigatórios como antes.
+
 ## Contexto
 
 Hoje o cadastro de imóvel é rígido em dois pontos:
@@ -47,7 +49,9 @@ No `PropertyForm`, ao lado dos selects de categoria e região, um campo "ou cria
 ### Rules
 Adicionar `categories` e `regions` às `firestore.rules` (escrita autenticada; leitura pública é via Admin SDK, que ignora rules).
 
-## Fase B — Campos opcionais
+## Fase B — Campos opcionais — DESCARTADA
+
+> Não implementada. Decisão de 2026-07-01: os campos do imóvel permanecem obrigatórios. O texto abaixo fica só como registro do que fora planejado.
 
 ### Validação (`src/domain/property-form.ts`)
 `parsePropertyForm` passa a exigir apenas `title`, `categoryId`, `regionId`. Removida a obrigatoriedade de `code`, `description`, `city`, `neighborhood`, `addressPublic`, `price`, `bedrooms`, `bathrooms`, `areaPrivate`. Campos vazios viram `undefined` (números) ou string vazia→`undefined`. `priceVisible` continua cobrindo "sob consulta"; sem preço informado, o imóvel sai como sem valor.
