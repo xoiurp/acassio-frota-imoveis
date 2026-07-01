@@ -93,7 +93,9 @@ export function WhyInvestSection() {
       <div style={{ maxWidth: 1180, margin: '0 auto' }}>
         <div
           style={{
-            font: "600 11px 'Hanken Grotesk',sans-serif",
+            fontFamily: 'var(--font-hanken)',
+            fontSize: 11,
+            fontWeight: 600,
             letterSpacing: '0.3em',
             textTransform: 'uppercase',
             color: 'var(--gold)',
@@ -151,7 +153,15 @@ export function WhyInvestSection() {
               >
                 {d.icon}
               </span>
-              <span style={{ font: "600 15px/1.3 'Hanken Grotesk',sans-serif", color: '#182A33' }}>
+              <span
+                style={{
+                  fontFamily: 'var(--font-hanken)',
+                  fontSize: 15,
+                  fontWeight: 600,
+                  lineHeight: 1.3,
+                  color: '#182A33',
+                }}
+              >
                 {d.label}
               </span>
             </div>
