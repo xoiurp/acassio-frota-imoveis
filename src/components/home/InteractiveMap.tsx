@@ -131,7 +131,7 @@ export function InteractiveMap({ pins }: { pins: MapPin[] }) {
   const sel = selected !== null ? pins[selected] : null
 
   return (
-    <section style={{ padding: '40px clamp(20px, 5vw, 48px)', background: 'var(--bg)', color: 'var(--ink)' }}>
+    <section style={{ padding: '40px clamp(20px, 5vw, 48px)', background: 'var(--seafoam)', color: 'var(--ink)' }}>
       <div style={{ maxWidth: 1180, margin: '0 auto 22px' }}>
         <div style={{ font: '600 11px sans-serif', letterSpacing: '0.3em', color: 'var(--gold)', marginBottom: 12 }}>
           EXPLORE POR REGIÃO

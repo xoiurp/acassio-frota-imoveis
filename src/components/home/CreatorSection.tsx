@@ -29,7 +29,7 @@ const POINTS = [
 
 export function CreatorSection() {
   return (
-    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--cream)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div
         className="creator-grid"
         style={{

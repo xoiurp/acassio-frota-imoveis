@@ -88,16 +88,16 @@ export default async function HomePage() {
       <AcassioHero categories={categories} regions={regions} />
       <StatStrip />
       <GoalsSection />
-      <WhyInvestSection />
       <PropertyQuiz properties={allPublic} />
       <OpportunitiesSection cards={cards} />
       <InteractiveMap pins={mapPins} />
+      <WhyInvestSection />
       <AboutAcassio />
+      <TestimonialsSection />
       <CreatorSection />
       <ProcessSection />
       <FaqSection />
       <LeadCapture />
-      <TestimonialsSection />
       <FinalCta />
       <AcassioFooter />
     </main>
