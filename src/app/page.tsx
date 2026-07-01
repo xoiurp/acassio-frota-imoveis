@@ -1,6 +1,6 @@
 import { listFeaturedProperties, listPublicProperties } from '@/lib/repositories/properties.public'
-import { listPropertyCategories } from '@/lib/repositories/categories.repository'
-import { listRegions } from '@/lib/repositories/regions.repository'
+import { listAllCategories } from '@/lib/repositories/categories.public'
+import { listAllRegions } from '@/lib/repositories/regions.public'
 import { formatPrice } from '@/lib/formatters'
 import type { PublicProperty } from '@/types/property'
 import { AcassioHero } from '@/components/home/AcassioHero'
@@ -58,8 +58,8 @@ async function getOpportunities(): Promise<OpportunityCard[]> {
 
 export default async function HomePage() {
   const cards = await getOpportunities()
-  const categories = listPropertyCategories().map((c) => ({ slug: c.slug, name: c.name }))
-  const regions = listRegions().map((r) => ({ slug: r.slug, name: r.name }))
+  const categories = (await listAllCategories()).map((c) => ({ slug: c.slug, name: c.name }))
+  const regions = (await listAllRegions()).map((r) => ({ slug: r.slug, name: r.name }))
 
   return (
     <main

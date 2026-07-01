@@ -1,5 +1,4 @@
 import { formatPrice } from '@/lib/formatters'
-import { getRegionBySlug } from '@/lib/repositories/regions.repository'
 import type { PublicProperty } from '@/types/property'
 import type { Development } from '@/types/development'
 
@@ -61,10 +60,10 @@ export function mapProperty(p: PublicProperty): ListingItem {
   }
 }
 
-export function mapDevelopment(d: Development): ListingItem {
+export function mapDevelopment(d: Development, regionName: Map<string, string>): ListingItem {
   const cover = d.images.find((i) => i.isCover) ?? d.images[0]
-  const regionName = getRegionBySlug(d.regionId)?.name
-  const loc = [d.neighborhood, d.city, regionName].filter(Boolean).join(', ')
+  const regionLabel = regionName.get(d.regionId)
+  const loc = [d.neighborhood, d.city, regionLabel].filter(Boolean).join(', ')
   return {
     id: `emp-${d.id}`,
     cat: 'empreendimento',

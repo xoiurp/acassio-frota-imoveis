@@ -5,6 +5,7 @@ import { ListingResults } from '@/components/listing/ListingResults'
 import { ListingCta } from '@/components/listing/ListingCta'
 import { mapDevelopment } from '@/components/listing/data'
 import { listPublicDevelopments } from '@/lib/repositories/developments.public'
+import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { ACASSIO } from '@/lib/constants'
 
 export const dynamic = 'force-dynamic'
@@ -16,8 +17,11 @@ export const metadata = {
 }
 
 export default async function LancamentosPage() {
-  const developments = await listPublicDevelopments()
-  const items = developments.map(mapDevelopment)
+  const [developments, regionName] = await Promise.all([
+    listPublicDevelopments(),
+    buildRegionNameLookup(),
+  ])
+  const items = developments.map((d) => mapDevelopment(d, regionName))
   const regioesCobertas = new Set(items.map((i) => i.regionId)).size
 
   const feat = items[0] ?? null

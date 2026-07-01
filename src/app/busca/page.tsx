@@ -6,6 +6,7 @@ import { ListingCta } from '@/components/listing/ListingCta'
 import { mapProperty, mapDevelopment } from '@/components/listing/data'
 import { listPublicProperties } from '@/lib/repositories/properties.public'
 import { listPublicDevelopments } from '@/lib/repositories/developments.public'
+import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { formatPrice } from '@/lib/formatters'
 import { ACASSIO } from '@/lib/constants'
 
@@ -18,12 +19,16 @@ export const metadata = {
 }
 
 export default async function BuscaPage() {
-  const [properties, developments] = await Promise.all([
+  const [properties, developments, regionName] = await Promise.all([
     listPublicProperties(),
     listPublicDevelopments(),
+    buildRegionNameLookup(),
   ])
 
-  const items = [...properties.map(mapProperty), ...developments.map(mapDevelopment)]
+  const items = [
+    ...properties.map(mapProperty),
+    ...developments.map((d) => mapDevelopment(d, regionName)),
+  ]
   const regioesCobertas = new Set(items.map((i) => i.regionId)).size
 
   const featured = properties.find((p) => p.featured) ?? properties[0] ?? null
