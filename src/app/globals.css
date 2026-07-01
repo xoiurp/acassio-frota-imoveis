@@ -262,7 +262,8 @@
     }
     .goals-grid,
     .opportunities-grid,
-    .process-grid {
+    .process-grid,
+    .dif-grid {
       grid-template-columns: repeat(2, 1fr) !important;
     }
   }
@@ -281,7 +282,8 @@
     .opportunities-grid,
     .process-grid,
     .stat-strip-grid,
-    .footer-grid {
+    .footer-grid,
+    .dif-grid {
       grid-template-columns: 1fr !important;
     }
     .hero-search {
@@ -290,6 +292,16 @@
     .lead-input-row {
       flex-direction: column !important;
     }
+  }
+
+  /* Diferenciais — cards com hover elevado (design "Diferenciais Icones") */
+  .dif-card {
+    transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.4s, border-color 0.4s;
+  }
+  .dif-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 34px rgba(24, 42, 51, 0.09);
+    border-color: #dce3e1;
   }
 
   /* Gallery overlay hover */
