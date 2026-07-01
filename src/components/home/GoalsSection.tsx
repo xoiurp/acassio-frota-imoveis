@@ -37,7 +37,7 @@ const GOALS: Goal[] = [
 
 export function GoalsSection() {
   return (
-    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--cream)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <p
           style={{

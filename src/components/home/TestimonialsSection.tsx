@@ -22,14 +22,14 @@ const DEPOIMENTOS = [
 
 export function TestimonialsSection() {
   return (
-    <section style={{ background: 'var(--home-primary)', padding: '80px clamp(20px,5vw,48px)' }}>
+    <section style={{ background: 'var(--seafoam)', padding: '80px clamp(20px,5vw,48px)' }}>
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <div
           style={{
             font: "600 11px 'Hanken Grotesk',sans-serif",
             letterSpacing: '0.3em',
             textTransform: 'uppercase',
-            color: '#E6CC9A',
+            color: 'var(--gold)',
             marginBottom: 12,
           }}
         >
@@ -41,7 +41,7 @@ export function TestimonialsSection() {
             fontWeight: 500,
             fontSize: 'clamp(28px,4vw,44px)',
             lineHeight: 1.1,
-            color: '#fff',
+            color: 'var(--ink)',
             margin: '0 0 36px',
           }}
         >
@@ -59,8 +59,8 @@ export function TestimonialsSection() {
               key={d.nome}
               style={{
                 margin: 0,
-                background: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.16)',
+                background: 'var(--surface)',
+                border: '1px solid #D6E0DF',
                 borderRadius: 16,
                 padding: '26px 24px',
               }}
@@ -69,19 +69,19 @@ export function TestimonialsSection() {
                 style={{
                   margin: 0,
                   font: "400 15px/1.7 'Hanken Grotesk',sans-serif",
-                  color: 'rgba(255,255,255,0.9)',
+                  color: '#3F4A50',
                 }}
               >
                 “{d.texto}”
               </blockquote>
               <figcaption style={{ marginTop: 18 }}>
-                <div style={{ font: "600 14px 'Hanken Grotesk',sans-serif", color: '#fff' }}>
+                <div style={{ font: "600 14px 'Hanken Grotesk',sans-serif", color: 'var(--ink)' }}>
                   {d.nome}
                 </div>
                 <div
                   style={{
                     font: "500 12px 'Hanken Grotesk',sans-serif",
-                    color: 'rgba(255,255,255,0.55)',
+                    color: 'var(--home-muted)',
                     marginTop: 2,
                   }}
                 >

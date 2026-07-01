@@ -49,8 +49,8 @@ const OBJETIVO_LABEL: Record<QuizAnswers['objetivo'], string> = {
 }
 
 const card: React.CSSProperties = {
-  background: '#fff', border: '1px solid #E4E9E9', borderRadius: 14, padding: '14px 18px',
-  font: "600 15px var(--font-hanken),sans-serif", color: '#182A33', cursor: 'pointer', textAlign: 'left',
+  background: 'rgba(255,255,255,0.08)', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 14, padding: '14px 18px',
+  font: "600 15px var(--font-hanken),sans-serif", color: '#fff', cursor: 'pointer', textAlign: 'left',
 }
 
 export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
@@ -117,12 +117,12 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
   }
 
   return (
-    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'radial-gradient(60% 55% at 50% 0%, rgba(173,130,70,0.18), transparent 70%), linear-gradient(160deg, var(--home-primary), var(--primary-900))', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-        <div style={{ font: "600 11px var(--font-hanken),sans-serif", letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: 12 }}>
+        <div style={{ font: "600 11px var(--font-hanken),sans-serif", letterSpacing: '0.3em', textTransform: 'uppercase', color: '#E6CC9A', marginBottom: 12 }}>
           / Ferramenta
         </div>
-        <h2 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 'clamp(28px,4vw,42px)', lineHeight: 1.1, color: '#182A33', margin: '0 0 8px' }}>
+        <h2 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 'clamp(28px,4vw,42px)', lineHeight: 1.1, color: '#fff', margin: '0 0 8px' }}>
           Descubra o imóvel ideal
         </h2>
 
@@ -136,10 +136,10 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
           >
         {!done ? (
           <>
-            <p style={{ font: "500 13px var(--font-hanken),sans-serif", color: '#8893a0', margin: '0 0 24px' }}>
+            <p style={{ font: "500 13px var(--font-hanken),sans-serif", color: 'rgba(255,255,255,0.6)', margin: '0 0 24px' }}>
               Pergunta {step + 1} de {STEPS.length}
             </p>
-            <h3 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 24, color: '#182A33', margin: '0 0 18px' }}>
+            <h3 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 24, color: '#fff', margin: '0 0 18px' }}>
               {STEPS[step].label}
             </h3>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
@@ -152,11 +152,11 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
           </>
         ) : (
           <>
-            <p style={{ font: "500 15px/1.6 var(--font-hanken),sans-serif", color: '#182A33', margin: '4px 0 24px' }}>
+            <p style={{ font: "500 15px/1.6 var(--font-hanken),sans-serif", color: 'rgba(255,255,255,0.9)', margin: '4px 0 24px' }}>
               Com base no seu perfil, estes são os melhores empreendimentos.
             </p>
             {matches.length === 0 ? (
-              <p style={{ color: '#8893a0' }}>Ainda não temos um imóvel publicado que bata 100% com o perfil — deixe seu contato que o Acássio busca a oportunidade certa.</p>
+              <p style={{ color: 'rgba(255,255,255,0.7)' }}>Ainda não temos um imóvel publicado que bata 100% com o perfil — deixe seu contato que o Acássio busca a oportunidade certa.</p>
             ) : (
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(200px,1fr))', gap: 14, marginBottom: 28 }}>
                 {matches.map((p) => (
@@ -176,9 +176,9 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
               <p style={{ font: "600 15px var(--font-hanken),sans-serif", color: '#1fb558' }}>Recebido! O Acássio vai te enviar as melhores opções.</p>
             ) : (
               <form onSubmit={sendLead} style={{ display: 'grid', gap: 10, maxWidth: 420 }}>
-                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" aria-label="Seu nome" style={{ border: '1px solid #DDE2E2', borderRadius: 9, padding: '13px 15px', font: "500 14px var(--font-hanken),sans-serif" }} />
-                <input type="tel" value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="Seu WhatsApp com DDD" aria-label="Seu WhatsApp" style={{ border: '1px solid #DDE2E2', borderRadius: 9, padding: '13px 15px', font: "500 14px var(--font-hanken),sans-serif" }} />
-                <button type="submit" disabled={submitting} style={{ background: '#1F4E5F', color: '#fff', border: 'none', borderRadius: 9, padding: '13px 0', font: "700 14px var(--font-hanken),sans-serif", cursor: 'pointer', opacity: submitting ? 0.6 : 1 }}>
+                <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Seu nome" aria-label="Seu nome" style={{ background: '#fff', color: '#182A33', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 9, padding: '13px 15px', font: "500 14px var(--font-hanken),sans-serif" }} />
+                <input type="tel" value={whats} onChange={(e) => setWhats(e.target.value)} placeholder="Seu WhatsApp com DDD" aria-label="Seu WhatsApp" style={{ background: '#fff', color: '#182A33', border: '1px solid rgba(255,255,255,0.25)', borderRadius: 9, padding: '13px 15px', font: "500 14px var(--font-hanken),sans-serif" }} />
+                <button type="submit" disabled={submitting} style={{ background: '#fff', color: 'var(--home-primary)', border: 'none', borderRadius: 9, padding: '13px 0', font: "700 14px var(--font-hanken),sans-serif", cursor: 'pointer', opacity: submitting ? 0.6 : 1 }}>
                   {submitting ? 'Enviando…' : 'Receber essas opções'}
                 </button>
                 {leadError ? <p style={{ color: '#d98a6a', fontSize: 13, margin: 0 }}>{leadError}</p> : null}
@@ -188,7 +188,7 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
             <button
               type="button"
               onClick={restart}
-              style={{ display: 'block', marginTop: 18, background: 'none', border: 'none', padding: 0, color: '#8893a0', font: "500 13px var(--font-hanken),sans-serif", cursor: 'pointer', textDecoration: 'underline' }}
+              style={{ display: 'block', marginTop: 18, background: 'none', border: 'none', padding: 0, color: 'rgba(255,255,255,0.6)', font: "500 13px var(--font-hanken),sans-serif", cursor: 'pointer', textDecoration: 'underline' }}
             >
               ↺ Refazer o quiz
             </button>

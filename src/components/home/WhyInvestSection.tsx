@@ -89,7 +89,7 @@ const DIFERENCIAIS: { label: string; icon: ReactNode }[] = [
 
 export function WhyInvestSection() {
   return (
-    <section style={{ background: 'var(--bg)', color: 'var(--ink)', padding: '80px clamp(20px, 5vw, 48px)' }}>
+    <section style={{ background: 'var(--cream)', color: 'var(--ink)', padding: '80px clamp(20px, 5vw, 48px)' }}>
       <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <p
           style={{
