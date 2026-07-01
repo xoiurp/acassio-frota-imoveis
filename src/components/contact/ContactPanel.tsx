@@ -55,13 +55,29 @@ const inputStyle: React.CSSProperties = {
 }
 
 export function ContactPanel() {
-  const [form, setForm] = useState({ name: '', email: '', region: '', message: '' })
+  const [form, setForm] = useState({ name: '', email: '', region: '', message: '', company: '' })
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     const msg = `Olá Acássio! Meu nome é ${form.name}. ${form.message}${
       form.region ? ` (Região de interesse: ${form.region})` : ''
     }`
+    try {
+      await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'contato',
+          name: form.name,
+          email: form.email,
+          message: form.message,
+          region: form.region,
+          company: form.company,
+        }),
+      })
+    } catch {
+      // ignora falha de rede: o WhatsApp abaixo garante o contato
+    }
     window.open(ACASSIO.whatsappUrl(msg), '_blank', 'noopener,noreferrer')
   }
 
@@ -117,6 +133,16 @@ export function ContactPanel() {
 
         {/* FORMULÁRIO */}
         <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #E4E9E9', borderRadius: 18, padding: 'clamp(22px,3vw,32px)', boxShadow: '0 26px 56px rgba(24,42,51,.10)' }}>
+          <input
+            type="text"
+            name="company"
+            value={form.company}
+            onChange={(e) => setForm({ ...form, company: e.target.value })}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+          />
           <div style={{ font: "600 11px 'Hanken Grotesk',sans-serif", letterSpacing: '0.2em', color: '#AD8246', marginBottom: 6 }}>ENVIE UMA MENSAGEM</div>
           <div style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 24, color: '#182A33', marginBottom: 20 }}>Conte o que você procura</div>
 
