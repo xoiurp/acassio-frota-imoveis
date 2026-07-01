@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import Link from 'next/link'
 import { filterQuizMatches, type QuizAnswers } from '@/domain/property-quiz'
 import { formatPrice } from '@/lib/formatters'
@@ -83,6 +84,15 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
     setLeadSent(true)
   }
 
+  function restart() {
+    setStep(0)
+    setAnswers({})
+    setDone(false)
+    setName('')
+    setWhats('')
+    setLeadSent(false)
+  }
+
   return (
     <section style={{ background: 'var(--bg)', padding: '72px clamp(20px,5vw,48px)' }}>
       <div style={{ maxWidth: 720, margin: '0 auto' }}>
@@ -93,6 +103,14 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
           Descubra o imóvel ideal
         </h2>
 
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={done ? 'result' : `step-${step}`}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -12 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          >
         {!done ? (
           <>
             <p style={{ font: "500 13px 'Hanken Grotesk',sans-serif", color: '#8893a0', margin: '0 0 24px' }}>
@@ -142,8 +160,18 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
                 </button>
               </form>
             )}
+
+            <button
+              type="button"
+              onClick={restart}
+              style={{ display: 'block', marginTop: 18, background: 'none', border: 'none', padding: 0, color: '#8893a0', font: "500 13px 'Hanken Grotesk',sans-serif", cursor: 'pointer', textDecoration: 'underline' }}
+            >
+              ↺ Refazer o quiz
+            </button>
           </>
         )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   )
