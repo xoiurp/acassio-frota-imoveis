@@ -3,6 +3,7 @@ import { db } from '@/lib/firebase'
 import { REGIONS } from '@/domain/taxonomies'
 import { mergeTaxonomies } from '@/domain/taxonomy-merge'
 import { slugify } from './mock-persist'
+import { stripId } from './firestore-mappers'
 import type { Region } from '@/types/region'
 
 const COLLECTION = 'regions'
@@ -22,7 +23,6 @@ export async function createRegion(name: string): Promise<Region> {
   const existing = (await listAllRegions()).find((r) => r.slug === slug)
   if (existing) return existing
   const region: Region = { id: slug, slug, name: name.trim(), order: 900, active: true }
-  const { id: _id, ...data } = region
-  await setDoc(doc(db, COLLECTION, slug), data)
+  await setDoc(doc(db, COLLECTION, slug), stripId(region))
   return region
 }

@@ -3,6 +3,7 @@ import { db } from '@/lib/firebase'
 import { PROPERTY_CATEGORIES } from '@/domain/taxonomies'
 import { mergeTaxonomies } from '@/domain/taxonomy-merge'
 import { slugify } from './mock-persist'
+import { stripId } from './firestore-mappers'
 import type { PropertyCategory } from '@/types/category'
 
 const COLLECTION = 'categories'
@@ -22,7 +23,6 @@ export async function createCategory(name: string): Promise<PropertyCategory> {
   const existing = (await listAllCategories()).find((c) => c.slug === slug)
   if (existing) return existing
   const category: PropertyCategory = { id: slug, slug, name: name.trim(), order: 900, active: true }
-  const { id: _id, ...data } = category
-  await setDoc(doc(db, COLLECTION, slug), data)
+  await setDoc(doc(db, COLLECTION, slug), stripId(category))
   return category
 }
