@@ -19,7 +19,7 @@ import { DetailContactCard } from '@/components/detail/DetailContactCard'
 import { ListingCta } from '@/components/listing/ListingCta'
 import { ACASSIO } from '@/lib/constants'
 import { formatPrice } from '@/lib/formatters'
-import { getRegionBySlug } from '@/lib/repositories/regions.repository'
+import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
 
 export const dynamic = 'force-dynamic'
@@ -71,7 +71,8 @@ export default async function LancamentoPage({ params }: Props) {
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) notFound()
 
-  const regionName = getRegionBySlug(development.regionId)?.name
+  const regionLookup = await buildRegionNameLookup()
+  const regionName = regionLookup.get(development.regionId)
   const location = [development.neighborhood, development.city, regionName]
     .filter(Boolean)
     .join(', ')
