@@ -13,6 +13,8 @@ export function LeadCapture() {
   const [value, setValue] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [company, setCompany] = useState('') // honeypot
 
   function switchType(next: LeadType) {
     setType(next)
@@ -20,7 +22,7 @@ export function LeadCapture() {
     setError(null)
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (type === 'email') {
       if (!EMAIL_RE.test(value.trim())) {
@@ -35,9 +37,24 @@ export function LeadCapture() {
       }
     }
     setError(null)
-    // ponytail: por ora apenas valida e mostra sucesso; a persistência/integração
-    // do lead (Firestore / CRM) entra depois quando houver backend de lead público.
-    setSent(true)
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: 'home',
+          company,
+          [type === 'email' ? 'email' : 'phone']: value.trim(),
+        }),
+      })
+      if (!res.ok) throw new Error('request failed')
+      setSent(true)
+    } catch {
+      setError('Não foi possível enviar agora. Tente novamente.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -95,6 +112,16 @@ export function LeadCapture() {
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
+            <input
+              type="text"
+              name="company"
+              value={company}
+              onChange={(e) => setCompany(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+            />
             {/* Toggle */}
             <div
               style={{
@@ -155,6 +182,7 @@ export function LeadCapture() {
               />
               <button
                 type="submit"
+                disabled={submitting}
                 style={{
                   background: '#FFFFFF',
                   color: 'var(--home-primary)',
@@ -170,7 +198,7 @@ export function LeadCapture() {
                 onMouseEnter={(e) => (e.currentTarget.style.background = '#E6CC9A')}
                 onMouseLeave={(e) => (e.currentTarget.style.background = '#FFFFFF')}
               >
-                Quero receber →
+                {submitting ? 'Enviando…' : 'Quero receber →'}
               </button>
             </div>
 
