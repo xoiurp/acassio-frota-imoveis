@@ -24,11 +24,11 @@ export function FinalCta() {
             margin: '0 0 32px',
           }}
         >
-          Quer encontrar o imóvel certo em Florianópolis?
+          Agende gratuitamente uma consultoria de investimento imobiliário.
         </h2>
         <Link
           href={ACASSIO.whatsappUrl(
-            'Olá Acássio! Quero encontrar o imóvel certo em Florianópolis. Podemos conversar?',
+            'Olá Acássio! Quero agendar uma consultoria de investimento imobiliário.',
           )}
           target="_blank"
           rel="noopener noreferrer"
@@ -49,7 +49,7 @@ export function FinalCta() {
           onMouseLeave={(e) => (e.currentTarget.style.background = '#FFFFFF')}
         >
           <MessageCircle size={18} strokeWidth={2.2} />
-          Falar no WhatsApp
+          Quero falar com o Acássio Frota
         </Link>
       </div>
     </section>

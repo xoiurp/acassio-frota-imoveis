@@ -176,13 +176,15 @@ export function AcassioHero({
           style={{
             margin: '26px 0 0',
             fontSize: 'clamp(12px, 1.5vw, 15px)',
-            letterSpacing: '0.18em',
+            letterSpacing: '0.12em',
             textTransform: 'uppercase',
             color: 'rgba(244,241,234,0.7)',
-            maxWidth: 620,
+            maxWidth: 720,
           }}
         >
-          O imóvel que você quer viver, com vista para o mar.
+          Especialista em investimentos imobiliários e lançamentos exclusivos em
+          Florianópolis. Curadoria de empreendimentos com potencial de valorização
+          para morar ou investir.
         </p>
 
         <div style={{ marginTop: 40, width: '100%', display: 'flex', justifyContent: 'center' }}>
