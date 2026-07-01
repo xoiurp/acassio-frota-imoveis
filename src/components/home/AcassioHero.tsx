@@ -85,7 +85,7 @@ export function AcassioHero({
             whiteSpace: 'nowrap',
           }}
         >
-          ACÁSSIO FROTA
+          FROTA IMÓVEIS
         </Link>
 
         <div

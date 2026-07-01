@@ -128,7 +128,7 @@ export function AcassioFooter() {
             color: 'rgba(255,255,255,0.4)',
           }}
         >
-          <span>© 2026 Acássio Frota. Todos os direitos reservados.</span>
+          <span>© 2026 Frota Imóveis. Todos os direitos reservados.</span>
           <span>{ACASSIO.creci}</span>
         </div>
       </div>

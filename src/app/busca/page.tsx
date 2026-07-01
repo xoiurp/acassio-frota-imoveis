@@ -15,7 +15,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = {
   title: 'Imóveis e Lançamentos',
   description:
-    'Portfólio de imóveis e lançamentos em Florianópolis e região — curadoria de Acássio Frota. Filtre por tipo, região, quartos e faixa de preço.',
+    'Portfólio de imóveis e lançamentos em Florianópolis e região — curadoria da Frota Imóveis. Filtre por tipo, região, quartos e faixa de preço.',
 }
 
 export default async function BuscaPage() {
@@ -53,7 +53,7 @@ export default async function BuscaPage() {
               Encontre seu <span style={{ fontStyle: 'italic', color: '#E6CC9A' }}>imóvel</span> em Floripa.
             </>
           }
-          description="Lançamentos, alto padrão e oportunidades de investimento — curadoria de Acássio Frota em Florianópolis e região."
+          description="Lançamentos, alto padrão e oportunidades de investimento — curadoria da Frota Imóveis em Florianópolis e região."
           stats={[
             { value: properties.length, label: 'imóveis disponíveis' },
             { value: developments.length, label: 'lançamentos ativos' },

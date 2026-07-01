@@ -6,8 +6,8 @@ import './globals.css'
 export const metadata: Metadata = {
   metadataBase: new URL('https://acassio-frota-imoveis.vercel.app'),
   title: {
-    default: 'Acássio Frota Imóveis — Lançamentos e alto padrão em Florianópolis',
-    template: '%s | Acássio Frota Imóveis',
+    default: 'Frota Imóveis — Lançamentos e alto padrão em Florianópolis',
+    template: '%s | Frota Imóveis',
   },
   description:
     'Corretor especialista em lançamentos, imóveis de alto padrão e investimento (short stay) em Florianópolis e região. Atendimento próximo e curadoria de oportunidades.',
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     type: 'website',
     locale: 'pt_BR',
     url: 'https://acassio-frota-imoveis.vercel.app',
-    siteName: 'Acássio Frota Imóveis',
+    siteName: 'Frota Imóveis',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
   },
   robots: {

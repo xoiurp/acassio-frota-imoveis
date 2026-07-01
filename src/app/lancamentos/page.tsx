@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 export const metadata = {
   title: 'Lançamentos',
   description:
-    'Lançamentos de alto padrão em Florianópolis e região — empreendimentos na planta e oportunidades selecionadas pelo Acássio Frota.',
+    'Lançamentos de alto padrão em Florianópolis e região — empreendimentos na planta e oportunidades selecionadas pela Frota Imóveis.',
 }
 
 export default async function LancamentosPage() {
@@ -42,7 +42,7 @@ export default async function LancamentosPage() {
               Empreendimentos <span style={{ fontStyle: 'italic', color: '#E6CC9A' }}>em destaque</span>.
             </>
           }
-          description="Lançamentos de alto padrão e oportunidades na planta em Florianópolis e região, com a curadoria de Acássio Frota."
+          description="Lançamentos de alto padrão e oportunidades na planta em Florianópolis e região, com a curadoria da Frota Imóveis."
           stats={[
             { value: developments.length, label: 'lançamentos ativos' },
             { value: regioesCobertas, label: 'regiões cobertas' },
