@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { cormorant, dmSans, hankenGrotesk } from '@/lib/fonts'
+import { FloatingWhatsApp } from '@/components/shared/FloatingWhatsApp'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -52,6 +53,7 @@ export default function RootLayout({
             Pular para o conteúdo
           </a>
           {children}
+          <FloatingWhatsApp />
         </NuqsAdapter>
       </body>
     </html>

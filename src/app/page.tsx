@@ -6,6 +6,7 @@ import type { PublicProperty } from '@/types/property'
 import { AcassioHero } from '@/components/home/AcassioHero'
 import { StatStrip } from '@/components/home/StatStrip'
 import { GoalsSection } from '@/components/home/GoalsSection'
+import { WhyInvestSection } from '@/components/home/WhyInvestSection'
 import {
   OpportunitiesSection,
   type OpportunityCard,
@@ -16,6 +17,7 @@ import { CreatorSection } from '@/components/home/CreatorSection'
 import { ProcessSection } from '@/components/home/ProcessSection'
 import { FaqSection } from '@/components/home/FaqSection'
 import { LeadCapture } from '@/components/home/LeadCapture'
+import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { FinalCta } from '@/components/home/FinalCta'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
 
@@ -76,6 +78,7 @@ export default async function HomePage() {
       <AcassioHero categories={categories} regions={regions} />
       <StatStrip />
       <GoalsSection />
+      <WhyInvestSection />
       <OpportunitiesSection cards={cards} />
       <InteractiveMap />
       <AboutAcassio />
@@ -83,6 +86,7 @@ export default async function HomePage() {
       <ProcessSection />
       <FaqSection />
       <LeadCapture />
+      <TestimonialsSection />
       <FinalCta />
       <AcassioFooter />
     </main>
