@@ -94,8 +94,8 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
   }
 
   return (
-    <section style={{ background: 'var(--bg)', padding: '72px clamp(20px,5vw,48px)' }}>
-      <div style={{ maxWidth: 720, margin: '0 auto' }}>
+    <section style={{ background: 'var(--bg)', padding: '80px clamp(20px, 5vw, 48px)' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
         <div style={{ font: "600 11px 'Hanken Grotesk',sans-serif", letterSpacing: '0.3em', textTransform: 'uppercase', color: 'var(--gold)', marginBottom: 12 }}>
           / Ferramenta
         </div>
@@ -119,7 +119,7 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
             <h3 style={{ fontFamily: 'var(--font-cormorant)', fontWeight: 600, fontSize: 24, color: '#182A33', margin: '0 0 18px' }}>
               {STEPS[step].label}
             </h3>
-            <div style={{ display: 'grid', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
               {STEPS[step].options.map((o) => (
                 <button key={o.value} type="button" onClick={() => choose(o.value)} style={card}>
                   {o.label}
