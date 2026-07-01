@@ -8,6 +8,7 @@ export type LeadInput = {
   phone?: string
   message?: string
   region?: string // nome da região; vai para as notes (Client não tem regionId)
+  objetivo?: string // 'Morar' | 'Investir' | 'Airbnb' (rótulo); vai para as notes
   company?: string // honeypot — humanos deixam vazio
 }
 
@@ -44,9 +45,15 @@ export function parseLeadForm(input: LeadInput): LeadParseResult {
   const name = field(input.name, 120) || email || phone
   const message = field(input.message, 2000)
   const region = field(input.region, 120)
+  const objetivo = field(input.objetivo, 40)
   const notes =
-    [message, region ? `Região de interesse: ${region}` : ''].filter(Boolean).join(' — ') ||
-    undefined
+    [
+      objetivo ? `Objetivo: ${objetivo}` : '',
+      message,
+      region ? `Região de interesse: ${region}` : '',
+    ]
+      .filter(Boolean)
+      .join(' — ') || undefined
 
   const payload: CreateClientInput = {
     name,

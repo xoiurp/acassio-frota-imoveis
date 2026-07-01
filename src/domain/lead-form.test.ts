@@ -62,4 +62,13 @@ describe('parseLeadForm', () => {
       expect(r.payload.notes).toBe('Quero um apê — Região de interesse: Jurerê Internacional')
     }
   })
+
+  it('inclui objetivo nas notes', () => {
+    const r = parseLeadForm({ source: 'home', name: 'Ana', phone: '48999998888', objetivo: 'Investir' })
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.payload.notes).toContain('Objetivo: Investir')
+      expect(r.payload.name).toBe('Ana')
+    }
+  })
 })
