@@ -306,6 +306,28 @@
     border-color: #dce3e1;
   }
 
+  /* Quiz "Descubra o imóvel ideal" — pulso + hover das opções (design Claude Design) */
+  @keyframes quizPulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(230, 204, 154, 0.55);
+    }
+    70% {
+      box-shadow: 0 0 0 7px rgba(230, 204, 154, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(230, 204, 154, 0);
+    }
+  }
+  .quiz-opt {
+    transition: background 0.25s, border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .quiz-opt:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #e6cc9a;
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px -14px rgba(0, 0, 0, 0.5);
+  }
+
   /* Gallery overlay hover */
   .gallery-overlay {
     position: relative;
