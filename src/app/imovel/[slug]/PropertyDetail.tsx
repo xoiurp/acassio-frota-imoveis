@@ -164,7 +164,8 @@ export function PropertyDetail({ property, similar }: PropertyDetailProps) {
           text="Apresento este imóvel com todos os detalhes e organizo a melhor data para a sua visita."
           whatsappHref={whatsappHref}
           secondaryLabel="Agendar visita"
-          secondaryHref={whatsappHref}
+          leadSource={`imovel:${property.slug}`}
+          leadContext={`Visita — ${property.title} (código ${property.code})`}
         />
       </div>
 

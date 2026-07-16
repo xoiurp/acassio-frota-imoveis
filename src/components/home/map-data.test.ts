@@ -17,7 +17,8 @@ describe('buildMapPins', () => {
   it('posiciona imóvel no ponto da sua região', () => {
     const pins = buildMapPins([prop({ regionId: 'jurere' })], [])
     expect(pins).toHaveLength(1)
-    expect(pins[0].x).toBe(REGION_POINTS.jurere.x)
+    expect(pins[0].lat).toBe(REGION_POINTS.jurere.lat)
+    expect(pins[0].lng).toBe(REGION_POINTS.jurere.lng)
     expect(pins[0].href).toBe('/imovel/casa-x')
     expect(pins[0].image).toBe('/img.jpg')
   })
@@ -30,6 +31,6 @@ describe('buildMapPins', () => {
   it('espalha vários imóveis da mesma região (posições distintas)', () => {
     const pins = buildMapPins([prop({ id: 'a', slug: 'a' }), prop({ id: 'b', slug: 'b' })], [])
     expect(pins).toHaveLength(2)
-    expect(pins[0].x !== pins[1].x || pins[0].y !== pins[1].y).toBe(true)
+    expect(pins[0].lat !== pins[1].lat || pins[0].lng !== pins[1].lng).toBe(true)
   })
 })

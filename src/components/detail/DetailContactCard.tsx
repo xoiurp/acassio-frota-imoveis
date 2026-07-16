@@ -1,3 +1,6 @@
+'use client'
+
+import { useState } from 'react'
 import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import { ACASSIO } from '@/lib/constants'
@@ -9,6 +12,144 @@ export type DetailContactCardProps = {
   whatsappHref: string
   secondaryLabel?: string
   secondaryHref?: string
+  /** Quando presente, o botão secundário abre um formulário de lead
+   *  (POST /api/lead) em vez de linkar — usado no "Agendar visita". */
+  leadSource?: string
+  /** Contexto do pedido (ex.: título do imóvel) — vai na mensagem do lead. */
+  leadContext?: string
+}
+
+const ERROR = '#d98a6a'
+
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  border: '1px solid #DDE2E2',
+  borderRadius: 10,
+  padding: '12px 14px',
+  font: "400 14px 'Hanken Grotesk',sans-serif",
+  color: '#182A33',
+  outline: 'none',
+}
+
+function VisitForm({ source, context }: { source: string; context?: string }) {
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [message, setMessage] = useState('')
+  const [company, setCompany] = useState('') // honeypot
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [sent, setSent] = useState(false)
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (name.trim() === '') {
+      setError('Informe seu nome.')
+      return
+    }
+    if (phone.replace(/\D/g, '').length < 10) {
+      setError('Informe um WhatsApp válido com DDD.')
+      return
+    }
+    setError(null)
+    setSubmitting(true)
+    try {
+      const res = await fetch('/api/lead', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source,
+          name,
+          phone,
+          objetivo: 'Agendar visita',
+          message: [context, message.trim()].filter(Boolean).join(' — '),
+          company,
+        }),
+      })
+      if (!res.ok) throw new Error('request failed')
+      setSent(true)
+    } catch {
+      setError('Não foi possível enviar agora. Tente pelo WhatsApp acima.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  if (sent) {
+    return (
+      <div
+        style={{
+          marginTop: 12,
+          background: '#EAF0EF',
+          border: '1px solid #DDE2E2',
+          borderRadius: 10,
+          padding: '16px 18px',
+          font: "500 13.5px/1.6 'Hanken Grotesk',sans-serif",
+          color: '#1F4E5F',
+        }}
+      >
+        Pedido recebido! O Acássio entra em contato para combinar o melhor dia e
+        horário da sua visita.
+      </div>
+    )
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <input
+        type="text"
+        name="company"
+        value={company}
+        onChange={(e) => setCompany(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }}
+      />
+      <input
+        type="text"
+        value={name}
+        onChange={(e) => { setName(e.target.value); if (error) setError(null) }}
+        placeholder="Seu nome"
+        aria-label="Seu nome"
+        style={inputStyle}
+      />
+      <input
+        type="tel"
+        value={phone}
+        onChange={(e) => { setPhone(e.target.value); if (error) setError(null) }}
+        placeholder="WhatsApp — (48) 99999-9999"
+        aria-label="Seu WhatsApp"
+        style={inputStyle}
+      />
+      <textarea
+        value={message}
+        onChange={(e) => setMessage(e.target.value)}
+        placeholder="Dia e horário de preferência (opcional)"
+        aria-label="Dia e horário de preferência"
+        rows={2}
+        style={{ ...inputStyle, resize: 'vertical' }}
+      />
+      {error ? (
+        <p style={{ color: ERROR, font: "500 12.5px 'Hanken Grotesk',sans-serif", margin: 0 }}>{error}</p>
+      ) : null}
+      <button
+        type="submit"
+        disabled={submitting}
+        style={{
+          border: 'none',
+          background: '#1F4E5F',
+          color: '#fff',
+          font: "600 14px 'Hanken Grotesk',sans-serif",
+          padding: '13px 24px',
+          borderRadius: 10,
+          cursor: 'pointer',
+          opacity: submitting ? 0.6 : 1,
+        }}
+      >
+        {submitting ? 'Enviando…' : 'Solicitar visita'}
+      </button>
+    </form>
+  )
 }
 
 /** Card de contato lateral sticky — WhatsApp verde + mini-perfil do Acássio. */
@@ -19,7 +160,11 @@ export function DetailContactCard({
   whatsappHref,
   secondaryLabel,
   secondaryHref,
+  leadSource,
+  leadContext,
 }: DetailContactCardProps) {
+  const [formOpen, setFormOpen] = useState(false)
+
   return (
     <aside style={{ position: 'sticky', top: 24 }}>
       <div
@@ -85,7 +230,33 @@ export function DetailContactCard({
           Falar pelo WhatsApp
         </Link>
 
-        {secondaryLabel && secondaryHref ? (
+        {leadSource && secondaryLabel ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setFormOpen((v) => !v)}
+              aria-expanded={formOpen}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 10,
+                width: '100%',
+                background: formOpen ? '#1F4E5F' : 'transparent',
+                border: '1px solid #1F4E5F',
+                color: formOpen ? '#fff' : '#1F4E5F',
+                font: "600 14px 'Hanken Grotesk',sans-serif",
+                padding: '13px 24px',
+                borderRadius: 10,
+                marginTop: 12,
+                cursor: 'pointer',
+              }}
+            >
+              {secondaryLabel}
+            </button>
+            {formOpen ? <VisitForm source={leadSource} context={leadContext} /> : null}
+          </>
+        ) : secondaryLabel && secondaryHref ? (
           <Link
             href={secondaryHref}
             target="_blank"

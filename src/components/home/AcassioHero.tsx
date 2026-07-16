@@ -3,6 +3,7 @@ import { MessageCircle } from 'lucide-react'
 import { ACASSIO } from '@/lib/constants'
 import { HeroSearch } from './HeroSearch'
 import { HeroVideo } from './HeroVideo'
+import { HeroRotator } from './HeroRotator'
 
 type Option = { slug: string; name: string }
 
@@ -172,9 +173,10 @@ export function AcassioHero({
           FROTA · IMÓVEIS
         </p>
 
+        <HeroRotator />
         <p
           style={{
-            margin: '26px 0 0',
+            margin: '14px 0 0',
             fontSize: 'clamp(12px, 1.5vw, 15px)',
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
@@ -182,9 +184,8 @@ export function AcassioHero({
             maxWidth: 720,
           }}
         >
-          Especialista em investimentos imobiliários e lançamentos exclusivos em
-          Florianópolis. Curadoria de empreendimentos com potencial de valorização
-          para morar ou investir.
+          Curadoria de empreendimentos com potencial de valorização em
+          Florianópolis, para morar ou investir.
         </p>
 
         <div style={{ marginTop: 40, width: '100%', display: 'flex', justifyContent: 'center' }}>

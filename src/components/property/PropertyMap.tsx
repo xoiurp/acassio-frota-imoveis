@@ -46,10 +46,13 @@ export function PropertyMap({ region, className = '' }: PropertyMapProps) {
         className="h-full w-full"
         style={{ height: '100%', width: '100%' }}
       >
+        {/* híbrido: satélite Esri + camada de referência (ruas e nomes) */}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&copy; Esri &mdash; Maxar, Earthstar Geographics"
+          url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
         />
+        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}" />
+        <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
         <Marker position={coords} />
       </MapContainer>
     </div>

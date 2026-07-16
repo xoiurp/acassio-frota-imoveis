@@ -5,8 +5,8 @@ import type { Development } from '@/types/development'
 export type MapPin = {
   title: string
   loc: string
-  x: number
-  y: number
+  lat: number
+  lng: number
   badge: string
   image: string | null
   price: string
@@ -16,22 +16,22 @@ export type MapPin = {
   whatsappTitle: string
 }
 
-/** Pontos x/y (coords de design do mapa) por slug de região da ilha de Floripa. */
-export const REGION_POINTS: Record<string, { x: number; y: number }> = {
-  jurere: { x: 845, y: 295 },
-  canasvieiras: { x: 1015, y: 225 },
-  sambaqui: { x: 770, y: 460 },
-  florianopolis: { x: 905, y: 565 },
+/** Coordenadas geográficas por slug de região (mapa híbrido real). */
+export const REGION_POINTS: Record<string, { lat: number; lng: number }> = {
+  jurere: { lat: -27.4378, lng: -48.4923 },
+  canasvieiras: { lat: -27.427, lng: -48.462 },
+  sambaqui: { lat: -27.4925, lng: -48.5115 },
+  florianopolis: { lat: -27.5954, lng: -48.548 },
 }
 
 // espalhamento determinístico para não sobrepor pins da mesma região.
 // Ordem das colunas: centro (0), esquerda (-1), direita (+1) — primeiro pin cai
 // exatamente sobre o ponto base da região.
 const COL_ORDER = [1, 0, 2] // mapeia índice 0→col 1 (centro), 1→col 0, 2→col 2
-function spread(base: { x: number; y: number }, i: number): { x: number; y: number } {
+function spread(base: { lat: number; lng: number }, i: number): { lat: number; lng: number } {
   const col = COL_ORDER[i % 3]
   const row = Math.floor(i / 3)
-  return { x: base.x + (col - 1) * 46, y: base.y + row * 44 }
+  return { lat: base.lat - row * 0.005, lng: base.lng + (col - 1) * 0.007 }
 }
 
 export function buildMapPins(
@@ -41,7 +41,7 @@ export function buildMapPins(
   const pins: MapPin[] = []
   const perRegion = new Map<string, number>()
 
-  const place = (regionId: string): { x: number; y: number } | null => {
+  const place = (regionId: string): { lat: number; lng: number } | null => {
     const base = REGION_POINTS[regionId]
     if (!base) return null
     const i = perRegion.get(regionId) ?? 0
@@ -56,8 +56,8 @@ export function buildMapPins(
     pins.push({
       title: p.title,
       loc: p.regionName || p.city,
-      x: pos.x,
-      y: pos.y,
+      lat: pos.lat,
+      lng: pos.lng,
       badge: p.featured ? 'ALTO PADRÃO' : p.categoryName.toUpperCase(),
       image: p.images[0] ?? null,
       price,
@@ -78,8 +78,8 @@ export function buildMapPins(
     pins.push({
       title: d.title,
       loc: [d.neighborhood, d.city].filter(Boolean).join(', '),
-      x: pos.x,
-      y: pos.y,
+      lat: pos.lat,
+      lng: pos.lng,
       badge: 'LANÇAMENTO',
       image: cover?.url ?? null,
       price,
