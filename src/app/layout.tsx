@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { NuqsAdapter } from 'nuqs/adapters/next/app'
 import { cormorant, dmSans, hankenGrotesk } from '@/lib/fonts'
 import { FloatingWhatsApp } from '@/components/shared/FloatingWhatsApp'
+import { ChatWidget } from '@/components/shared/ChatWidget'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -54,6 +55,7 @@ export default function RootLayout({
           </a>
           {children}
           <FloatingWhatsApp />
+          <ChatWidget />
         </NuqsAdapter>
       </body>
     </html>

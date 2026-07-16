@@ -60,21 +60,27 @@ export function PropertyCard({ property, className = '' }: PropertyCardProps) {
           {formatPrice(property.price, property.priceVisible)}
         </p>
 
-        {/* Specs */}
-        {property.bedrooms > 0 && (
+        {/* Specs — cada ícone só aparece quando o imóvel tem o atributo (> 0) */}
+        {(property.bedrooms > 0 || property.bathrooms > 0 || property.areaPrivate > 0) && (
           <div className="mt-3 flex items-center gap-4 border-t border-[var(--color-smolka-border-light)] pt-3">
-            <div className="flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
-              <Bed className="h-3.5 w-3.5" />
-              <span className="font-body text-xs">{property.bedrooms}</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
-              <Bath className="h-3.5 w-3.5" />
-              <span className="font-body text-xs">{property.bathrooms}</span>
-            </div>
-            <div className="flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
-              <Maximize className="h-3.5 w-3.5" />
-              <span className="font-body text-xs">{property.areaPrivate}m²</span>
-            </div>
+            {property.bedrooms > 0 && (
+              <div className="flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
+                <Bed className="h-3.5 w-3.5" />
+                <span className="font-body text-xs">{property.bedrooms}</span>
+              </div>
+            )}
+            {property.bathrooms > 0 && (
+              <div className="flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
+                <Bath className="h-3.5 w-3.5" />
+                <span className="font-body text-xs">{property.bathrooms}</span>
+              </div>
+            )}
+            {property.areaPrivate > 0 && (
+              <div className="flex items-center gap-1.5 text-[var(--color-smolka-text-muted)]">
+                <Maximize className="h-3.5 w-3.5" />
+                <span className="font-body text-xs">{property.areaPrivate}m²</span>
+              </div>
+            )}
           </div>
         )}
       </div>

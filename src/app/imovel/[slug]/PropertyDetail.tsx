@@ -28,11 +28,15 @@ export function PropertyDetail({ property, similar }: PropertyDetailProps) {
       value: formatPrice(property.price, property.priceVisible),
       label: 'Valor',
     },
-    {
-      icon: <Maximize {...ICON} />,
-      value: `${property.areaPrivate}m²`,
-      label: 'Área privativa',
-    },
+    ...(property.areaPrivate > 0
+      ? [
+          {
+            icon: <Maximize {...ICON} />,
+            value: `${property.areaPrivate}m²`,
+            label: 'Área privativa',
+          },
+        ]
+      : []),
     ...(property.bedrooms > 0
       ? [
           {
