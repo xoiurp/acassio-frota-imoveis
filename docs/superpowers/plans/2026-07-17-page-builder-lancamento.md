@@ -96,6 +96,8 @@ const LancamentoExtraction = z.object({
 - **IconEnum** = subconjunto curado de ~20–30 ícones Lucide nomeados **dentro do próprio schema Zod**, para o Gemini escolher do enum em vez de inventar nome. Diferencial sem match razoável → ícone genérico (`sparkles`), nunca erro.
 - **Assets `planta`/`decorativa` não vão para a landing.** `planta` → guardado como material interno (Fase 2); `decorativa` → descartado.
 - Campos `null`/vazios → o bloco correspondente nasce em **placeholder editável** (nunca erro).
+- **Merge campo a campo (não por caminho) — parte do contrato.** Em book híbrido (texto parcial + páginas visuais), texto e vision rodam juntos. O worker faz merge **por campo, com precedência ao valor de texto quando existir**; vision preenche só os buracos. O diff da Fase 0 mostrou o porquê: vision perde pouco mas perde *diferente* (23/27 diferenciais, `statusObra` ausente). Cada campo do schema carrega proveniência (`_source: 'text'|'vision'|'merged'`) para o merge ser explícito e auditável, não implícito no código.
+- **Normalização determinística pós-Zod, fora do LLM.** Tudo corrigível por regra sai do prompt e vira código: `nome` passa por title-case preservando siglas ("UPSIDE. BEACH STUDIOS" → "Upside Beach Studios"), trim/colapso de espaços, etc. Regra geral do projeto: **o que dá para consertar deterministicamente não é trabalho do modelo.**
 
 ## 3. Puck config — blocos v1
 
@@ -127,7 +129,8 @@ const LancamentoExtraction = z.object({
 - **Falha parcial**: nunca vira `failed` — gera `ready` com blocos em placeholder.
 - **Fallback de parsing**: se a cobertura de texto for insuficiente (book escaneado/imagem pura) → Gemini vision por página → mesmo schema Zod. **No UPSIDE não é necessário** (ver §8): o texto carrega até diferenciais e disclaimer. Vision é robustez para books ruins, **não** necessidade por página no caminho feliz.
 - **Classificação de assets — medir o VLM na Fase 0.** O picture annotation do Docling roda um VLM; em Cloud Run CPU-only, com ~71 imagens/book, pode custar minutos. Estratégia: **pré-filtro heurístico barato** (dimensão, aspect ratio, página de origem, **deduplicação por hash** — o UPSIDE repete a mesma imagem de fundo em dezenas de páginas) e LLM só nas ambíguas; se ainda lento, **Gemini Flash-Lite por lote** (fração de centavo). A Fase 0 decide com número, não opinião.
-- **Custo estimado por book** (confirmar na POC formal): Docling em Cloud Run CPU (~1–3 min, centavos); Vertex Gemini structured output 1 chamada (fração de centavo a alguns centavos); classificação de assets nativa do Docling = grátis (se usar Gemini Flash por imagem, vigiar custo); R2 desprezível. **Ordem de grandeza: US$ 0,02–0,15/book**, dominado por usar ou não o fallback de vision por página. Sem uso, custo zero (scale-to-zero).
+- **Custo por book — MEDIDO (§10):** texto $0,0040; vision (book inteiro) ~$0,0060. **Cap por book fixado em US$ 0,25** — margem de ~40× sobre o pior caso, que protege contra loop de retry ou book de 300 páginas sem estrangular o caminho normal. Sem uso, custo zero (scale-to-zero).
+- **Fallback vision default a 100 DPI, com o porquê registrado:** o custo de imagem no Vertex é por *tiles* (dimensão normalizada), **não por bytes** — por isso 100 e 150 DPI deram os mesmos 13078 tokens (§10). Logo 100 DPI é preferível: mesmo custo, mesma qualidade no teste, e **upload menor → mais rápido** (~10 s vs ~20 s). Não é escolha arbitrária: é o ponto onde qualidade satura e latência cai.
 
 ## 5. Fases e estimativas
 
@@ -217,3 +220,19 @@ Sintético fabricado do UPSIDE via mupdf (rasteriza páginas → JPEG, sem camad
 4. **Ressalva (Gustav):** o sintético não simula artefatos de scan real (inclinação, ruído, borrão, texto pequeno). O book "feio" real continua como **teste de confirmação** — não bloqueia mais nada.
 
 **Fase 0 encerrada:** extrator primário validado (mupdf.js, 286 ms), pivô Docling→leve decidido com evidência, fallback vision implementado e medido (custo + latência + qualidade). Único item aberto → Fase 1: bytes de imagem no mupdf.js (com plano B de subprocess Python).
+
+## 11. Fase 1 — spikes de de-risking (antes do corpo do MVP)
+
+Sequenciamento (Gustav): liquidar os dois riscos remanescentes antes de construir. Gates acordados: **hardening das Firestore rules antes do deploy do editor** (autosave escreve em `lancamentos/{id}`) e **padrão OIDC** (SA + `run.invoker` + `target_audience`, validado na Fase 0) replicado na cadeia Cloud Tasks → worker.
+
+### Spike 1 — bytes de imagem no mupdf.js: ✅ PASSA (2026-07-17)
+`toStructuredText("preserve-images").walk({onImageBlock(bbox,transform,image)})` → `image.toPixmap()` dá w/h e bytes (`asPNG`/`asJPEG`). UPSIDE: 113 refs, **113 bytes extraídos, 0 erros**, 76 únicas (dedup por hash), 44 ≥800px (bate com a caracterização). **Não precisa do plano B (subprocess Python) — worker fica 100% Node; Dockerfile inalterado.**
+- *Perf a cuidar na implementação:* PNG-encodar as 113 levou 36 s. Otimização: hashear samples crus (`getSamples`) para dedup barato e **encodar em JPEG só os keepers únicos ≥800px** — evita encodar duplicatas e miniaturas.
+
+### Spike 2 — Puck + Permissions + Tailwind v4 no iframe: ✅ PASSA (2026-07-17)
+Puck `0.20.2` instalado (React 19/Next 16 ok). Config de 2 blocos (HeroLancamento, CTAWhatsApp) usando classes Tailwind + tokens (`bg-[var(--ink)]`, `bg-[var(--gold)]`, `var(--font-cormorant)`), com `permissions={{insert:false,delete:false,drag:false,duplicate:false}}` (papel corretor). Verificado no navegador:
+- **Tailwind v4 e os tokens `:root` renderizam DENTRO do iframe do editor sem workaround** — Puck injeta os estilos do parent no iframe. Era o único risco técnico sem evidência; **resolvido**. Isso destrava escrever os 9 blocos com o mesmo Tailwind/tokens do site, sem CSS especial para o editor.
+- **Fonte Cormorant resolve no iframe** (via `var(--font-cormorant)`).
+- **Permissions do corretor funcionam:** itens do drawer de Components ficam **desabilitados** (não insere); bloco selecionado mostra os **campos de conteúdo** (título/subtítulo editáveis) **sem** controles de deletar/duplicar/arrastar. Conteúdo liberado, estrutura travada — exatamente o modelo do brief.
+
+**Ambos os spikes passaram → Fase 1 constrói sobre chão validado.** Ordem restante: schema Zod final → worker (mupdf.js + Vertex + merge por campo + normalização) → 9 blocos Puck → editor com Permissions + autosave → publicação SSR. Gates: hardening das rules antes do deploy do editor; OIDC na cadeia Cloud Tasks→worker. `@measured/puck` fica instalado (usado já na Fase 1).
