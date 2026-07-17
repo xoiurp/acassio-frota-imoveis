@@ -59,7 +59,7 @@ export function ContactPanel() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const msg = `Olá Acássio! Meu nome é ${form.name}. ${form.message}${
+    const msg = `Olá! Meu nome é ${form.name}. ${form.message}${
       form.region ? ` (Região de interesse: ${form.region})` : ''
     }`
     try {
@@ -98,7 +98,7 @@ export function ContactPanel() {
           </p>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-            <Link href={ACASSIO.whatsappUrl('Olá Acássio! Vim pelo site e gostaria de conversar.')} target="_blank" rel="noopener noreferrer" className="contact-method" style={cardStyle}>
+            <Link href={ACASSIO.whatsappUrl('Olá! Vim pelo site e gostaria de conversar.')} target="_blank" rel="noopener noreferrer" className="contact-method" style={cardStyle}>
               <span style={{ ...iconWrap, background: 'rgba(37,211,102,.12)', color: '#1fb558' }}><MessageCircle size={20} strokeWidth={2} /></span>
               <span>
                 <span style={labelStyle}>WhatsApp</span>

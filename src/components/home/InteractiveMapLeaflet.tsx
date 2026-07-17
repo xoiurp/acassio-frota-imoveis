@@ -117,7 +117,7 @@ export default function InteractiveMapLeaflet({ pins }: { pins: MapPin[] }) {
             </div>
             <div style={{ display: 'flex', gap: 8, marginTop: 18 }}>
               <a
-                href={ACASSIO.whatsappUrl(`Olá Acássio! Tenho interesse no empreendimento ${sel.whatsappTitle} (${sel.loc}).`)}
+                href={ACASSIO.whatsappUrl(`Olá! Tenho interesse no empreendimento ${sel.whatsappTitle} (${sel.loc}).`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, background: '#1F4E5F', color: '#fff', font: '700 13px sans-serif', padding: 13, borderRadius: 8, textDecoration: 'none' }}

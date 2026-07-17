@@ -1,5 +1,5 @@
 export const ACASSIO = {
-  name: 'Acássio Frota',
+  name: 'Frota Imóveis',
   phone: '(48) 98836-7473',
   whatsapp: '5548988367473',
   email: 'contato@acassiofrota.com.br',

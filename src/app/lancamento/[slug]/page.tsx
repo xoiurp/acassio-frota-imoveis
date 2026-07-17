@@ -282,7 +282,7 @@ export default async function LancamentoPage({ params }: Props) {
 
           <DetailContactCard
             eyebrow="Interessado neste lançamento?"
-            title="Fale com o Acássio"
+            title="Fale com a Frota Imóveis"
             text="Apresento as plantas, condições de pagamento e a disponibilidade de unidades deste empreendimento."
             whatsappHref={whatsappHref}
             secondaryLabel="Receber apresentação completa"

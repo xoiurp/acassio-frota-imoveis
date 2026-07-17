@@ -61,7 +61,7 @@ export default async function LancamentosPage() {
         <ListingCta
           eyebrow="QUER ENTRAR ANTES?"
           title="Me chame para conhecer os lançamentos com as melhores condições de pré-venda."
-          href={ACASSIO.whatsappUrl('Olá Acássio! Quero saber mais sobre os lançamentos disponíveis.')}
+          href={ACASSIO.whatsappUrl('Olá! Quero saber mais sobre os lançamentos disponíveis.')}
         />
       </main>
       <AcassioFooter />

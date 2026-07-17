@@ -145,7 +145,7 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
     }
   }
 
-  const whatsappMsg = `Olá Acássio! Fiz o quiz no site (${chips.join(', ')}) e quero ver as oportunidades que combinam com meu perfil.`
+  const whatsappMsg = `Olá! Fiz o quiz no site (${chips.join(', ')}) e quero ver as oportunidades que combinam com meu perfil.`
 
   return (
     <section
@@ -428,7 +428,7 @@ export function PropertyQuiz({ properties }: { properties: PublicProperty[] }) {
 
                 {leadSent ? (
                   <p style={{ fontFamily: 'var(--font-hanken)', fontWeight: 600, fontSize: 15, color: GOLD, marginTop: 26 }}>
-                    Recebido! O Acássio vai te enviar as melhores opções.
+                    Recebido! Você vai receber as melhores opções.
                   </p>
                 ) : (
                   <form onSubmit={sendLead} style={{ display: 'grid', gap: 10, maxWidth: 420, margin: '26px auto 0' }}>

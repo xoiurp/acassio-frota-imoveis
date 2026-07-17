@@ -80,7 +80,7 @@ export default async function BalnearioCamboriuPage() {
               os números comprovam.
             </p>
             <p className="mt-3 font-body text-base leading-relaxed text-[var(--color-smolka-text-muted)]">
-              O Acássio Frota oferece acesso às coberturas e apartamentos mais
+              A Frota Imóveis oferece acesso às coberturas e apartamentos mais
               exclusivos de BC, com acompanhamento de ponta a ponta na sua
               aquisição.
             </p>

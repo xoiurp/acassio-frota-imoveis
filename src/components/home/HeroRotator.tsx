@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 
-const WORDS = ['imóveis', 'lançamentos', 'alavancagem', 'rentabilidade', 'moradia']
+const WORDS = ['IMÓVEIS', 'LANÇAMENTOS', 'ALAVANCAGEM', 'RENTABILIDADE', 'MORADIA']
 
-/** Linha do hero com a especialidade rotativa (troca a cada 2.8s). */
+/** Título gigante do hero com palavra rotativa (troca a cada 2.8s). */
 export function HeroRotator() {
   const [index, setIndex] = useState(0)
 
@@ -14,27 +14,26 @@ export function HeroRotator() {
   }, [])
 
   return (
-    <p
+    <h1
       style={{
-        margin: '26px 0 0',
-        fontSize: 'clamp(13px, 1.7vw, 17px)',
-        letterSpacing: '0.14em',
-        textTransform: 'uppercase',
-        color: 'rgba(244,241,234,0.75)',
+        fontFamily: 'var(--font-cormorant)',
+        fontWeight: 700,
+        // menor que o antigo "ACÁSSIO" p/ "RENTABILIDADE" caber em uma linha no mobile
+        fontSize: 'clamp(40px, 10.5vw, 120px)',
+        lineHeight: 0.92,
+        letterSpacing: '0.01em',
+        margin: 0,
+        color: '#fff',
+        mixBlendMode: 'difference',
+        whiteSpace: 'nowrap',
       }}
     >
-      Especialista em{' '}
       <span
         key={WORDS[index]}
-        style={{
-          display: 'inline-block',
-          color: 'var(--gold-on-dark, #C79A52)',
-          fontWeight: 600,
-          animation: 'heroWordIn .55s cubic-bezier(.16,1,.3,1)',
-        }}
+        style={{ display: 'inline-block', animation: 'heroWordIn .55s cubic-bezier(.16,1,.3,1)' }}
       >
         {WORDS[index]}
       </span>
-    </p>
+    </h1>
   )
 }

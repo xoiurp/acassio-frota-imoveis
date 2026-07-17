@@ -5,9 +5,9 @@ import { ListingCta } from '@/components/listing/ListingCta'
 import { ACASSIO } from '@/lib/constants'
 
 export const metadata = {
-  title: 'Sobre o Acássio',
+  title: 'Sobre a Frota Imóveis',
   description:
-    'Conheça o Acássio Frota — corretor de imóveis em Florianópolis e região. Lançamentos, alto padrão, investimento e short stay com atendimento próximo.',
+    'Conheça a Frota Imóveis — imóveis em Florianópolis e região. Lançamentos, alto padrão, investimento e short stay com atendimento próximo.',
 }
 
 const BROKER_PHOTO = '/sobre/acassio.jpg'
@@ -86,7 +86,7 @@ export default function SobrePage() {
         <ListingCta
           eyebrow="VAMOS CONVERSAR?"
           title="Vamos encontrar o imóvel certo para você?"
-          href={ACASSIO.whatsappUrl('Olá Acássio! Vim pela página Sobre e gostaria de conversar.')}
+          href={ACASSIO.whatsappUrl('Olá! Vim pela página Sobre e gostaria de conversar.')}
           label="Falar pelo WhatsApp"
         />
       </main>

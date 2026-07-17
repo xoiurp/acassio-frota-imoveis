@@ -216,7 +216,7 @@ export function InstagramPhone() {
 
           {/* name + bio */}
           <div style={{ padding: '12px 18px 0', fontSize: 15, lineHeight: 1.42 }}>
-            <div style={{ fontWeight: 700 }}>Acássio Frota | Lançamentos imobiliários</div>
+            <div style={{ fontWeight: 700 }}>Frota Imóveis | Lançamentos imobiliários</div>
             <div style={{ marginTop: 4 }}>🔑 | CRECI-SC 62193-F</div>
             <div>🚀 | Lançamentos imobiliários e rentabilidade Short Stay</div>
             <div>

@@ -69,7 +69,7 @@ export function AcassioNav() {
         </div>
 
         <Link
-          href={ACASSIO.whatsappUrl('Olá Acássio! Vim pelo site e gostaria de conversar.')}
+          href={ACASSIO.whatsappUrl('Olá! Vim pelo site e gostaria de conversar.')}
           target="_blank"
           rel="noopener noreferrer"
           style={{

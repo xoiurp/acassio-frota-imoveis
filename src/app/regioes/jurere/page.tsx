@@ -81,7 +81,7 @@ export default async function JurerePage() {
               é uma escolha diária.
             </p>
             <p className="mt-3 font-body text-base leading-relaxed text-[var(--color-smolka-text-muted)]">
-              O Acássio Frota acompanha de perto o mercado de Jurerê, com uma
+              A Frota Imóveis acompanha de perto o mercado de Jurerê, com uma
               curadoria das melhores oportunidades disponíveis e atendimento
               dedicado em cada etapa da negociação.
             </p>

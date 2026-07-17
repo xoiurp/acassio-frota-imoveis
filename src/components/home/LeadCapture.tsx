@@ -63,7 +63,7 @@ export function LeadCapture() {
           Receba oportunidades antes de irem ao mercado.
         </h2>
         <p style={{ fontSize: 16, lineHeight: 1.7, color: 'rgba(255,255,255,0.8)', margin: '0 auto 32px', maxWidth: 540 }}>
-          Lançamentos selecionados, pré-vendas e imóveis de alto padrão direto com o Acássio. Deixe só seu contato.
+          Lançamentos selecionados, pré-vendas e imóveis de alto padrão direto com a Frota Imóveis. Deixe só seu contato.
         </p>
 
         {sent ? (

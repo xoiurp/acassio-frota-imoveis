@@ -4,7 +4,7 @@ import { useState } from 'react'
 
 const FAQS = [
   {
-    q: 'Que tipos de imóveis o Acássio trabalha?',
+    q: 'Que tipos de imóveis a Frota Imóveis trabalha?',
     a: 'Lançamentos, alto padrão e imóveis para investimento, short stay e renda em Florianópolis e região.',
   },
   {

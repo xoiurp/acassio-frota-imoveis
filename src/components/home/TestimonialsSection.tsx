@@ -45,7 +45,7 @@ export function TestimonialsSection() {
             margin: '0 0 36px',
           }}
         >
-          Quem já investiu com o Acássio
+          Quem já investiu com a Frota Imóveis
         </h2>
         <div
           style={{

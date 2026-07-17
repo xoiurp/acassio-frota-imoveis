@@ -79,7 +79,7 @@ export default async function FlorianopolisPage() {
               natureza que impressiona até quem já morou em metrópoles globais.
               Bairros como Sambaqui, João Paulo e Canasvieiras oferecem
               experiências de vida únicas — cada um com sua personalidade, todos
-              com a curadoria e o atendimento próximo do Acássio Frota.
+              com a curadoria e o atendimento próximo da Frota Imóveis.
             </p>
           </div>
         </section>

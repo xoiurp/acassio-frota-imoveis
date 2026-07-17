@@ -36,7 +36,7 @@ export function AboutAcassio() {
               marginBottom: 16,
             }}
           >
-            Sobre Acássio
+            Sobre a Frota
           </p>
           <h2
             style={{

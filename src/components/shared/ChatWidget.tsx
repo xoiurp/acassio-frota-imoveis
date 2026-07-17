@@ -15,7 +15,7 @@ const QUICK_QUESTIONS = [
 
 const GREETING: ChatMessage = {
   role: 'model',
-  text: 'Olá! Sou o assistente do Acássio Frota. Posso te ajudar com lançamentos, investimento ou o imóvel ideal para morar em Florianópolis. Como posso ajudar?',
+  text: 'Olá! Sou o assistente da Frota Imóveis. Posso te ajudar com lançamentos, investimento ou o imóvel ideal para morar em Florianópolis. Como posso ajudar?',
 }
 
 /** Bubble flutuante de pré-atendimento (Gemini via /api/chat) com handoff pro WhatsApp. */
@@ -239,7 +239,7 @@ export function ChatWidget() {
 
           {/* Handoff WhatsApp */}
           <a
-            href={ACASSIO.whatsappUrl('Olá Acássio! Estava no chat do site e quero continuar o atendimento.')}
+            href={ACASSIO.whatsappUrl('Olá! Estava no chat do site e quero continuar o atendimento.')}
             target="_blank"
             rel="noopener noreferrer"
             style={{
@@ -254,7 +254,7 @@ export function ChatWidget() {
               textDecoration: 'none',
             }}
           >
-            Falar no WhatsApp com o Acássio
+            Falar no WhatsApp com a Frota Imóveis
           </a>
         </div>
       )}

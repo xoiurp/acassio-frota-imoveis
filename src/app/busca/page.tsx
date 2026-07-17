@@ -75,7 +75,7 @@ export default async function BuscaPage() {
         <ListingCta
           eyebrow="NÃO ENCONTROU O IDEAL?"
           title="Me conte o que procura — busco a oportunidade certa pra você."
-          href={ACASSIO.whatsappUrl('Olá Acássio! Estou buscando um imóvel e não encontrei o ideal no site. Pode me ajudar?')}
+          href={ACASSIO.whatsappUrl('Olá! Estou buscando um imóvel e não encontrei o ideal no site. Podem me ajudar?')}
         />
       </main>
       <AcassioFooter />

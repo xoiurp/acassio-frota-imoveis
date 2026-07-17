@@ -87,7 +87,7 @@ function VisitForm({ source, context }: { source: string; context?: string }) {
           color: '#1F4E5F',
         }}
       >
-        Pedido recebido! O Acássio entra em contato para combinar o melhor dia e
+        Pedido recebido! Entramos em contato para combinar o melhor dia e
         horário da sua visita.
       </div>
     )

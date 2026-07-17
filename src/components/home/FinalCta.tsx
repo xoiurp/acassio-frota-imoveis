@@ -27,7 +27,7 @@ export function FinalCta() {
         </h2>
         <a
           href={ACASSIO.whatsappUrl(
-            'Olá Acássio! Quero agendar uma consultoria de investimento imobiliário.',
+            'Olá! Quero agendar uma consultoria de investimento imobiliário.',
           )}
           target="_blank"
           rel="noopener noreferrer"
@@ -48,7 +48,7 @@ export function FinalCta() {
           onMouseLeave={(e) => (e.currentTarget.style.background = '#FFFFFF')}
         >
           <MessageCircle size={18} strokeWidth={2.2} />
-          Quero falar com o Acássio Frota
+          Quero falar com a Frota Imóveis
         </a>
       </div>
     </section>

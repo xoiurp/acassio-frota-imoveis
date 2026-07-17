@@ -93,7 +93,7 @@ export function AcassioFooter() {
           <div>
             <ColTitle>Contato</ColTitle>
             <Link
-              href={ACASSIO.whatsappUrl('Olá Acássio! Vim pelo site.')}
+              href={ACASSIO.whatsappUrl('Olá! Vim pelo site.')}
               target="_blank"
               rel="noopener noreferrer"
               style={{ ...linkStyle, color: 'var(--gold)' }}

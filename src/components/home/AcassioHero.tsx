@@ -110,7 +110,7 @@ export function AcassioHero({
         </div>
 
         <Link
-          href={ACASSIO.whatsappUrl('Olá Acássio! Vim pelo site e gostaria de conversar.')}
+          href={ACASSIO.whatsappUrl('Olá! Vim pelo site e gostaria de conversar.')}
           target="_blank"
           rel="noopener noreferrer"
           style={{
@@ -146,20 +146,7 @@ export function AcassioHero({
           padding: '32px clamp(20px, 5vw, 56px) 0',
         }}
       >
-        <h1
-          style={{
-            fontFamily: 'var(--font-cormorant)',
-            fontWeight: 700,
-            fontSize: 'clamp(64px, 16vw, 152px)',
-            lineHeight: 0.92,
-            letterSpacing: '0.01em',
-            margin: 0,
-            color: '#fff',
-            mixBlendMode: 'difference',
-          }}
-        >
-          ACÁSSIO
-        </h1>
+        <HeroRotator />
         <p
           style={{
             margin: '10px 0 0',
@@ -173,10 +160,9 @@ export function AcassioHero({
           FROTA · IMÓVEIS
         </p>
 
-        <HeroRotator />
         <p
           style={{
-            margin: '14px 0 0',
+            margin: '26px 0 0',
             fontSize: 'clamp(12px, 1.5vw, 15px)',
             letterSpacing: '0.12em',
             textTransform: 'uppercase',
@@ -184,8 +170,9 @@ export function AcassioHero({
             maxWidth: 720,
           }}
         >
-          Curadoria de empreendimentos com potencial de valorização em
-          Florianópolis, para morar ou investir.
+          Especialista em investimentos imobiliários e lançamentos exclusivos em
+          Florianópolis. Curadoria de empreendimentos com potencial de valorização
+          para morar ou investir.
         </p>
 
         <div style={{ marginTop: 40, width: '100%', display: 'flex', justifyContent: 'center' }}>

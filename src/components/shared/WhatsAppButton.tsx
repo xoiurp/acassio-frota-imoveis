@@ -2,7 +2,7 @@ import { Phone } from 'lucide-react'
 import { ACASSIO } from '@/lib/constants'
 
 const DEFAULT_MESSAGE =
-  'Olá! Tenho interesse em imóveis com o Acássio. Podemos conversar?'
+  'Olá! Tenho interesse em imóveis com a Frota Imóveis. Podemos conversar?'
 
 interface WhatsAppButtonProps {
   message?: string

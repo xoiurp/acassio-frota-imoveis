@@ -6,7 +6,7 @@ import { ContactPanel } from '@/components/contact/ContactPanel'
 export const metadata = {
   title: 'Contato',
   description:
-    'Fale com o Acássio Frota sobre imóveis em Florianópolis e região. Atendimento por WhatsApp, Instagram e e-mail.',
+    'Fale com a Frota Imóveis sobre imóveis em Florianópolis e região. Atendimento por WhatsApp, Instagram e e-mail.',
 }
 
 export default function ContatoPage() {
