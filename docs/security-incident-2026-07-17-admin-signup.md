@@ -3,6 +3,15 @@
 > **Severidade:** Alta (exposição de dados pessoais em produção).
 > **Status:** aberto — mitigação e correção em andamento.
 
+## Três fatos verificáveis (a conclusão não depende de nenhuma narrativa)
+
+Qualquer pessoa com o repo + a config pública confirma, sem confiar em nenhum relato:
+1. `firestore.rules`: `isAdmin()` retorna `request.auth != null` — qualquer autenticado lê/escreve.
+2. `src/components/admin/AdminAuthGuard.tsx`: só checa `if (!user)` — qualquer autenticado passa no `/admin`.
+3. O provider Email/Senha respondeu a um `accounts:signUp` feito só com a **chave pública** (`NEXT_PUBLIC_FIREBASE_API_KEY`, presente no bundle do cliente), retornando um token válido — signup aberto.
+
+Os três juntos ⇒ qualquer visitante em produção vira admin e lê os leads. Suficiente por si só.
+
 ## O que estava exposto
 
 O painel `/admin/*` e as coleções do Firestore tratavam **qualquer usuário autenticado como admin**, e o **auto-cadastro (signup) do Firebase Auth estava aberto**:
@@ -21,15 +30,16 @@ Desde que o modelo de auth do admin foi ao ar em produção (o guard "qualquer a
 
 2026-07-17, durante a revisão de segurança que precedia a criação de um usuário de teste para o editor de lançamentos. A verificação (ler as três camadas + provar o signup pela chave pública) foi o que expôs o problema.
 
-## Mitigação (estanca o sangramento — ação do dono do projeto)
+## Correção — quem faz cada passo (a atribuição faz parte da trilha)
 
-1. **Desabilitar o signup** no Firebase Auth. Não quebra os admins reais (o login só usa `signInWithEmailAndPassword`).
+Ordem obrigatória: claim no admin real ANTES de virar guard/rules, senão o admin real se tranca fora.
 
-## Correção estrutural (admin por custom claim)
+1. **[Dono, credencial própria]** Desabilitar o signup (Authentication → Settings → User actions; se não houver toggle = projeto clássico → blocking function `beforeCreate`). Estanca o sangramento sem quebrar o login existente.
+2. **[Dono, credencial própria]** Auditar `Authentication → Users` — procurar contas fabricadas. Se houver, vira resposta a incidente (leads podem ter sido lidos → deveres de LGPD).
+3. **[Dono, credencial própria — `gcloud auth application-default login`, NÃO a SA]** Conceder `admin: true` à(s) conta(s) real(is) via Admin SDK (`getUserByEmail` + `setCustomUserClaims`).
+4. **[Agente, só depois de 3 confirmado]** `AdminAuthGuard`, `isAdmin()` das rules e rotas `/api/admin/*` passam a exigir `admin === true`. Deploy + verificação: conta sem a claim → 403/redirect no `/admin` e negação nas rules.
 
-2. Conceder `admin: true` à(s) conta(s) real(is) — feito pelo dono com a própria credencial (não pela SA).
-3. `AdminAuthGuard`, `isAdmin()` das rules e rotas `/api/admin/*` passam a exigir `claims.admin === true`.
-4. Deploy + verificação: conta sem a claim → 403/redirect no `/admin` e negação nas rules.
+**Decisão registrada:** NÃO conceder `firebaseauth.admin` à service account `vertex@`. Sob incidente é quando ampliar poder de credencial é mais perigoso; o 403 dela em Auth é uma proteção a manter. A concessão de claim é ação de credencial de admin, e fica com o dono.
 
 ## LGPD
 
