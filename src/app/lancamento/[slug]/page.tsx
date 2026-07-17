@@ -21,6 +21,8 @@ import { ACASSIO } from '@/lib/constants'
 import { formatPrice } from '@/lib/formatters'
 import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
+import { getPublishedLancamentoBySlug } from '@/lib/repositories/lancamentos.public'
+import { LancamentoLanding } from '@/components/lancamento/LancamentoLanding'
 
 export const dynamic = 'force-dynamic'
 
@@ -53,6 +55,18 @@ function formatDelivery(deliveryDate?: string): string | null {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
+
+  const lancamento = await getPublishedLancamentoBySlug(slug)
+  if (lancamento) {
+    const hero = lancamento.publishedData.content.find((b) => b.type === 'HeroLancamento')
+    const nome = (hero?.props?.titulo as string) ?? 'Lançamento'
+    const img = hero?.props?.imageUrl as string | undefined
+    return {
+      title: nome,
+      openGraph: img ? { images: [{ url: img }] } : undefined,
+    }
+  }
+
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) return { title: 'Lançamento não encontrado' }
 
@@ -68,6 +82,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function LancamentoPage({ params }: Props) {
   const { slug } = await params
+
+  // Landing page-builder publicada tem prioridade sobre o development legado.
+  const lancamento = await getPublishedLancamentoBySlug(slug)
+  if (lancamento) {
+    return (
+      <>
+        <AcassioNav />
+        <LancamentoLanding data={lancamento.publishedData} />
+        <AcassioFooter />
+      </>
+    )
+  }
+
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) notFound()
 

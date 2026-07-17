@@ -14,5 +14,9 @@ service cloud.firestore {
     match /showcases/{doc}     { allow read, write: if isAdmin(); }
     match /clients/{doc}       { allow read, write: if isAdmin(); }
     match /opportunities/{doc} { allow read, write: if isAdmin(); }
+
+    // Lançamentos (page builder): TODA escrita passa por rota server (firebase-admin,
+    // ignora rules). O client só lê — editor e onSnapshot de progresso. Nunca escreve.
+    match /lancamentos/{doc}   { allow read: if isAdmin(); allow write: if false; }
   }
 }
