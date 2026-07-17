@@ -1,7 +1,7 @@
 # Incidente de segurança — acesso admin aberto por auto-cadastro
 
-> **Severidade:** Alta (exposição de dados pessoais em produção).
-> **Status:** aberto — mitigação e correção em andamento.
+> **Severidade:** Alta (era exposição de admin ao público; sem dado real exposto — ver LGPD).
+> **Status:** **FECHADO** em 2026-07-17 — correção deployada e provada nas 3 camadas. Pendência de higiene: signup ainda aberto (ver abaixo).
 
 ## Três fatos verificáveis (a conclusão não depende de nenhuma narrativa)
 
@@ -76,5 +76,10 @@ Como `clients` era só teste, esta conclusão é academicamente relevante mas **
 - 2026-07-17 — descoberto e reportado; registro criado.
 - 2026-07-17 — forense encerrado ("não temos como excluir acesso passado"); LGPD resolvido (`clients` = teste, sem dever).
 - 2026-07-17 — [dono] signup desabilitado; Data Write audit log ligado (Read adiado); `admin:true` concedida à conta do dono.
-- (pendente — agente, após dono confirmar a claim no token) merge do `security/admin-claim-hardening` + deploy app+rules juntos.
-- (pendente) prova de fechamento: conta sem claim recebe negação nas 3 camadas → então marcar FECHADO.
+- 2026-07-17 — [dono] confirmou `claims.admin === true` no token → deu o go.
+- 2026-07-17 — [agente] merge `security/admin-claim-hardening` (commit `0e749de`); deploy **rules primeiro** (via API REST) → **app depois** (Vercel prod).
+- 2026-07-17 — **PROVA DE FECHAMENTO OK** com conta sem-claim (criada via signup aberto, deletada em seguida): RULES → GET `clients` = **403**; ROTA → POST `/api/admin/upload` = **401**; GUARD → `/admin/imoveis` redireciona a `/admin/login` sem conteúdo. → **FECHADO.**
+
+## Pendência (higiene, não vazamento): signup ainda aberto
+
+Não há toggle para desabilitar o signup no console (Firebase Auth **clássico**, sem Identity Platform). Fica pendente. **Não é vazamento**: com `isAdmin()` exigindo `token.admin == true`, uma conta auto-cadastrada é um autenticado **sem poder** — guard nega, rules negam, rotas negam (paths não listados = default-deny). Risco residual = criação de contas inúteis (spam). Correção de higiene recomendada: **blocking function `beforeCreate`** que rejeita novos signups (ou upgrade para Identity Platform e desabilitar lá). Admins previstos: só `gustavobressanin6@gmail.com` e `Acassiofrota@gmail.com`.
