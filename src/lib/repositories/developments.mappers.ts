@@ -25,6 +25,8 @@ export function buildDevelopmentFromInput(
     regionId: input.regionId,
     city: input.city,
     neighborhood: input.neighborhood,
+    lat: input.lat,
+    lng: input.lng,
     deliveryDate: input.deliveryDate,
     priceFrom: input.priceFrom,
     areaFrom: input.areaFrom,

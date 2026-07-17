@@ -154,7 +154,7 @@ export function PropertyDetail({ property, similar }: PropertyDetailProps) {
           ) : null}
 
           <DetailSection title="Localização">
-            <PropertyMap region={property.regionId} />
+            <PropertyMap region={property.regionId} lat={property.lat} lng={property.lng} />
           </DetailSection>
         </div>
 

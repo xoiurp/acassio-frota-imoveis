@@ -23,6 +23,8 @@ export type PropertyFormState = {
   neighborhood: string
   addressPublic: string
   addressPrivate: string
+  lat: string
+  lng: string
   price: string
   priceVisible: boolean
   condominiumPrice: string
@@ -69,6 +71,8 @@ export const EMPTY_PROPERTY_FORM: PropertyFormState = {
   neighborhood: '',
   addressPublic: '',
   addressPrivate: '',
+  lat: '',
+  lng: '',
   price: '',
   priceVisible: true,
   condominiumPrice: '',
@@ -103,6 +107,8 @@ export function propertyToFormState(property: CrmProperty): PropertyFormState {
     neighborhood: property.neighborhood,
     addressPublic: property.addressPublic,
     addressPrivate: property.addressPrivate ?? '',
+    lat: numberToString(property.lat),
+    lng: numberToString(property.lng),
     price: numberToString(property.price),
     priceVisible: property.priceVisible,
     condominiumPrice: numberToString(property.condominiumPrice),
@@ -204,6 +210,8 @@ export function parsePropertyForm(state: PropertyFormState): PropertyFormValidat
     neighborhood: state.neighborhood.trim(),
     addressPublic: state.addressPublic.trim(),
     addressPrivate: state.addressPrivate.trim() || undefined,
+    lat: parseOptionalNumber(state.lat),
+    lng: parseOptionalNumber(state.lng),
     price: state.priceVisible ? (price as number) : 0,
     priceVisible: state.priceVisible,
     condominiumPrice: parseOptionalNumber(state.condominiumPrice),

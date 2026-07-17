@@ -13,6 +13,7 @@ import {
 } from '@/components/admin/form/AdminFormFields'
 import { AdminFormActions } from '@/components/admin/form/AdminFormActions'
 import { AdminFormSection } from '@/components/admin/form/AdminFormSection'
+import { AdminMapPicker } from '@/components/admin/form/AdminMapPicker'
 import { AdminImageUpload } from '@/components/admin/form/AdminImageUpload'
 import { AdminCreatableSelect } from '@/components/admin/form/AdminCreatableSelect'
 import { listAllCategories, createCategory } from '@/lib/repositories/categories.admin'
@@ -234,6 +235,11 @@ export function PropertyForm({
           error={errors.addressPrivate}
           fullWidth
           helper="Não aparece no site. Uso interno do corretor."
+        />
+        <AdminMapPicker
+          lat={state.lat}
+          lng={state.lng}
+          onChange={({ lat, lng }) => setState((current) => ({ ...current, lat, lng }))}
         />
       </AdminFormSection>
 

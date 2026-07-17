@@ -24,11 +24,15 @@ const REGION_COORDS: Record<string, [number, number]> = {
 
 interface PropertyMapProps {
   region: string
+  /** Coordenadas exatas escolhidas no admin; sem elas, cai no ponto da região. */
+  lat?: number
+  lng?: number
   className?: string
 }
 
-export function PropertyMap({ region, className = '' }: PropertyMapProps) {
-  const coords = REGION_COORDS[region] ?? REGION_COORDS.florianopolis
+export function PropertyMap({ region, lat, lng, className = '' }: PropertyMapProps) {
+  const coords: [number, number] =
+    lat != null && lng != null ? [lat, lng] : REGION_COORDS[region] ?? REGION_COORDS.florianopolis
 
   return (
     <div
@@ -41,7 +45,7 @@ export function PropertyMap({ region, className = '' }: PropertyMapProps) {
       />
       <MapContainer
         center={coords}
-        zoom={14}
+        zoom={lat != null && lng != null ? 16 : 14}
         scrollWheelZoom={false}
         className="h-full w-full"
         style={{ height: '100%', width: '100%' }}

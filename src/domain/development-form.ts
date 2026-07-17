@@ -13,6 +13,8 @@ export type DevelopmentFormState = {
   regionId: string
   city: string
   neighborhood: string
+  lat: string
+  lng: string
   deliveryDate: string
   priceFrom: string
   areaFrom: string
@@ -43,6 +45,8 @@ export const EMPTY_DEVELOPMENT_FORM: DevelopmentFormState = {
   regionId: '',
   city: '',
   neighborhood: '',
+  lat: '',
+  lng: '',
   deliveryDate: '',
   priceFrom: '',
   areaFrom: '',
@@ -66,6 +70,8 @@ export function developmentToFormState(development: Development): DevelopmentFor
     regionId: development.regionId,
     city: development.city,
     neighborhood: development.neighborhood,
+    lat: numberToString(development.lat),
+    lng: numberToString(development.lng),
     deliveryDate: development.deliveryDate ?? '',
     priceFrom: numberToString(development.priceFrom),
     areaFrom: numberToString(development.areaFrom),
@@ -138,6 +144,8 @@ export function parseDevelopmentForm(state: DevelopmentFormState): DevelopmentFo
     regionId: state.regionId,
     city: state.city.trim(),
     neighborhood: state.neighborhood.trim(),
+    lat: parseOptionalNumber(state.lat),
+    lng: parseOptionalNumber(state.lng),
     deliveryDate: state.deliveryDate.trim() || undefined,
     priceFrom: parseOptionalNumber(state.priceFrom),
     areaFrom,

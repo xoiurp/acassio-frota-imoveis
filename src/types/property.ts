@@ -18,6 +18,8 @@ export type CrmProperty = {
   neighborhood: string
   addressPublic: string
   addressPrivate?: string
+  lat?: number
+  lng?: number
   ownerId?: string
   price: number
   priceVisible: boolean
@@ -58,6 +60,8 @@ export type PublicProperty = {
   city: string
   neighborhood: string
   publicLocation: string
+  lat?: number
+  lng?: number
   price: number
   priceVisible: boolean
   bedrooms: number
@@ -105,6 +109,8 @@ export type CreatePropertyInput = {
   neighborhood: string
   addressPublic: string
   addressPrivate?: string
+  lat?: number
+  lng?: number
   price: number
   priceVisible: boolean
   condominiumPrice?: number

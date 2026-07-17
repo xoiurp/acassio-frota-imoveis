@@ -28,6 +28,19 @@ describe('buildMapPins', () => {
     expect(pins).toHaveLength(0)
   })
 
+  it('usa lat/lng explícitos quando presentes (ignora o ponto da região)', () => {
+    const pins = buildMapPins([prop({ lat: -27.1, lng: -48.2 })], [])
+    expect(pins).toHaveLength(1)
+    expect(pins[0].lat).toBe(-27.1)
+    expect(pins[0].lng).toBe(-48.2)
+  })
+
+  it('posiciona pelo lat/lng mesmo em região sem ponto no mapa', () => {
+    const pins = buildMapPins([prop({ regionId: 'regiao-fantasma', lat: -27.3, lng: -48.4 })], [])
+    expect(pins).toHaveLength(1)
+    expect(pins[0].lat).toBe(-27.3)
+  })
+
   it('espalha vários imóveis da mesma região (posições distintas)', () => {
     const pins = buildMapPins([prop({ id: 'a', slug: 'a' }), prop({ id: 'b', slug: 'b' })], [])
     expect(pins).toHaveLength(2)

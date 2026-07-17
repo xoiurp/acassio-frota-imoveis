@@ -50,7 +50,9 @@ export function buildMapPins(
   }
 
   for (const p of properties) {
-    const pos = place(p.regionId)
+    // pino escolhido no admin tem prioridade; sem ele, cai no ponto da região
+    const pos =
+      p.lat != null && p.lng != null ? { lat: p.lat, lng: p.lng } : place(p.regionId)
     if (!pos) continue
     const price = p.priceVisible ? formatPrice(p.price) : 'Sob consulta'
     pins.push({
@@ -71,7 +73,8 @@ export function buildMapPins(
   }
 
   for (const d of developments) {
-    const pos = place(d.regionId)
+    const pos =
+      d.lat != null && d.lng != null ? { lat: d.lat, lng: d.lng } : place(d.regionId)
     if (!pos) continue
     const price = d.priceFrom != null ? `a partir de ${formatPrice(d.priceFrom)}` : 'Sob consulta'
     const cover = d.images.find((img) => img.isCover) ?? d.images[0]

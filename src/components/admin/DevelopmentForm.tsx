@@ -12,6 +12,7 @@ import {
 } from '@/components/admin/form/AdminFormFields'
 import { AdminFormActions } from '@/components/admin/form/AdminFormActions'
 import { AdminFormSection } from '@/components/admin/form/AdminFormSection'
+import { AdminMapPicker } from '@/components/admin/form/AdminMapPicker'
 import { AdminImageUpload } from '@/components/admin/form/AdminImageUpload'
 import { AdminCreatableSelect } from '@/components/admin/form/AdminCreatableSelect'
 import { listAllRegions, createRegion } from '@/lib/repositories/regions.admin'
@@ -175,6 +176,11 @@ export function DevelopmentForm({
           onChange={(value) => update('neighborhood', value)}
           required
           error={errors.neighborhood}
+        />
+        <AdminMapPicker
+          lat={state.lat}
+          lng={state.lng}
+          onChange={({ lat, lng }) => setState((current) => ({ ...current, lat, lng }))}
         />
       </AdminFormSection>
 

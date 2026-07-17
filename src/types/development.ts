@@ -13,6 +13,8 @@ export type Development = {
   regionId: string
   city: string
   neighborhood: string
+  lat?: number
+  lng?: number
   deliveryDate?: string
   priceFrom?: number
   areaFrom?: number
@@ -43,6 +45,8 @@ export type CreateDevelopmentInput = {
   regionId: string
   city: string
   neighborhood: string
+  lat?: number
+  lng?: number
   deliveryDate?: string
   priceFrom?: number
   areaFrom?: number
