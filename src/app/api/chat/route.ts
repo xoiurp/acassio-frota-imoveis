@@ -5,18 +5,16 @@ import { parseLeadForm } from '@/domain/lead-form'
 import { createLeadAsClient } from '@/lib/repositories/clients.public'
 
 /**
- * Pré-atendimento com Gemini Flash (Gemini Developer API, free tier — o projeto
- * não tem billing, então Vertex AI está fora). Autenticação via service account
- * dedicada (GEMINI_SERVICE_ACCOUNT: JSON inline ou caminho do arquivo), gerando
- * token OAuth com escopo generative-language. GEMINI_API_KEY, se definida, tem
- * preferência. O modelo tem uma tool `registrar_lead` que grava em `clients`.
+ * Pré-atendimento com Gemini via Vertex AI (billing habilitado). Autenticação
+ * pela service account dedicada (GEMINI_SERVICE_ACCOUNT: JSON inline ou caminho),
+ * token OAuth com escopo cloud-platform. O modelo tem uma tool `registrar_lead`
+ * que grava em `clients`. Fallback de modelo p/ sobreviver a 503/429 pontuais.
  */
 
-// gemini-2.5-flash saiu do free tier p/ contas novas; os aliases *-latest são o
-// equivalente atual. Fallback em cadeia p/ sobreviver a 503/429 do free tier.
+const VERTEX_LOCATION = 'global'
 const MODELS = [
-  process.env.GEMINI_MODEL ?? 'gemini-flash-latest',
-  'gemini-flash-lite-latest',
+  process.env.GEMINI_MODEL ?? 'gemini-2.5-flash',
+  'gemini-flash-latest',
 ]
 const MAX_MESSAGES = 24
 const MAX_CHARS = 1200
@@ -81,7 +79,7 @@ type ServiceAccount = { client_email: string; private_key: string; project_id: s
 
 function loadServiceAccount(): ServiceAccount {
   const raw = process.env.GEMINI_SERVICE_ACCOUNT?.trim()
-  if (!raw) throw new Error('Defina GEMINI_SERVICE_ACCOUNT (JSON ou caminho) ou GEMINI_API_KEY')
+  if (!raw) throw new Error('Defina GEMINI_SERVICE_ACCOUNT (JSON inline ou caminho do arquivo)')
   return JSON.parse(raw.startsWith('{') ? raw : readFileSync(raw, 'utf8')) as ServiceAccount
 }
 
@@ -95,7 +93,7 @@ async function saAccessToken(sa: ServiceAccount): Promise<string> {
   const now = Math.floor(Date.now() / 1000)
   const unsigned = `${b64({ alg: 'RS256', typ: 'JWT' })}.${b64({
     iss: sa.client_email,
-    scope: 'https://www.googleapis.com/auth/generative-language',
+    scope: 'https://www.googleapis.com/auth/cloud-platform',
     aud: 'https://oauth2.googleapis.com/token',
     iat: now,
     exp: now + 3600,
@@ -112,52 +110,35 @@ async function saAccessToken(sa: ServiceAccount): Promise<string> {
   return data.access_token
 }
 
-async function geminiHeaders(): Promise<Record<string, string>> {
-  // service account tem preferência — a GEMINI_API_KEY do projeto está
-  // restrita/bloqueada p/ generateContent; fica só como fallback
-  if (process.env.GEMINI_SERVICE_ACCOUNT) {
-    const sa = loadServiceAccount()
-    return {
-      Authorization: `Bearer ${await saAccessToken(sa)}`,
-      'x-goog-user-project': sa.project_id,
-    }
-  }
-  const apiKey = process.env.GEMINI_API_KEY
-  if (apiKey) return { 'x-goog-api-key': apiKey }
-  throw new Error('Defina GEMINI_SERVICE_ACCOUNT (JSON ou caminho) ou GEMINI_API_KEY')
-}
-
 async function callGemini(contents: GeminiContent[]): Promise<GeminiPart[]> {
-  const headers = await geminiHeaders()
+  const sa = loadServiceAccount()
+  const token = await saAccessToken(sa)
+  const base = `https://aiplatform.googleapis.com/v1/projects/${sa.project_id}/locations/${VERTEX_LOCATION}/publishers/google/models`
   let lastError = ''
   for (const model of MODELS) {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...headers },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-          contents,
-          tools: [LEAD_TOOL],
-          generationConfig: {
-            temperature: 0.6,
-            maxOutputTokens: 1024,
-            thinkingConfig: { thinkingBudget: 0 },
-          },
-        }),
-      },
-    )
+    const res = await fetch(`${base}/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents,
+        tools: [LEAD_TOOL],
+        generationConfig: {
+          temperature: 0.6,
+          maxOutputTokens: 1024,
+          thinkingConfig: { thinkingBudget: 0 },
+        },
+      }),
+    })
     if (res.ok) {
       const data = (await res.json()) as {
         candidates?: { content?: { parts?: GeminiPart[] } }[]
       }
       return data.candidates?.[0]?.content?.parts ?? []
     }
-    lastError = `Gemini ${model} ${res.status}: ${(await res.text()).slice(0, 300)}`
-    // 403 (modelo bloqueado no free tier), 404 (indisponível), 429 (quota) e
-    // 503 (sobrecarga) → tenta o próximo modelo
-    if (![403, 404, 429, 503].includes(res.status)) break
+    lastError = `Vertex ${model} ${res.status}: ${(await res.text()).slice(0, 300)}`
+    // 404 (modelo indisponível), 429 (quota) e 503 (sobrecarga) → próximo modelo
+    if (![404, 429, 503].includes(res.status)) break
   }
   throw new Error(lastError)
 }

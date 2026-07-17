@@ -1,0 +1,155 @@
+# Plano Técnico — Pipeline PDF → Landing de Lançamento (Page Builder)
+
+> Base: brief final `prompt-feature-lancamento-page-builder_1.md`.
+> Stack: Next.js 16 (App Router) + React 19 + Tailwind v4 + Firestore + R2 + deploy Vercel.
+> Princípio: zero fricção para o corretor; landing é **isca/resumo**, objetivo = conversão em contato.
+
+## 0. Pré-requisitos — estado atual
+
+- **Billing GCP**: habilitado (`billingEnabled: true`). ✅
+- **APIs ativas**: `aiplatform`, `run`, `cloudtasks`. ✅
+- **Grounding verificado**: Puck suporta React 19 (v0.17+) e Next 16; `<Render>` roda em RSC/SSR. docling-serve tem container oficial (CPU-only) e API v1 estável → Cloud Run.
+- **Pendência de segurança**: as Firestore rules hoje são permissivas (qualquer autenticado = admin). Precisam endurecer **antes** de multi-corretor. Ver `rules-hardening-pendente`.
+
+## 1. Arquitetura
+
+```
+Corretor (admin) ── upload PDF ──▶ [Next API /api/admin/lancamentos/ingest] (Vercel)
+                                     • grava PDF no R2
+                                     • cria Firestore lancamentos/{id} {status:'processing'}
+                                     • enfileira Cloud Task
+                                            │
+                                            ▼
+                                   [Cloud Tasks] (retry/backoff)
+                                            │
+                                            ▼
+                          [Worker — Cloud Run service]  ◀── HTTP ──▶ [docling-serve — Cloud Run]
+                            1. baixa PDF do R2
+                            2. Docling → markdown + tabelas + figuras (página/bbox)
+                            3. classifica assets (Docling picture annotation; fallback Gemini Flash)
+                            4. sobe assets válidos p/ R2
+                            5. Vertex Gemini → structured output validado por Zod
+                               (fallback: Gemini vision por página se o texto do Docling for insuficiente)
+                            6. converte extração → Puck data (preenche blocos)
+                            7. Firestore lancamentos/{id} {status:'ready', pageData, galleryAssets, meta}
+                                            │
+        Front (admin) escuta onSnapshot ◀──┘  status/step → tela de progresso amigável
+                            status:'ready' → redireciona p/ /admin/lancamentos/{id}/editor
+                                            │
+                                            ▼
+                          [Editor] <Puck config data onChange=autosave→Firestore>
+                                            │  publicar (1 clique)
+                                            ▼
+                          [Público] /lancamento/[slug] — Server Component <Render config data>
+                                     SSR, sem bundle do editor, metadata OG dinâmica
+```
+
+### Decisões de arquitetura
+
+- **Docling roda em Cloud Run, não na Vercel.** Modelos de layout são pesados; a Vercel tem teto de 300s e memória limitada. Cloud Run (container oficial CPU-only, scale-to-zero) é o encaixe natural; o custo em repouso é zero.
+- **Worker separado do docling-serve.** docling-serve só faz parsing (stateless). O worker orquestra: R2, classificação, Vertex, montagem do Puck data, escrita no Firestore. Recomendo o **worker em Node/TS** (reaproveita Zod, o SDK do R2 e os tipos do projeto; um só ecossistema de linguagem) chamando o docling-serve por HTTP.
+- **Cloud Tasks desacopla upload de processamento** e dá retry com backoff — a rota de upload responde em ms; o trabalho pesado roda fora do request.
+- **Firestore como canal de progresso.** O worker escreve `status` + `step` (string amigável); o front faz `onSnapshot`. Sem WebSocket próprio, sem polling manual.
+- **Editor e render separados.** `<Puck>` é Client Component ('use client'); a landing pública usa só `<Render>` (RSC) → página leve e indexável, sem o bundle do editor.
+- **Segurança entre serviços (não pública).** A rota do worker no Cloud Run **não é pública**: exige **OIDC token do Cloud Tasks** com uma service account *invoker* dedicada (`roles/run.invoker`). O **docling-serve fica com ingress interno** — só o worker fala com ele. Sem isso, qualquer um que descubra a URL processa PDFs na nossa conta.
+
+## 2. Modelo de dados + schema Zod (contrato pipeline↔Puck)
+
+**Firestore `lancamentos/{id}`:**
+```
+{
+  status: 'processing' | 'ready' | 'failed'
+  step?: string                 // mensagem amigável da etapa atual
+  error?: string                // só em 'failed' (mensagem humana)
+  slug: string
+  published: boolean
+  pdfUrl: string                // R2 (interno)
+  galleryAssets: Asset[]        // { id, url, kind, page, w, h }
+  meta: { nome, construtora?, bairro, cidade, statusObra?, disclaimerTexto? }
+  pageData: PuckData            // o que o editor/Render consomem
+  createdBy, createdAt, updatedAt, publishedAt?
+}
+```
+
+**Schema Zod da extração** (o LLM devolve isso; números ficam fora — escopo isca):
+```ts
+const Asset = z.object({ id: z.string(), url: z.string().url(),
+  kind: z.enum(['render_fachada','perspectiva','ambiente','mapa','logo','planta','decorativa']),
+  page: z.number().int(), w: z.number(), h: z.number() })
+
+const LancamentoExtraction = z.object({
+  nome: z.string(),
+  tagline: z.string().nullable(),
+  bairro: z.string().nullable(),
+  cidade: z.string().nullable(),
+  statusObra: z.string().nullable(),            // "lançamento", "em obras", "pronto"
+  sobreTexto: z.string().nullable(),            // institucional curto/aspiracional
+  diferenciais: z.array(z.object({ titulo: z.string(), icone: IconEnum })).max(12),
+  renders: z.array(z.string()),                 // ids de Asset (kind render/perspectiva/ambiente)
+  localizacao: z.object({ endereco: z.string().nullable(), bairroTexto: z.string().nullable(),
+    lat: z.number().nullable(), lng: z.number().nullable(),
+    distancias: z.array(z.object({ label: z.string(), valor: z.string() })).default([]) }),
+  construtora: z.object({ logoAssetId: z.string().nullable(), texto: z.string().nullable() }),
+  disclaimerTexto: z.string().nullable(),
+})
+```
+- **IconEnum** = subconjunto curado de ~20–30 ícones Lucide nomeados **dentro do próprio schema Zod**, para o Gemini escolher do enum em vez de inventar nome. Diferencial sem match razoável → ícone genérico (`sparkles`), nunca erro.
+- **Assets `planta`/`decorativa` não vão para a landing.** `planta` → guardado como material interno (Fase 2); `decorativa` → descartado.
+- Campos `null`/vazios → o bloco correspondente nasce em **placeholder editável** (nunca erro).
+
+## 3. Puck config — blocos v1
+
+9 blocos, todos no design system (tokens, Cormorant/DM Sans, animações). Cada um com `defaultProps` = estado vazio elegante.
+
+| Bloco | Reaproveita | Novo? |
+|---|---|---|
+| `HeroLancamento` | padrão dos heros existentes | ajuste |
+| `SobreEmpreendimento` | `DetailSection` | ajuste |
+| `Diferenciais` | grid de amenities do `PropertyDetail` | ajuste |
+| `GaleriaRenders` | `DetailGallery` (lightbox) | ajuste |
+| `Localizacao` | **`PropertyMap` (Leaflet híbrido) + seletor lat/lng já pronto** | reuso |
+| `SobreConstrutora` | — | novo (simples) |
+| `CTAWhatsApp` | **`ACASSIO.whatsappUrl`** | novo (wrapper) |
+| `FormularioLead` | **`DetailContactCard`/`LeadForm` (modos telefone/e-mail) + `/api/lead`** | reuso |
+| `DisclaimerLegal` | — | novo, **fixo e não removível** |
+
+**Disclaimer — prioridade invertida:** quando o book traz o próprio texto legal (o UPSIDE traz, com referência à **Lei 4.591/64** do preço de custo), **o texto do book prevalece** — costuma ser exigência da construtora/regime jurídico. O template fixo da marca cobre só a **ausência**, e no mínimo com "imagens meramente ilustrativas".
+
+- **Permissions API (papel corretor):** editar props (texto inline, trocar imagem da galeria, escolher variante de estilo). Bloqueado: adicionar/remover/reordenar blocos estruturais e remover o `DisclaimerLegal`. Papel **admin**: tudo.
+- **Imagem = "galeria do lançamento".** Campo custom do Puck que lista `galleryAssets` + upload novo (→ R2). O corretor nunca vê URL.
+- **Estilo = variações pré-aprovadas.** Prop `variant` enum (2–3 esquemas claro/escuro por seção). Nunca valor livre de cor/fonte/espaçamento.
+- **Autosave:** `onChange` do Puck (debounce) → grava `pageData` no Firestore. Sem botão salvar.
+
+## 4. Job assíncrono — infra e custo
+
+- **Etapas com mensagem amigável** (worker escreve `step`): "Lendo o material do lançamento…" → "Separando plantas e imagens…" → "Organizando os textos…" → "Montando sua página…".
+- **Falha total** (PDF corrompido/ilegível): `status:'failed'` + mensagem humana + botão nova tentativa.
+- **Falha parcial**: nunca vira `failed` — gera `ready` com blocos em placeholder.
+- **Fallback de parsing**: se a cobertura de texto do Docling < limiar (book 100% rasterizado) → Gemini vision por página → mesmo schema Zod.
+- **Classificação de assets — medir o VLM na Fase 0.** O picture annotation do Docling roda um VLM; em Cloud Run CPU-only, com ~71 imagens/book, pode custar minutos. Estratégia: **pré-filtro heurístico barato** (dimensão, aspect ratio, página de origem, **deduplicação por hash** — o UPSIDE repete a mesma imagem de fundo em dezenas de páginas) e LLM só nas ambíguas; se ainda lento, **Gemini Flash-Lite por lote** (fração de centavo). A Fase 0 decide com número, não opinião.
+- **Custo estimado por book** (confirmar na POC formal): Docling em Cloud Run CPU (~1–3 min, centavos); Vertex Gemini structured output 1 chamada (fração de centavo a alguns centavos); classificação de assets nativa do Docling = grátis (se usar Gemini Flash por imagem, vigiar custo); R2 desprezível. **Ordem de grandeza: US$ 0,02–0,15/book**, dominado por usar ou não o fallback de vision por página. Sem uso, custo zero (scale-to-zero).
+
+## 5. Fases e estimativas
+
+- **Fase 0 — POC formal do parsing** (~1 sprint). Rodar docling-serve (Cloud Run) contra o **UPSIDE** (`E:\Acassio Frota\BOOK - UPSIDE_.pdf`, 50 págs) + 1–2 outros. **Pedido dirigido ao corretor: que um deles seja um caso ruim de propósito** (book antigo, escaneado ou exportado como imagem pura) — três books "bonitos" do Canva dão 90%+ e não testam o fallback; só o caso feio calibra o limiar do vision. Medir % de blocos preenchidos (meta ≥90%), qualidade/tempo dos assets (VLM vs heurística), e **fechar o limiar do fallback**. Entregável: relatório de parse + **schema Zod final**. *Não escreve UI.*
+- **Fase 1 — MVP ponta a ponta** (~2–3 sprints). Upload + job (Cloud Tasks + worker + docling-serve) + mapeamento Vertex + Puck config (9 blocos) + editor com Permissions + autosave + render SSR público + publicação 1-clique + tela de progresso. **Pré-requisito de deploy do editor: hardening das Firestore rules** (o autosave e a publicação já escrevem em `lancamentos/{id}` — no instante em que um corretor real toca o produto, as rules permissivas já são superfície de risco). Entregável: corretor vai do PDF à página publicada.
+- **Fase 2 — polimento/extras** (~1–2 sprints). Variações de estilo, duplicar lançamento, versionamento/histórico, e **"ficha interna do corretor"** (tipologias/plantas/fluxo extraídos, visíveis só no admin).
+
+*Estimativas em faixas; refinar após a Fase 0, que calibra o esforço real de extração.*
+
+## 6. Riscos e mitigação
+
+- **Book 100% rasterizado** → fallback Gemini vision por página (mesmo schema).
+- **CSS do Tailwind v4 dentro do iframe do Puck** → `frameProps`/`overrides`; validar no spike.
+- **Custo do fallback de vision** → medir e limitar (cap por book).
+- **Rules do Firestore permissivas** → endurecer **dentro da Fase 1** (pré-requisito do deploy do editor), não na Fase 2.
+- **Cold start do Cloud Run (modelos Docling)** → aceitável (fluxo é assíncrono) ou `min-instances=1` se latência incomodar.
+- **Serviços internos expostos** → worker exige OIDC do Cloud Tasks (SA invoker dedicada); docling-serve com ingress interno (§1).
+
+## 7. Decisões — resolvidas (2026-07-17)
+
+1. **Worker em Node/TS.** ✅ Python isolado atrás do HTTP do docling-serve; worker reaproveita Zod, tipos e SDK do R2.
+2. **Ícones Lucide, subconjunto curado.** ✅ `IconEnum` = os ~20–30 nomes no schema Zod; sem match → `sparkles`, nunca erro.
+3. **Disclaimer com prioridade invertida.** ✅ Texto do book prevalece (Lei 4.591/64 etc.); template da marca só na ausência, com "imagens meramente ilustrativas".
+4. **Slug não editável pelo corretor; editável pelo admin com 301.** ✅ Coleção `slugRedirects/{slugAntigo} → lancamentoId`; o route handler de `/lancamento/[slug]` resolve redirect antes do 404 (link de WhatsApp não pode quebrar). Simplificação v1 aceitável: slug travado após a 1ª publicação.
+5. **Chatbot → Vertex agora, em paralelo.** ✅ Migrar antes de o pipeline competir pela cota da mesma família de API.
