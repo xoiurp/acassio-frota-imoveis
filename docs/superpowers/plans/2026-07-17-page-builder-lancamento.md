@@ -23,13 +23,13 @@ Corretor (admin) ── upload PDF ──▶ [Next API /api/admin/lancamentos/in
                                    [Cloud Tasks] (retry/backoff)
                                             │
                                             ▼
-                          [Worker — Cloud Run service]  ◀── HTTP ──▶ [docling-serve — Cloud Run]
+                          [Worker — Cloud Run service]   (Docling FORA do caminho — ver §9)
                             1. baixa PDF do R2
-                            2. Docling → markdown + tabelas + figuras (página/bbox)
-                            3. classifica assets (Docling picture annotation; fallback Gemini Flash)
+                            2. extrator leve (mupdf.js) → texto + imagens por página
+                            3. dedup por hash + filtro ≥800px → assets; classifica (heurística + Gemini Flash nas ambíguas)
                             4. sobe assets válidos p/ R2
                             5. Vertex Gemini → structured output validado por Zod
-                               (fallback: Gemini vision por página se o texto do Docling for insuficiente)
+                               (fallback baixa-cobertura: rasteriza página → Gemini vision → mesmo schema)
                             6. converte extração → Puck data (preenche blocos)
                             7. Firestore lancamentos/{id} {status:'ready', pageData, galleryAssets, meta}
                                             │
@@ -46,8 +46,8 @@ Corretor (admin) ── upload PDF ──▶ [Next API /api/admin/lancamentos/in
 
 ### Decisões de arquitetura
 
-- **Docling roda em Cloud Run, não na Vercel.** Modelos de layout são pesados; a Vercel tem teto de 300s e memória limitada. Cloud Run (container oficial CPU-only, scale-to-zero) é o encaixe natural; o custo em repouso é zero.
-- **Worker separado do docling-serve.** docling-serve só faz parsing (stateless). O worker orquestra: R2, classificação, Vertex, montagem do Puck data, escrita no Firestore. Recomendo o **worker em Node/TS** (reaproveita Zod, o SDK do R2 e os tipos do projeto; um só ecossistema de linguagem) chamando o docling-serve por HTTP.
+- **Extrator leve no worker, não Docling** (pivô da Fase 0 — ver §8/§9). O Docling-CPU não terminou o UPSIDE em 12 min; `mupdf.js` (WASM) faz texto+imagens em segundos e roda no próprio worker. Docling foi relegado à Fase 2 (ficha interna).
+- **Worker em Node/TS** (reaproveita Zod, SDK do R2 e tipos; um só ecossistema). Orquestra: extração (mupdf.js), dedup/classificação de assets, R2, Vertex, montagem do Puck data e escrita no Firestore. Roda em Cloud Run (ou até Vercel, já que sem Docling a carga é leve — a decidir na Fase 1).
 - **Cloud Tasks desacopla upload de processamento** e dá retry com backoff — a rota de upload responde em ms; o trabalho pesado roda fora do request.
 - **Firestore como canal de progresso.** O worker escreve `status` + `step` (string amigável); o front faz `onSnapshot`. Sem WebSocket próprio, sem polling manual.
 - **Editor e render separados.** `<Puck>` é Client Component ('use client'); a landing pública usa só `<Render>` (RSC) → página leve e indexável, sem o bundle do editor.
@@ -178,6 +178,18 @@ Deployei o `docling-serve-cpu` no Cloud Run (4 vCPU / 8 GB, gen2, privado, OIDC 
 
 O serviço Cloud Run foi **deletado** após o teste (para o compute); a imagem fica no Artifact Registry (`us-central1-docker.pkg.dev/acassiofrotaimoveis/docling/docling-serve-cpu`) para redeploy em ~2 min quando decidirmos o rumo.
 
-## 9. Decisão pendente para o Gustav (pós-Fase 0)
+## 9. DECISÃO — pivô do extrator (2026-07-17, aprovado pelo Gustav)
 
-O caminho feliz precisa do Docling, ou um extrator leve (PyMuPDF/pdf.js) + Gemini basta, com Docling só como fallback para books ruins? A evidência: PyMuPDF pegou 100% do texto-isca do UPSIDE em ~1 s; Docling-CPU não terminou em 12 min. Recomendação: **extrator leve como primário, Docling como fallback** — mais rápido, mais barato, e a Fase 0 do book "feio" dirá se o fallback precisa ser Docling+OCR ou direto Gemini vision.
+**Docling sai completamente do caminho da landing.** O Docling em [A] foi recomendação feita quando o escopo ainda incluía tabelas de tipologia e plantas com medidas. A evidência da Fase 0 + o escopo-isca derrubaram as duas pernas da justificativa: (1) o valor diferencial do Docling (tabelas, estrutura, figura↔bbox) **a landing não usa**; (2) o custo operacional (**>12 min bloqueando a instância**, mesmo descontando cold start) é incompatível com "cai direto no editor". **O brief muda; a evidência manda (12 min vs ~1 s).** Não restaurar Docling no caminho feliz sem reabrir esta evidência.
+
+**Arquitetura revisada (aprovada):**
+1. **Caminho feliz:** extrator leve no worker → texto + inventário de imagens (dedup por hash, filtro ≥800px) em segundos → Gemini structured output → Puck data. Cobre o UPSIDE em 100%.
+2. **Fallback de baixa cobertura:** páginas (ou book inteiro) com texto abaixo do limiar → **rasteriza e manda para Gemini vision**, convergindo no mesmo schema Zod. *Não usar Docling+OCR aqui:* book rasterizado é exatamente o pior caso do Docling (OCR de 50 págs em CPU, mais lento que os 12 min); vision resolve em segundos por centavos, com o cap de custo/book já no plano.
+3. **Docling → Fase 2 apenas:** candidato para a "ficha interna do corretor" (tabelas de fluxo, plantas com medidas — o forte dele), em background, sem pressão de UX. Variante GPU/L4 testada só se/quando a Fase 2 existir. Imagem fica no Artifact Registry (custo desprezível, redeploy em ~2 min).
+
+**Ponto de implementação (extrator leve em worker Node/TS):**
+- **Preferência 1 — `mupdf.js` — VALIDADO ✅ (2026-07-17).** Pacote `mupdf` no npm (WASM oficial da Artifex), instalou limpo. UPSIDE: **50 págs em 286 ms**, 10.118 chars, **acentuação perfeita**, 100% dos termos-isca presentes (piscina, salão, fechadura, 4591, preço de custo, ponta das canas, csx), **113 blocos de imagem com posição/bbox** via `toStructuredText("preserve-images")`. Ecossistema Node único mantido.
+  - *Aberto p/ Fase 1:* confirmar extração de **bytes** de imagem (não só bbox) para upload+hash/dedup no R2. Se o WASM não expuser os bytes direto, cai na Preferência 2.
+- **Preferência 2 (se faltar algo, ex.: bytes de imagem):** CLI Python mínimo com PyMuPDF **dentro do mesmo container do worker**, chamado como subprocess — sem serviço extra, sem HTTP.
+
+**Critério de saída da Fase 0 (inalterado):** o book "feio" calibra o limiar texto→vision. Se o cliente demorar, fabricar caso ruim sintético (rasterizar o UPSIDE → PDF sem camada de texto) para destravar a calibração hoje — não substitui um escaneado real, mas exercita o fallback.
