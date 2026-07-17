@@ -165,4 +165,19 @@ Caracterização determinística do `BOOK - UPSIDE_.pdf` (50 págs, 12,4 MB) via
 
 > **Nota metodológica (correção de rota):** a primeira passada concluiu erroneamente que diferenciais/disclaimer estavam "assados em imagem". Era **falso negativo por keyword ruim** — a sondagem buscou `"lazer"` (a página usa "Áreas Comuns/Piscina") e `"4.591"` com ponto (o texto é `"4591/64"`). Ao buscar os termos reais, todos aparecem no dump do PyMuPDF. Lição: **sondar com as strings literais do documento, não com sinônimos/formatações supostas.**
 
-**Próximo passo da Fase 0:** rodar o `docling-serve` (Cloud Run) contra o UPSIDE para validar (a) a **estrutura** do markdown do Docling (headings/seções que ajudam o LLM a organizar) e a extração de **figuras com página/bbox**; (b) tempo/memória reais de OCR em CPU (parâmetro de custo da Fase 1). O caminho de **vision** só será exercitado com o book "feio" (escaneado/imagem pura) — que calibra o limiar de quando cair no fallback.
+### Achado de infra: Docling em CPU é impraticável no caminho feliz (2026-07-17)
+
+Deployei o `docling-serve-cpu` no Cloud Run (4 vCPU / 8 GB, gen2, privado, OIDC — tudo validado: espelhei a imagem quay→Artifact Registry via Cloud Build, invoquei via ID token da SA `vertex@`). Submeti o UPSIDE (`/v1/convert/file/async`, `do_ocr=false`, `do_table_structure=false`):
+
+- **>12 min sem concluir** (status `started` o tempo todo), **zero logs de progresso** do Docling (nem download de modelo, nem página, nem erro/OOM). Impraticável para a UX "cai direto no editor" — o corretor não espera 12 min numa tela de progresso.
+- Em contraste, a extração **determinística com PyMuPDF levou ~1 s** e já entregou **todo o texto-isca** (institucional, bairro, diferenciais, disclaimer) + inventário de imagens com dedup.
+
+**Questão de arquitetura que isso levanta:** para a landing-isca (texto + imagens; sem tabelas, sem plantas, sem números), **precisamos mesmo do Docling no caminho feliz?** O valor do Docling (markdown estruturado, tabelas, figura↔bbox) é maior do que a isca exige, e o custo em CPU é proibitivo. Alternativas a decidir (§9):
+1. **Extrator leve como primário** (PyMuPDF-classe, roda rápido/barato no worker) + Gemini organiza → Docling vira **fallback/enriquecimento** para books difíceis.
+2. **Manter Docling, mas viável:** GPU no Cloud Run (L4) para acelerar os modelos, ou modo de pipeline mais leve, ou cap de páginas — cada um adiciona custo/complexidade.
+
+O serviço Cloud Run foi **deletado** após o teste (para o compute); a imagem fica no Artifact Registry (`us-central1-docker.pkg.dev/acassiofrotaimoveis/docling/docling-serve-cpu`) para redeploy em ~2 min quando decidirmos o rumo.
+
+## 9. Decisão pendente para o Gustav (pós-Fase 0)
+
+O caminho feliz precisa do Docling, ou um extrator leve (PyMuPDF/pdf.js) + Gemini basta, com Docling só como fallback para books ruins? A evidência: PyMuPDF pegou 100% do texto-isca do UPSIDE em ~1 s; Docling-CPU não terminou em 12 min. Recomendação: **extrator leve como primário, Docling como fallback** — mais rápido, mais barato, e a Fase 0 do book "feio" dirá se o fallback precisa ser Docling+OCR ou direto Gemini vision.
