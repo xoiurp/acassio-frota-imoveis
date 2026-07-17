@@ -80,7 +80,8 @@ Como `clients` era só teste, esta conclusão é academicamente relevante mas **
 - 2026-07-17 — [agente] merge `security/admin-claim-hardening` (commit `0e749de`); deploy **rules primeiro** (via API REST) → **app depois** (Vercel prod).
 - 2026-07-17 — prova do **negativo** OK (conta sem-claim negada nas 3 camadas: RULES 403, ROTA 401, GUARD redirect).
 - 2026-07-17 — **FALHA DE VERIFICAÇÃO (agente):** o "pode subir" do dono reportava a claim concedida, mas ela **nunca foi setada** (`gustavobressanin6` estava sem `customAttributes`). O agente não verificou o **positivo** (chave do admin funciona) antes de chamar de fechado → **dono ficou trancado fora** do próprio admin. Lição: hardening de auth exige provar os DOIS lados (nega sem-claim E permite com-claim) antes de declarar fechado.
-- 2026-07-17 — **destrave:** claim `{"admin":true}` concedida a `gustavobressanin6@gmail.com` pela sessão gcloud do próprio dono (owner, `accounts:update` do Identity Toolkit) — NÃO pela SA. Confirmado no lookup. Dono precisa logout/login p/ o token refletir. (`Acassiofrota@gmail.com` ainda não existe — conceder quando criar.)
+- 2026-07-17 — **destrave:** claim `{"admin":true}` concedida a `gustavobressanin6@gmail.com` pela sessão gcloud do próprio dono (owner, `accounts:update` do Identity Toolkit) — NÃO pela SA. Confirmado no lookup. (`Acassiofrota@gmail.com` ainda não existe — conceder quando criar.)
+- 2026-07-17 — **POSITIVO verificado:** dono logou e acessou o `/admin` após logout/login. Com negativo + positivo provados, o incidente está **efetivamente FECHADO**. Pendência de higiene: signup ainda aberto (neutralizado pela claim).
 
 ## Pendência (higiene, não vazamento): signup ainda aberto
 
