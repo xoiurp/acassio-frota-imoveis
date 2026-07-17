@@ -65,7 +65,7 @@ export function AcassioFooter() {
                 marginBottom: 16,
               }}
             >
-              ACÁSSIO <span style={{ color: 'var(--gold)' }}>FROTA</span>
+              FROTA <span style={{ color: 'var(--gold)' }}>IMÓVEIS</span>
             </div>
             <p style={{ fontSize: 14, lineHeight: 1.7, color: muted, maxWidth: 280, margin: 0 }}>
               Lançamentos, alto padrão e oportunidades de investimento em Florianópolis e região.

@@ -48,7 +48,7 @@ export function AcassioNav() {
             whiteSpace: 'nowrap',
           }}
         >
-          ACÁSSIO <span style={{ color: 'var(--gold)' }}>FROTA</span>
+          FROTA <span style={{ color: 'var(--gold)' }}>IMÓVEIS</span>
         </Link>
 
         <div className="hero-nav-links" style={{ display: 'flex', alignItems: 'center', gap: 34 }}>

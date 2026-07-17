@@ -286,7 +286,9 @@ export default async function LancamentoPage({ params }: Props) {
             text="Apresento as plantas, condições de pagamento e a disponibilidade de unidades deste empreendimento."
             whatsappHref={whatsappHref}
             secondaryLabel="Receber apresentação completa"
-            secondaryHref={whatsappHref}
+            leadSource={`lancamento:${development.slug}`}
+            leadContext={`Apresentação — ${development.title} (código ${development.code})`}
+            leadContact="email"
           />
         </div>
 

@@ -17,6 +17,8 @@ export type DetailContactCardProps = {
   leadSource?: string
   /** Contexto do pedido (ex.: título do imóvel) — vai na mensagem do lead. */
   leadContext?: string
+  /** Contato pedido no formulário: 'phone' (visita) ou 'email' (apresentação). */
+  leadContact?: 'phone' | 'email'
 }
 
 const ERROR = '#d98a6a'
@@ -31,9 +33,36 @@ const inputStyle: React.CSSProperties = {
   outline: 'none',
 }
 
-function VisitForm({ source, context }: { source: string; context?: string }) {
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+type LeadMode = 'phone' | 'email'
+
+const MODE_CONFIG: Record<
+  LeadMode,
+  { objetivo: string; submit: string; success: string; placeholder: string; aria: string; inputType: string }
+> = {
+  phone: {
+    objetivo: 'Agendar visita',
+    submit: 'Solicitar visita',
+    success: 'Pedido recebido! Entramos em contato para combinar o melhor dia e horário da sua visita.',
+    placeholder: 'WhatsApp — (48) 99999-9999',
+    aria: 'Seu WhatsApp',
+    inputType: 'tel',
+  },
+  email: {
+    objetivo: 'Receber apresentação',
+    submit: 'Receber apresentação',
+    success: 'Perfeito! Enviaremos a apresentação completa para o seu e-mail em instantes.',
+    placeholder: 'Seu melhor e-mail',
+    aria: 'Seu e-mail',
+    inputType: 'email',
+  },
+}
+
+function LeadForm({ source, context, mode }: { source: string; context?: string; mode: LeadMode }) {
+  const cfg = MODE_CONFIG[mode]
   const [name, setName] = useState('')
-  const [phone, setPhone] = useState('')
+  const [contact, setContact] = useState('')
   const [message, setMessage] = useState('')
   const [company, setCompany] = useState('') // honeypot
   const [error, setError] = useState<string | null>(null)
@@ -46,8 +75,12 @@ function VisitForm({ source, context }: { source: string; context?: string }) {
       setError('Informe seu nome.')
       return
     }
-    if (phone.replace(/\D/g, '').length < 10) {
+    if (mode === 'phone' && contact.replace(/\D/g, '').length < 10) {
       setError('Informe um WhatsApp válido com DDD.')
+      return
+    }
+    if (mode === 'email' && !EMAIL_RE.test(contact.trim())) {
+      setError('Informe um e-mail válido.')
       return
     }
     setError(null)
@@ -59,8 +92,9 @@ function VisitForm({ source, context }: { source: string; context?: string }) {
         body: JSON.stringify({
           source,
           name,
-          phone,
-          objetivo: 'Agendar visita',
+          phone: mode === 'phone' ? contact : undefined,
+          email: mode === 'email' ? contact : undefined,
+          objetivo: cfg.objetivo,
           message: [context, message.trim()].filter(Boolean).join(' — '),
           company,
         }),
@@ -87,8 +121,7 @@ function VisitForm({ source, context }: { source: string; context?: string }) {
           color: '#1F4E5F',
         }}
       >
-        Pedido recebido! Entramos em contato para combinar o melhor dia e
-        horário da sua visita.
+        {cfg.success}
       </div>
     )
   }
@@ -114,21 +147,23 @@ function VisitForm({ source, context }: { source: string; context?: string }) {
         style={inputStyle}
       />
       <input
-        type="tel"
-        value={phone}
-        onChange={(e) => { setPhone(e.target.value); if (error) setError(null) }}
-        placeholder="WhatsApp — (48) 99999-9999"
-        aria-label="Seu WhatsApp"
+        type={cfg.inputType}
+        value={contact}
+        onChange={(e) => { setContact(e.target.value); if (error) setError(null) }}
+        placeholder={cfg.placeholder}
+        aria-label={cfg.aria}
         style={inputStyle}
       />
-      <textarea
-        value={message}
-        onChange={(e) => setMessage(e.target.value)}
-        placeholder="Dia e horário de preferência (opcional)"
-        aria-label="Dia e horário de preferência"
-        rows={2}
-        style={{ ...inputStyle, resize: 'vertical' }}
-      />
+      {mode === 'phone' ? (
+        <textarea
+          value={message}
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="Dia e horário de preferência (opcional)"
+          aria-label="Dia e horário de preferência"
+          rows={2}
+          style={{ ...inputStyle, resize: 'vertical' }}
+        />
+      ) : null}
       {error ? (
         <p style={{ color: ERROR, font: "500 12.5px 'Hanken Grotesk',sans-serif", margin: 0 }}>{error}</p>
       ) : null}
@@ -146,7 +181,7 @@ function VisitForm({ source, context }: { source: string; context?: string }) {
           opacity: submitting ? 0.6 : 1,
         }}
       >
-        {submitting ? 'Enviando…' : 'Solicitar visita'}
+        {submitting ? 'Enviando…' : cfg.submit}
       </button>
     </form>
   )
@@ -162,6 +197,7 @@ export function DetailContactCard({
   secondaryHref,
   leadSource,
   leadContext,
+  leadContact = 'phone',
 }: DetailContactCardProps) {
   const [formOpen, setFormOpen] = useState(false)
 
@@ -254,7 +290,9 @@ export function DetailContactCard({
             >
               {secondaryLabel}
             </button>
-            {formOpen ? <VisitForm source={leadSource} context={leadContext} /> : null}
+            {formOpen ? (
+              <LeadForm source={leadSource} context={leadContext} mode={leadContact} />
+            ) : null}
           </>
         ) : secondaryLabel && secondaryHref ? (
           <Link
