@@ -52,13 +52,28 @@ Ordem obrigatória: claim no admin real ANTES de virar guard/rules, senão o adm
 
 **Decisão registrada:** NÃO conceder `firebaseauth.admin` à service account `vertex@`. Sob incidente é quando ampliar poder de credencial é mais perigoso; o 403 dela em Auth é uma proteção a manter. A concessão de claim é ação de credencial de admin, e fica com o dono.
 
-## LGPD
+## LGPD — RESOLVIDO (sem dever)
 
-As coleções `clients`/leads contêm dados pessoais (nome, telefone, e-mail). Dependendo do volume e de quem são os titulares, pode haver uma avaliação/《notificação》de LGPD que é **do cliente**, não do time de dev. Registrado aqui como diligência; não é alarme.
+**Confirmado pelo dono (2026-07-17): a coleção `clients` é 100% dado de teste.** Não há titular real → não há exposição de dados pessoais → **não há dever de notificação sob a LGPD**. A correção de segurança permanece obrigatória (admin aberto se conserta, independe de LGPD); o timing foi favorável — fechado **antes** de lead real entrar, não depois.
+
+## Forense do passado — ENCERRADO
+
+Conclusão final, que não melhora com mais análise: **não temos como excluir acesso passado.** Três falsos-negativos empilhados tornam a lista de usuários e as métricas insuficientes para *demonstrar* ausência de acesso:
+1. **Lista de usuários**: `accounts:signUp` → `idToken` → `accounts:delete` remove a conta; um acesso cuidadoso não deixa rastro (o próprio dev demonstrou o `signUp`+`delete`).
+2. **`lastSignInTime`**: o `idToken` do `signUp` bate direto na REST do Firestore sem `signInWithEmailAndPassword` → leitura possível com sign-in vazio.
+3. **`read_count`** (Cloud Monitoring, verificado): um dump de coleção pequena fica **abaixo do piso de ruído**; a janela retida era só ~3 semanas. Sem pico de varredura em massa (exclui só o cenário barulhento).
+4. **Data Access audit logs**: estavam **off** → a única fonte que reconstruiria "quem leu o quê" não existia.
+
+Como `clients` era só teste, esta conclusão é academicamente relevante mas **sem consequência prática** (não havia dado real a ter sido lido). Registrada para a trilha.
+
+## Decisão consciente — audit logs
+
+**Data Write** habilitado agora (barato, cobre alterações daqui pra frente). **Data Read adiado** — é o log mais caro (uma entrada por documento lido) e sem captação de lead real ainda não se justifica; entra quando a captação real começar. Não é esquecimento; é escolha registrada.
 
 ## Timeline
 
 - 2026-07-17 — descoberto e reportado; registro criado.
-- (pendente) — signup desabilitado.
-- (pendente) — claim concedida ao admin real.
-- (pendente) — guard/rules/rotas exigindo claim, deployado e verificado.
+- 2026-07-17 — forense encerrado ("não temos como excluir acesso passado"); LGPD resolvido (`clients` = teste, sem dever).
+- 2026-07-17 — [dono] signup desabilitado; Data Write audit log ligado (Read adiado); `admin:true` concedida à conta do dono.
+- (pendente — agente, após dono confirmar a claim no token) merge do `security/admin-claim-hardening` + deploy app+rules juntos.
+- (pendente) prova de fechamento: conta sem claim recebe negação nas 3 camadas → então marcar FECHADO.
