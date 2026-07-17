@@ -73,6 +73,7 @@ export default function LancamentoEditorPage({ params }: { params: Promise<{ id:
         onChange={handleChange}
         onPublish={handlePublish}
         headerTitle={status === 'saving' ? 'Salvando…' : status === 'saved' ? 'Salvo' : 'Editor de lançamento'}
+        iframe={{ enabled: false }}
       />
     </div>
   )
