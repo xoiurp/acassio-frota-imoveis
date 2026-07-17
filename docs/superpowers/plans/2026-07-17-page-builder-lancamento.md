@@ -193,3 +193,27 @@ O serviço Cloud Run foi **deletado** após o teste (para o compute); a imagem f
 - **Preferência 2 (se faltar algo, ex.: bytes de imagem):** CLI Python mínimo com PyMuPDF **dentro do mesmo container do worker**, chamado como subprocess — sem serviço extra, sem HTTP.
 
 **Critério de saída da Fase 0 (inalterado):** o book "feio" calibra o limiar texto→vision. Se o cliente demorar, fabricar caso ruim sintético (rasterizar o UPSIDE → PDF sem camada de texto) para destravar a calibração hoje — não substitui um escaneado real, mas exercita o fallback.
+
+## 10. Fase 0 — fallback vision implementado e MEDIDO (2026-07-17)
+
+Sintético fabricado do UPSIDE via mupdf (rasteriza páginas → JPEG, sem camada de texto). Vantagem do sintético: **vem com gabarito** — o caminho de texto validado é a resposta certa, então dá para diffar campo a campo o que o vision recupera. Duas variantes (limpa e degradada) para medir sensibilidade à qualidade do insumo. Todos os números via `gemini-2.5-flash` no Vertex ($0.30/M in, $2.50/M out).
+
+| Caminho | DPI/qual | Payload | Latência | Tokens (in/out) | **Custo/book** |
+|---|---|---|---|---|---|
+| Texto (gabarito) | — | ~10k chars | 6,5 s | 4154 / 1081 | **$0,0040** |
+| Vision limpa | 150 / q75 | 30,8 MB | 20,6 s | 13078 / 819 | **$0,0060** |
+| Vision degradada | 100 / q30 | 6,1 MB | 9,9 s | 13078 / 854 | **$0,0061** |
+
+**Qualidade (vision vs gabarito), idêntica nas duas variantes:**
+- **OK:** bairro, cidade, construtoraTexto (institucional completo com stats), localizacaoTexto (parágrafo de bairro válido), **disclaimerTexto (Lei 4591 completo, mesmo na degradada)**.
+- **Diferenciais: 23/27 recuperados (~85%).**
+- **DIFF trivial:** `nome` "UPSIDE. BEACH STUDIOS" vs "Upside Beach Studios" (caps/ponto do logo — normalizável).
+- **MISS:** `statusObra` ("Na planta" — o texto inferiu, o vision não; campo menor, vira placeholder editável).
+
+**Conclusões que fecham as incógnitas da Fase 0:**
+1. **Custo do cap por book (§6) com dado, não estimativa:** o pior caminho (vision, book inteiro) custa **~US$ 0,006/book**. O cap pode ser generoso (centavos) com margem enorme. Curiosidade: o custo de imagem é por *tiles/dimensão*, não por bytes — degradar o JPEG não baratece; baixar DPI sim (mas aqui 100 e 150 DPI deram os mesmos 13078 tokens).
+2. **Latência do pior caso:** **~20 s** (vision limpa) / ~10 s (degradada). A tela de progresso amigável cobre com folga — não precisamos repensar a UX. A degradada é **mais rápida e igual em qualidade** → rasterizar em DPI menor no fallback é preferível.
+3. **Detecção do fallback:** trivial (página rasterizada = 0 chars → dispara vision).
+4. **Ressalva (Gustav):** o sintético não simula artefatos de scan real (inclinação, ruído, borrão, texto pequeno). O book "feio" real continua como **teste de confirmação** — não bloqueia mais nada.
+
+**Fase 0 encerrada:** extrator primário validado (mupdf.js, 286 ms), pivô Docling→leve decidido com evidência, fallback vision implementado e medido (custo + latência + qualidade). Único item aberto → Fase 1: bytes de imagem no mupdf.js (com plano B de subprocess Python).
