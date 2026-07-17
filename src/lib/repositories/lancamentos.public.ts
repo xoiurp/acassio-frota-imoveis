@@ -1,5 +1,4 @@
 import 'server-only'
-import { unstable_cache } from 'next/cache'
 import { adminDb } from '@/lib/firebase/admin'
 import type { PuckData } from '@/lib/lancamento/types'
 
@@ -21,8 +20,13 @@ async function fetchPublishedBySlug(slug: string): Promise<PublishedLancamento |
   return { id: doc.id, slug, publishedData: d.publishedData as PuckData, meta: d.meta }
 }
 
+/**
+ * Leitura fresca por request (a rota `/lancamento/[slug]` é `force-dynamic`):
+ * publish fica visível na hora e editar sem publicar não afeta o público —
+ * as duas metades da semântica de snapshot, sem depender de invalidação de
+ * cache. Cache com tag (`revalidateTag`) fica como otimização futura (a API
+ * de cache mudou no Next 16).
+ */
 export function getPublishedLancamentoBySlug(slug: string): Promise<PublishedLancamento | null> {
-  return unstable_cache(() => fetchPublishedBySlug(slug), ['lancamento-published', slug], {
-    tags: [`lancamento:${slug}`],
-  })()
+  return fetchPublishedBySlug(slug)
 }
