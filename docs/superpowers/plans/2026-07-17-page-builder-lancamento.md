@@ -125,7 +125,7 @@ const LancamentoExtraction = z.object({
 - **Etapas com mensagem amigável** (worker escreve `step`): "Lendo o material do lançamento…" → "Separando plantas e imagens…" → "Organizando os textos…" → "Montando sua página…".
 - **Falha total** (PDF corrompido/ilegível): `status:'failed'` + mensagem humana + botão nova tentativa.
 - **Falha parcial**: nunca vira `failed` — gera `ready` com blocos em placeholder.
-- **Fallback de parsing**: se a cobertura de texto do Docling < limiar (book 100% rasterizado) → Gemini vision por página → mesmo schema Zod.
+- **Vision é HÍBRIDO por página, não fallback all-or-nothing** (achado da Fase 0 — ver §8). Mesmo um book "bonito" do Canva tem conteúdo-chave **assado em imagem** (lista de diferenciais/lazer, disclaimer legal) que não está na camada de texto. Estratégia: Docling extrai o textual; **Gemini vision roda nas páginas de baixo-texto** para recuperar diferenciais/disclaimer; os dois convergem no mesmo schema Zod. O "limiar de fallback" vira "quais páginas mandar para vision", não "usar vision ou não".
 - **Classificação de assets — medir o VLM na Fase 0.** O picture annotation do Docling roda um VLM; em Cloud Run CPU-only, com ~71 imagens/book, pode custar minutos. Estratégia: **pré-filtro heurístico barato** (dimensão, aspect ratio, página de origem, **deduplicação por hash** — o UPSIDE repete a mesma imagem de fundo em dezenas de páginas) e LLM só nas ambíguas; se ainda lento, **Gemini Flash-Lite por lote** (fração de centavo). A Fase 0 decide com número, não opinião.
 - **Custo estimado por book** (confirmar na POC formal): Docling em Cloud Run CPU (~1–3 min, centavos); Vertex Gemini structured output 1 chamada (fração de centavo a alguns centavos); classificação de assets nativa do Docling = grátis (se usar Gemini Flash por imagem, vigiar custo); R2 desprezível. **Ordem de grandeza: US$ 0,02–0,15/book**, dominado por usar ou não o fallback de vision por página. Sem uso, custo zero (scale-to-zero).
 
@@ -153,3 +153,14 @@ const LancamentoExtraction = z.object({
 3. **Disclaimer com prioridade invertida.** ✅ Texto do book prevalece (Lei 4.591/64 etc.); template da marca só na ausência, com "imagens meramente ilustrativas".
 4. **Slug não editável pelo corretor; editável pelo admin com 301.** ✅ Coleção `slugRedirects/{slugAntigo} → lancamentoId`; o route handler de `/lancamento/[slug]` resolve redirect antes do 404 (link de WhatsApp não pode quebrar). Simplificação v1 aceitável: slug travado após a 1ª publicação.
 5. **Chatbot → Vertex agora, em paralelo.** ✅ Migrar antes de o pipeline competir pela cota da mesma família de API.
+
+## 8. Fase 0 — achados parciais (book UPSIDE, 2026-07-17)
+
+Caracterização determinística do `BOOK - UPSIDE_.pdf` (50 págs, 12,4 MB) via PyMuPDF, antes de rodar o Docling completo:
+
+- **Texto:** camada de texto **limpa e corretamente acentuada** (0 chars de substituição; ç/ã/á presentes). 9.751 chars úteis. Contém o material-isca: institucional da construtora (CSX, "+31 SPEs, +120mil m², +13 empreendimentos, +1.500 unidades"), texto do bairro (Ponta das Canas, parágrafo completo), nome e posicionamento. → **`SobreEmpreendimento`, `SobreConstrutora`, `Localizacao` saem do texto direto.**
+- **Páginas visuais:** 23 de 50 têm <80 chars (renders/perspectivas). Normal para book de design; são fonte de assets, não de texto.
+- **Imagens:** 107 refs → **75 únicas por hash** → **43 únicas ≥800px** (assets utilizáveis). A imagem de fundo se repete **28×** → **dedup por hash é obrigatório** (confirma o pré-filtro do §4).
+- **Conteúdo assado em imagem:** "lazer"/diferenciais e o disclaimer "Lei 4.591" **não estão na camada de texto** → estão dentro de renders. Por isso a decisão de vision híbrido por página (§3.3): mesmo neste book bom, `Diferenciais` e `DisclaimerLegal` provavelmente vêm de vision/OCR, não do texto.
+
+**Próximo passo da Fase 0:** rodar o `docling-serve` (container Docker local ou Cloud Run) contra o UPSIDE para (a) confirmar se o OCR do Docling recupera o texto assado em imagem — diferenciais e disclaimer — ou se precisamos mesmo do Gemini vision nessas páginas; (b) validar a extração de figuras com página/bbox. Depende também do book "feio" para calibrar o limiar de páginas→vision.
