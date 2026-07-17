@@ -30,6 +30,17 @@ Desde que o modelo de auth do admin foi ao ar em produção (o guard "qualquer a
 
 2026-07-17, durante a revisão de segurança que precedia a criação de um usuário de teste para o editor de lançamentos. A verificação (ler as três camadas + provar o signup pela chave pública) foi o que expôs o problema.
 
+## Auditoria de exposição — 3 itens (o teste de "conta com sign-in" tem falso-negativo)
+
+O critério "há conta desconhecida com `lastSignInTime`?" **não inocenta**: `lastSignInTime` presente confirma acesso, ausente NÃO exclui. O ataque provado (`accounts:signUp` com a chave pública) devolve um `idToken` válido na hora, e esse token bate direto na **API REST do Firestore** sem passar por `signInWithEmailAndPassword` — logo pode haver leitura de dados com `lastSignInTime` vazio. "Nenhuma conta com sign-in" é ausência de evidência, não evidência de ausência.
+
+Auditoria correta (≈10 min, dono):
+1. **`Authentication → Users`**: contas desconhecidas, total esperado vs real; anotar `creationTime` E `lastSignInTime` de tudo que não reconhecer.
+2. **`clients` no Firestore**: há lead de terceiro real, desde quando? Define se existe titular exposto. **Não presumir "é só teste"** — o site está em produção com captação de lead ativa.
+3. **Cloud Audit Logs (Data Access) do Firestore**: **verificado 2026-07-17 — DESLIGADOS** (default do GCP, nenhum `auditConfig`). É a única fonte que reconstrói *o que foi lido e por quem*. Sem eles, a afirmação honesta é "não temos como excluir acesso passado". **Ligar agora** (IAM & Admin → Audit Logs → Firestore → Data Read/Write) cobre daqui pra frente; não conserta o passado.
+
+**Controlador dos dados = Frota Imóveis** (empresa real com clientes reais), não "projeto de uma pessoa" — isto descreve o time de engenharia, não o regime jurídico. Por isso a verificação é **necessária, não presumida**. Enquadramento e eventual notificação são decisão do dono + jurídico, não do dev.
+
 ## Correção — quem faz cada passo (a atribuição faz parte da trilha)
 
 Ordem obrigatória: claim no admin real ANTES de virar guard/rules, senão o admin real se tranca fora.
