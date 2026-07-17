@@ -8,6 +8,9 @@
     "extract:local": "tsx src/local-run.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1089.0",
+    "firebase-admin": "^14.2.0",
+    "google-auth-library": "^10.9.0",
     "mupdf": "^1.28.0",
     "zod": "^4.4.3"
   },
