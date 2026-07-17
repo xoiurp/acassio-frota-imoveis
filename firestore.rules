@@ -2,9 +2,11 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Leitura pública é server-side (Admin SDK, ignora estas rules).
-    // O client só é o admin autenticado. Paths não listados são negados por padrão.
+    // Admin = custom claim `admin: true` (NÃO "qualquer autenticado" — ver
+    // docs/security-incident-2026-07-17-admin-signup.md). Paths não listados
+    // são negados por padrão.
     function isAdmin() {
-      return request.auth != null;
+      return request.auth != null && request.auth.token.admin == true;
     }
     match /properties/{doc}    { allow read, write: if isAdmin(); }
     match /categories/{doc}    { allow read, write: if isAdmin(); }

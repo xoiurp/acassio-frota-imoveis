@@ -30,5 +30,12 @@ export async function verifyFirebaseIdToken(token: string): Promise<JWTPayload> 
   if (typeof payload.sub !== 'string' || payload.sub.length === 0) {
     throw new Error('token inválido: sub ausente')
   }
+
+  // Admin = custom claim `admin: true` (não "qualquer autenticado"). Ver
+  // docs/security-incident-2026-07-17-admin-signup.md. Toda rota /api/admin/*
+  // que verifica o token herda esta exigência.
+  if (payload.admin !== true) {
+    throw new Error('token sem privilégio admin')
+  }
   return payload
 }
