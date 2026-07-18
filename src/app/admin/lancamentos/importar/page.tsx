@@ -22,15 +22,30 @@ export default function ImportarLancamentoPage() {
     try {
       const id = crypto.randomUUID()
       const token = await auth.currentUser?.getIdToken()
-      const fd = new FormData()
-      fd.append('file', file)
-      fd.append('id', id)
+      const authed = { Authorization: `Bearer ${token ?? ''}`, 'Content-Type': 'application/json' }
+
+      // 1. URL assinada → 2. PUT do PDF direto no R2 (contorna o teto da Vercel)
+      const up = await fetch('/api/admin/lancamentos/upload-url', {
+        method: 'POST',
+        headers: authed,
+        body: JSON.stringify({ id }),
+      })
+      if (!up.ok) throw new Error('url')
+      const { url } = (await up.json()) as { url: string }
+      const put = await fetch(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/pdf' },
+        body: file,
+      })
+      if (!put.ok) throw new Error('put')
+
+      // 3. dispara a extração
       const res = await fetch('/api/admin/lancamentos/ingest', {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token ?? ''}` },
-        body: fd,
+        headers: authed,
+        body: JSON.stringify({ id }),
       })
-      if (!res.ok) throw new Error('falha')
+      if (!res.ok) throw new Error('ingest')
       router.push(`/admin/lancamentos/${id}/processando`)
     } catch {
       setError('Não consegui enviar o arquivo. Tente novamente.')
