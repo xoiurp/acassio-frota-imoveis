@@ -23,6 +23,27 @@ export type Extraction = {
   images: ExtractedImage[]
 }
 
+/** Desvio-padrão do canal 0 (amostrado). Imagem de cor chapada (tarja/fundo
+ *  preto, retângulo sólido) → ~0; foto real → alto. Ignora alpha usando o
+ *  stride real por pixel. Serve p/ descartar preenchimentos que não são fotos. */
+function channelStdDev(pm: mupdf.Pixmap): number {
+  const px = pm.getPixels()
+  const bpp = Math.max(1, Math.round(pm.getStride() / pm.getWidth()))
+  const step = bpp * Math.max(1, Math.floor(px.length / bpp / 5000))
+  let count = 0
+  let sum = 0
+  let sumSq = 0
+  for (let p = 0; p < px.length; p += step) {
+    const v = px[p]
+    sum += v
+    sumSq += v * v
+    count++
+  }
+  if (!count) return 0
+  const mean = sum / count
+  return Math.sqrt(Math.max(0, sumSq / count - mean * mean))
+}
+
 /** Classificação heurística mínima da fatia (sem LLM) — refinar na Fase 1. */
 function classify(w: number, h: number): AssetKind {
   const max = Math.max(w, h)
@@ -50,7 +71,8 @@ export function extract(pdfBytes: Uint8Array): Extraction {
         // dedup barato: hash dos samples crus (sem encodar)
         const hash = createHash('md5').update(Buffer.from(pm.getPixels())).digest('hex')
         if (seen.has(hash)) return
-        if (Math.max(w, h) < 800) {
+        // descarta cor chapada (tarjas, fundos sólidos) — não são fotos
+        if (Math.max(w, h) < 800 || channelStdDev(pm) < 12) {
           // registra o hash p/ não reencodar, mas não guarda (não é keeper)
           seen.set(hash, null as unknown as ExtractedImage)
           return
