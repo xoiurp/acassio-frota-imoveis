@@ -1,6 +1,7 @@
 export type AdminNavItem = {
   id:
     | 'dashboard'
+    | 'launch-builder'
     | 'properties'
     | 'developments'
     | 'products'
@@ -18,6 +19,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: 'Dashboard',
     href: '/admin',
     description: 'Visão geral da operação imobiliária.',
+  },
+  {
+    id: 'launch-builder',
+    label: 'Novo Lançamento (PDF)',
+    href: '/admin/lancamentos/importar',
+    description: 'Suba o PDF do book e monte a página automaticamente.',
   },
   {
     id: 'properties',
