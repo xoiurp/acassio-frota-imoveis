@@ -42,5 +42,14 @@ export function buildDevelopmentFromInput(
     seo: existing?.seo,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
+    // preserva a landing de PDF: o form legado usa setDoc (substitui o doc
+    // inteiro); sem isso, editar os dados apaga pageData/publishedData/etc.
+    pageData: existing?.pageData,
+    publishedData: existing?.publishedData,
+    galleryAssets: existing?.galleryAssets,
+    landingStatus: existing?.landingStatus,
+    landingStep: existing?.landingStep,
+    landingError: existing?.landingError,
+    pdfKey: existing?.pdfKey,
   }
 }
