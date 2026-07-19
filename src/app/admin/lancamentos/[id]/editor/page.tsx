@@ -69,7 +69,7 @@ export default function LancamentoEditorPage({ params }: { params: Promise<{ id:
       <Puck
         config={config}
         data={data}
-        permissions={{ drag: false, duplicate: false, delete: false, insert: false }}
+        permissions={{ drag: true, duplicate: true, delete: true, insert: true }}
         onChange={handleChange}
         onPublish={handlePublish}
         headerTitle={status === 'saving' ? 'Salvando…' : status === 'saved' ? 'Salvo' : 'Editor de lançamento'}

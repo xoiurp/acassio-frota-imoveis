@@ -214,7 +214,6 @@ export function makeLancamentoConfig(
       },
       Diferenciais: {
         label: 'Diferenciais',
-        permissions: { insert: true, delete: true, duplicate: true },
         fields: {
           titulo: { type: 'text' },
           itens: {
@@ -229,7 +228,6 @@ export function makeLancamentoConfig(
       },
       GaleriaRenders: {
         label: 'Galeria de imagens',
-        permissions: { insert: true, delete: true, duplicate: true },
         fields: {
           titulo: { type: 'text' },
           imagens: {
@@ -245,9 +243,6 @@ export function makeLancamentoConfig(
       },
       ImagemRotulada: {
         label: 'Imagem com rótulos',
-        // insert liberado só p/ este bloco: o corretor pode adicionar imagens
-        // anotadas (mapa, render com "piscina"/"vista mar") sem mexer na estrutura.
-        permissions: { insert: true, delete: true, duplicate: true },
         fields: {
           imageUrl: imageOptions.length ? { type: 'select', options: imageOptions } : { type: 'text' },
           legenda: { type: 'text' },
