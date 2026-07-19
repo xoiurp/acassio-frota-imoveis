@@ -1,6 +1,19 @@
 import type { EntityStatus, ImageAsset, SeoFields, TimestampLike } from './common'
+import type { PuckData } from '@/lib/lancamento/types'
 
 export type DevelopmentStatus = EntityStatus | 'launched' | 'delivered'
+
+/** Landing page-builder (lançamento criado a partir de PDF). Opcional: só os
+ *  developments vindos do fluxo de PDF têm esses campos. */
+export type LandingFields = {
+  pageData?: PuckData
+  publishedData?: PuckData
+  galleryAssets?: { url: string; page: number }[]
+  landingStatus?: 'processing' | 'ready' | 'failed'
+  landingStep?: string
+  landingError?: string
+  pdfKey?: string
+}
 
 export type Development = {
   id: string
@@ -30,7 +43,7 @@ export type Development = {
   seo?: SeoFields
   createdAt: TimestampLike
   updatedAt: TimestampLike
-}
+} & LandingFields
 
 /**
  * Payload de criação/edição de lançamento. Imagens, plantas e relações ficam

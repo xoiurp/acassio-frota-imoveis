@@ -20,7 +20,7 @@ export default function LancamentoEditorPage({ params }: { params: Promise<{ id:
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useEffect(() => {
-    getDoc(doc(db, 'lancamentos', id)).then((snap) => {
+    getDoc(doc(db, 'developments', id)).then((snap) => {
       const d = snap.data()
       const gallery = ((d?.galleryAssets as { url: string; page: number }[]) ?? []).map((a) => ({
         url: a.url,

@@ -56,16 +56,38 @@ export default function AdminDevelopmentsPage() {
                 development.priceFrom ? formatPrice(development.priceFrom) : 'Sob consulta',
             },
             { header: 'Unidades', render: (development) => development.unitsAvailable ?? '-' },
-            { header: 'Status', render: (development) => statusLabel(development.status) },
+            {
+              header: 'Status',
+              render: (development) =>
+                development.landingStatus === 'processing'
+                  ? 'Processando…'
+                  : development.landingStatus === 'failed'
+                    ? 'Falha na landing'
+                    : statusLabel(development.status),
+            },
             {
               header: 'Ações',
               render: (development) => (
-                <Link
-                  href={`/admin/lancamentos/${development.id}/editar`}
-                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-                >
-                  Editar
-                </Link>
+                <div className="flex gap-3">
+                  <Link
+                    href={`/admin/lancamentos/${development.id}/editar`}
+                    className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                  >
+                    Editar dados
+                  </Link>
+                  {development.landingStatus ? (
+                    <Link
+                      href={
+                        development.landingStatus === 'processing'
+                          ? `/admin/lancamentos/${development.id}/processando`
+                          : `/admin/lancamentos/${development.id}/editor`
+                      }
+                      className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                    >
+                      Editar landing
+                    </Link>
+                  ) : null}
+                </div>
               ),
             },
           ]}

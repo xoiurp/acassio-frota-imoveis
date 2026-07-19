@@ -27,7 +27,7 @@ export async function processLancamento(id: string): Promise<void> {
     console.log(`[${id}] documento inexistente — nada a fazer`)
     return // 200: não re-tentar
   }
-  if (doc.status === 'ready') {
+  if (doc.landingStatus === 'ready') {
     console.log(`[${id}] já está ready — idempotente, sai`)
     return // 200: o at-least-once do Cloud Tasks para aqui
   }
@@ -68,9 +68,16 @@ export async function processLancamento(id: string): Promise<void> {
     const merged = mergeExtractions(text.raw, null)
     const pageData = buildPuckData(merged, gallery)
 
+    // preenche title/description do development só se ainda vazios (não
+    // sobrescreve o que o corretor tiver editado num reprocessamento)
+    const fill: { title?: string; description?: string } = {}
+    if (!doc.title && merged.nome.value) fill.title = merged.nome.value
+    if (!doc.description && merged.sobreTexto.value) fill.description = merged.sobreTexto.value
+
     await setReady(id, {
       pageData,
       galleryAssets: gallery,
+      fill,
       meta: {
         nome: merged.nome.value ?? null,
         coverageChars: ex.textCoverageChars,

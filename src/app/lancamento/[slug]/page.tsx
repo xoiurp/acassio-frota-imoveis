@@ -21,7 +21,6 @@ import { ACASSIO } from '@/lib/constants'
 import { formatPrice } from '@/lib/formatters'
 import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
-import { getPublishedLancamentoBySlug } from '@/lib/repositories/lancamentos.public'
 import { LancamentoLanding } from '@/components/lancamento/LancamentoLanding'
 
 export const dynamic = 'force-dynamic'
@@ -56,23 +55,18 @@ function formatDelivery(deliveryDate?: string): string | null {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
 
-  const lancamento = await getPublishedLancamentoBySlug(slug)
-  if (lancamento) {
-    const hero = lancamento.publishedData.content.find((b) => b.type === 'HeroLancamento')
-    const nome = (hero?.props?.titulo as string) ?? 'Lançamento'
-    const img = hero?.props?.imageUrl as string | undefined
-    return {
-      title: nome,
-      openGraph: img ? { images: [{ url: img }] } : undefined,
-    }
-  }
-
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) return { title: 'Lançamento não encontrado' }
 
-  const cover =
-    development.images.find((i) => i.isCover) ?? development.images[0]
+  // se tem landing publicada, o título/OG vêm do Hero dela
+  const hero = development.publishedData?.content.find((b) => b.type === 'HeroLancamento')
+  if (hero) {
+    const nome = (hero.props?.titulo as string) || development.title || 'Lançamento'
+    const img = hero.props?.imageUrl as string | undefined
+    return { title: nome, openGraph: img ? { images: [{ url: img }] } : undefined }
+  }
 
+  const cover = development.images.find((i) => i.isCover) ?? development.images[0]
   return {
     title: development.title,
     description: development.description.slice(0, 155),
@@ -83,20 +77,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LancamentoPage({ params }: Props) {
   const { slug } = await params
 
-  // Landing page-builder publicada tem prioridade sobre o development legado.
-  const lancamento = await getPublishedLancamentoBySlug(slug)
-  if (lancamento) {
-    return (
-      <>
-        <AcassioNav />
-        <LancamentoLanding data={lancamento.publishedData} />
-        <AcassioFooter />
-      </>
-    )
-  }
-
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) notFound()
+
+  // landing page-builder (se existir) renderiza em cima; a ficha legada
+  // (preço, plantas, tiles) entra embaixo só quando há dado manual preenchido.
+  const landing = development.publishedData
+  const hasLegacyData =
+    development.priceFrom != null ||
+    development.images.length > 0 ||
+    development.floorPlans.length > 0 ||
+    development.amenities.length > 0 ||
+    (development.description?.trim().length ?? 0) > 0
 
   const regionLookup = await buildRegionNameLookup()
   const regionName = regionLookup.get(development.regionId)
@@ -153,6 +145,8 @@ export default async function LancamentoPage({ params }: Props) {
   return (
     <>
       <AcassioNav />
+      {landing ? <LancamentoLanding data={landing} /> : null}
+      {!landing || hasLegacyData ? (
       <main id="main-content">
         <DetailMasthead
           backHref="/lancamentos"
@@ -332,6 +326,7 @@ export default async function LancamentoPage({ params }: Props) {
           href={whatsappHref}
         />
       </main>
+      ) : null}
       <AcassioFooter />
     </>
   )

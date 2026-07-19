@@ -51,14 +51,30 @@ export async function POST(req: NextRequest) {
   const { id } = (await req.json().catch(() => ({}))) as { id?: string }
   if (!id) return NextResponse.json({ error: 'sem id' }, { status: 400 })
 
+  // A landing de PDF nasce como um `development` (mesma listagem/campos das
+  // manuais); `status: draft` mantém fora do público até publicar. O worker
+  // preenche pageData/galleryAssets e title/description via `landingStatus`.
   const pdfKey = `lancamentos/${id}/source.pdf`
-  await adminDb.doc(`lancamentos/${id}`).set({
-    status: 'processing',
-    step: 'Recebendo o material…',
+  const now = new Date().toISOString()
+  await adminDb.doc(`developments/${id}`).set({
+    slug: '',
+    code: '',
+    title: '',
+    description: '',
+    status: 'draft',
+    regionId: '',
+    city: '',
+    neighborhood: '',
+    images: [],
+    floorPlans: [],
+    amenities: [],
+    relatedPropertyIds: [],
+    showcaseIds: [],
+    landingStatus: 'processing',
+    landingStep: 'Recebendo o material…',
     pdfKey,
-    published: false,
-    createdAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
+    createdAt: now,
+    updatedAt: now,
   })
 
   // dispara o motor em background (mantido vivo por after())
@@ -72,8 +88,8 @@ export async function POST(req: NextRequest) {
       })
     } catch {
       await adminDb
-        .doc(`lancamentos/${id}`)
-        .set({ status: 'failed', error: 'Falha ao iniciar o processamento. Tente enviar de novo.' }, { merge: true })
+        .doc(`developments/${id}`)
+        .set({ landingStatus: 'failed', landingError: 'Falha ao iniciar o processamento. Tente enviar de novo.' }, { merge: true })
         .catch(() => {})
     }
   })

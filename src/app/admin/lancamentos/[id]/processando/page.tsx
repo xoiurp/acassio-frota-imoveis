@@ -14,18 +14,18 @@ export default function ProcessandoPage({ params }: { params: Promise<{ id: stri
   const [failed, setFailed] = useState<string | null>(null)
 
   useEffect(() => {
-    return onSnapshot(doc(db, 'lancamentos', id), (snap) => {
+    return onSnapshot(doc(db, 'developments', id), (snap) => {
       const d = snap.data()
       if (!d) return
-      if (d.status === 'ready') {
+      if (d.landingStatus === 'ready') {
         router.replace(`/admin/lancamentos/${id}/editor`)
         return
       }
-      if (d.status === 'failed') {
-        setFailed(d.error ?? 'Não conseguimos processar este arquivo.')
+      if (d.landingStatus === 'failed') {
+        setFailed(d.landingError ?? 'Não conseguimos processar este arquivo.')
         return
       }
-      if (d.step) setStep(d.step)
+      if (d.landingStep) setStep(d.landingStep)
     })
   }, [id, router])
 

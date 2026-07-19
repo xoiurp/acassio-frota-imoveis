@@ -18,7 +18,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'pageData inválido' }, { status: 400 })
   }
   await adminDb
-    .doc(`lancamentos/${id}`)
+    .doc(`developments/${id}`)
     .set({ pageData: body.pageData, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
   return NextResponse.json({ ok: true })
 }

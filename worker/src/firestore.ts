@@ -12,19 +12,21 @@ try {
   /* já configurado */
 }
 
+/** O lançamento é um `development`: o pipeline usa `landingStatus`/`landingStep`
+ *  (o `status` do doc é o do CRM: draft/published…, controlado pelo corretor). */
 export type Lancamento = {
-  status: 'processing' | 'ready' | 'failed'
-  step?: string
-  error?: string
+  landingStatus?: 'processing' | 'ready' | 'failed'
+  landingStep?: string
+  landingError?: string
   pdfKey: string
-  slug?: string
-  published?: boolean
+  title?: string
+  description?: string
   galleryAssets?: Asset[]
   pageData?: PuckData
   meta?: Record<string, unknown>
 }
 
-const ref = (id: string) => db.doc(`lancamentos/${id}`)
+const ref = (id: string) => db.doc(`developments/${id}`)
 
 export async function getLancamento(id: string): Promise<Lancamento | null> {
   const snap = await ref(id).get()
@@ -32,22 +34,35 @@ export async function getLancamento(id: string): Promise<Lancamento | null> {
 }
 
 export async function setStep(id: string, step: string): Promise<void> {
-  await ref(id).set({ step, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+  await ref(id).set({ landingStep: step, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
 }
 
 export async function setReady(
   id: string,
-  data: { pageData: PuckData; galleryAssets: Asset[]; meta: Record<string, unknown> },
+  data: {
+    pageData: PuckData
+    galleryAssets: Asset[]
+    meta: Record<string, unknown>
+    fill?: { title?: string; description?: string } // só campos ainda vazios
+  },
 ): Promise<void> {
+  const { fill, ...rest } = data
   await ref(id).set(
-    { status: 'ready', step: FieldValue.delete(), error: FieldValue.delete(), ...data, updatedAt: FieldValue.serverTimestamp() },
+    {
+      landingStatus: 'ready',
+      landingStep: FieldValue.delete(),
+      landingError: FieldValue.delete(),
+      ...(fill ?? {}),
+      ...rest,
+      updatedAt: FieldValue.serverTimestamp(),
+    },
     { merge: true },
   )
 }
 
 export async function setFailed(id: string, error: string): Promise<void> {
   await ref(id).set(
-    { status: 'failed', error, step: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() },
+    { landingStatus: 'failed', landingError: error, landingStep: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() },
     { merge: true },
   )
 }

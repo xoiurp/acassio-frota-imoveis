@@ -25,7 +25,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
   const body = (await req.json().catch(() => null)) as { pageData?: PuckData } | null
-  const ref = adminDb.doc(`lancamentos/${id}`)
+  const ref = adminDb.doc(`developments/${id}`)
   const snap = await ref.get()
   if (!snap.exists) return NextResponse.json({ error: 'not found' }, { status: 404 })
   const existing = snap.data()!
@@ -36,11 +36,21 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
   }
 
   const hero = pageData.content.find((b) => b.type === 'HeroLancamento')
-  const nome = (hero?.props?.titulo as string) || 'lancamento'
-  const slug: string = existing.slug ?? (slugify(nome) || id)
+  const nome = (hero?.props?.titulo as string) || existing.title || 'lancamento'
+  // slug do development (corretor pode ter definido no form); vazio conta como ausente
+  const slug: string = existing.slug || slugify(nome) || id
 
+  // publicar a landing torna o lançamento público (o filtro público é status=='published').
+  // Preenche title se ainda vazio, para a listagem/legado não ficarem sem nome.
   await ref.set(
-    { publishedData: pageData, published: true, slug, publishedAt: FieldValue.serverTimestamp() },
+    {
+      publishedData: pageData,
+      status: 'published',
+      slug,
+      ...(existing.title ? {} : { title: nome }),
+      publishedAt: FieldValue.serverTimestamp(),
+      updatedAt: FieldValue.serverTimestamp(),
+    },
     { merge: true },
   )
   return NextResponse.json({ ok: true, slug })
