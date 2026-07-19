@@ -83,12 +83,17 @@ export default async function LancamentoPage({ params }: Props) {
   // landing page-builder (se existir) renderiza em cima; a ficha legada
   // (preço, plantas, tiles) entra embaixo só quando há dado manual preenchido.
   const landing = development.publishedData
+  // ficha legada só quando há DADO ESTRUTURADO manual (preço, plantas, unidades,
+  // fotos, diferenciais). A `description` não conta: é auto-preenchida do PDF e
+  // já aparece no "Sobre" da landing — evita seção duplicada.
   const hasLegacyData =
     development.priceFrom != null ||
+    development.areaFrom != null ||
+    development.bedroomsFrom != null ||
+    development.unitsAvailable != null ||
     development.images.length > 0 ||
     development.floorPlans.length > 0 ||
-    development.amenities.length > 0 ||
-    (development.description?.trim().length ?? 0) > 0
+    development.amenities.length > 0
 
   const regionLookup = await buildRegionNameLookup()
   const regionName = regionLookup.get(development.regionId)
