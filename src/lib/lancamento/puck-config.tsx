@@ -11,6 +11,11 @@ import { ACASSIO } from '@/lib/constants'
 export type LancamentoProps = {
   HeroLancamento: { titulo: string; subtitulo: string; imageUrl: string }
   SobreEmpreendimento: { texto: string }
+  ImagemRotulada: {
+    imageUrl: string
+    legenda: string
+    rotulos: { texto: string; x: number; y: number; cor: string }[]
+  }
   CTAWhatsApp: { texto: string }
 }
 
@@ -47,6 +52,52 @@ function SobreRender({ texto }: LancamentoProps['SobreEmpreendimento']) {
         <p style={{ fontSize: 'clamp(17px,2.4vw,22px)', lineHeight: 1.7, color: '#3a474d', fontFamily: 'var(--font-cormorant), Georgia, serif', fontStyle: 'italic', margin: 0 }}>
           {texto || 'Texto de apresentação do empreendimento.'}
         </p>
+      </div>
+    </section>
+  )
+}
+
+function ImagemRotuladaRender({ imageUrl, legenda, rotulos }: LancamentoProps['ImagemRotulada']) {
+  return (
+    <section style={{ background: SURFACE, padding: 'clamp(40px,7vw,96px) 24px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+        <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden' }}>
+          {imageUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={imageUrl} alt={legenda || ''} style={{ display: 'block', width: '100%', height: 'auto' }} />
+          ) : (
+            <div style={{ aspectRatio: '16 / 9', background: '#e9e4da', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9a9488', fontFamily: 'var(--font-dm-sans), sans-serif' }}>
+              Selecione uma imagem da galeria
+            </div>
+          )}
+          {(rotulos ?? []).map((r, i) => (
+            <span
+              key={i}
+              style={{
+                position: 'absolute',
+                left: `${r.x ?? 50}%`,
+                top: `${r.y ?? 50}%`,
+                transform: 'translate(-50%,-50%)',
+                background: r.cor || GOLD,
+                color: '#fff',
+                fontWeight: 600,
+                fontSize: 'clamp(11px,1.4vw,15px)',
+                fontFamily: 'var(--font-dm-sans), sans-serif',
+                padding: '6px 12px',
+                borderRadius: 999,
+                whiteSpace: 'nowrap',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.28)',
+              }}
+            >
+              {r.texto}
+            </span>
+          ))}
+        </div>
+        {legenda ? (
+          <p style={{ marginTop: 16, textAlign: 'center', fontSize: 14, color: '#7a746b', fontFamily: 'var(--font-dm-sans), sans-serif' }}>
+            {legenda}
+          </p>
+        ) : null}
       </div>
     </section>
   )
@@ -89,6 +140,37 @@ export function makeLancamentoConfig(
         fields: { texto: { type: 'textarea' } },
         defaultProps: { texto: '' },
         render: SobreRender,
+      },
+      ImagemRotulada: {
+        label: 'Imagem com rótulos',
+        // insert liberado só p/ este bloco: o corretor pode adicionar imagens
+        // anotadas (mapa, render com "piscina"/"vista mar") sem mexer na estrutura.
+        permissions: { insert: true, delete: true, duplicate: true },
+        fields: {
+          imageUrl: imageOptions.length ? { type: 'select', options: imageOptions } : { type: 'text' },
+          legenda: { type: 'text' },
+          rotulos: {
+            type: 'array',
+            getItemSummary: (item) => item.texto || 'Rótulo',
+            defaultItemProps: { texto: 'Novo rótulo', x: 50, y: 50, cor: GOLD },
+            arrayFields: {
+              texto: { type: 'text' },
+              x: { type: 'number', min: 0, max: 100, label: 'X (%)' },
+              y: { type: 'number', min: 0, max: 100, label: 'Y (%)' },
+              cor: {
+                type: 'select',
+                options: [
+                  { label: 'Marrom', value: GOLD },
+                  { label: 'Escuro', value: INK },
+                  { label: 'Verde', value: '#2f6b4f' },
+                  { label: 'Vermelho', value: '#9a3b2f' },
+                ],
+              },
+            },
+          },
+        },
+        defaultProps: { imageUrl: '', legenda: '', rotulos: [] },
+        render: ImagemRotuladaRender,
       },
       CTAWhatsApp: {
         label: 'Botão WhatsApp',

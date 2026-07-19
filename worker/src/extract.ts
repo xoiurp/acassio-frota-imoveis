@@ -53,16 +53,42 @@ function classify(w: number, h: number): AssetKind {
   return ratio >= 1.2 ? 'perspectiva' : 'ambiente'
 }
 
+/** Página-mapa de localização: o miolo (nomes de praia/rua, distâncias) é
+ *  texto+vetor, não pixel — extrair imagem-a-imagem perde tudo. O gatilho é a
+ *  distância ("2km", "5,6km", "13 km"): marca de um mapa, ausente em página de
+ *  render/prosa. Nesse caso rasterizamos a PÁGINA inteira (achata texto+vetor+
+ *  imagem) em vez dos fragmentos. */
+function looksLikeMap(pageText: string): boolean {
+  const km = (pageText.match(/\d+[.,]?\d*\s*km\b/gi) ?? []).length
+  return km >= 2 || (/dist[âa]ncia/i.test(pageText) && km >= 1)
+}
+
 export function extract(pdfBytes: Uint8Array): Extraction {
   const doc = mupdf.Document.openDocument(pdfBytes, 'application/pdf')
   const n = doc.countPages()
   let fullText = ''
   const seen = new Map<string, ExtractedImage>()
+  const images: ExtractedImage[] = []
 
   for (let i = 0; i < n; i++) {
     const page = doc.loadPage(i)
     const st = page.toStructuredText('preserve-images')
-    fullText += st.asText() + '\n'
+    const pageText = st.asText()
+    fullText += pageText + '\n'
+
+    if (looksLikeMap(pageText)) {
+      // snapshot da página inteira (2×) — mantém rótulos e ruas; ignora fragmentos
+      const pm = page.toPixmap(mupdf.Matrix.scale(2, 2), mupdf.ColorSpace.DeviceRGB, false)
+      const jpeg = Buffer.from(pm.asJPEG(85))
+      const hash = createHash('md5').update(jpeg).digest('hex')
+      if (!seen.has(hash)) {
+        const asset = { hash, jpeg, kind: 'mapa' as AssetKind, page: i + 1, w: pm.getWidth(), h: pm.getHeight() }
+        seen.set(hash, asset)
+        images.push(asset)
+      }
+      continue
+    }
+
     st.walk({
       onImageBlock(_bbox: unknown, _transform: unknown, image: mupdf.Image) {
         const pm = image.toPixmap()
@@ -73,16 +99,15 @@ export function extract(pdfBytes: Uint8Array): Extraction {
         if (seen.has(hash)) return
         // descarta cor chapada (tarjas, fundos sólidos) — não são fotos
         if (Math.max(w, h) < 800 || channelStdDev(pm) < 12) {
-          // registra o hash p/ não reencodar, mas não guarda (não é keeper)
           seen.set(hash, null as unknown as ExtractedImage)
           return
         }
-        const jpeg = Buffer.from(pm.asJPEG(80))
-        seen.set(hash, { hash, jpeg, kind: classify(w, h), page: i + 1, w, h })
+        const asset = { hash, jpeg: Buffer.from(pm.asJPEG(80)), kind: classify(w, h), page: i + 1, w, h }
+        seen.set(hash, asset)
+        images.push(asset)
       },
     })
   }
 
-  const images = [...seen.values()].filter(Boolean)
   return { fullText, textCoverageChars: fullText.trim().length, images }
 }
