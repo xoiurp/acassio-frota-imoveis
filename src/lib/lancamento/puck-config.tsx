@@ -1,5 +1,6 @@
 import type { Config } from '@measured/puck'
 import { ACASSIO } from '@/lib/constants'
+import { LeadFormLancamento } from '@/components/lancamento/LeadFormLancamento'
 
 /**
  * Config do Puck da fatia — 3 blocos COMPARTILHADOS entre editor (client) e
@@ -11,11 +12,15 @@ import { ACASSIO } from '@/lib/constants'
 export type LancamentoProps = {
   HeroLancamento: { titulo: string; subtitulo: string; imageUrl: string }
   SobreEmpreendimento: { texto: string }
+  Diferenciais: { titulo: string; itens: { titulo: string; texto: string }[] }
+  GaleriaRenders: { titulo: string; imagens: { url: string }[] }
   ImagemRotulada: {
     imageUrl: string
     legenda: string
     rotulos: { texto: string; x: number; y: number; cor: string }[]
   }
+  FormularioLead: { source: string; titulo: string; descricao: string }
+  DisclaimerLegal: { texto: string }
   CTAWhatsApp: { texto: string }
 }
 
@@ -53,6 +58,72 @@ function SobreRender({ texto }: LancamentoProps['SobreEmpreendimento']) {
           {texto || 'Texto de apresentação do empreendimento.'}
         </p>
       </div>
+    </section>
+  )
+}
+
+function DiferenciaisRender({ titulo, itens }: LancamentoProps['Diferenciais']) {
+  const lista = (itens ?? []).filter((i) => i.titulo || i.texto)
+  if (!lista.length) return <></>
+
+  return (
+    <section style={{ background: '#F7F4EF', padding: 'clamp(48px,8vw,104px) 24px' }}>
+      <div style={{ maxWidth: 1080, margin: '0 auto' }}>
+        <h2 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(28px,4vw,46px)', color: INK, textAlign: 'center', margin: '0 0 clamp(32px,5vw,56px)' }}>
+          {titulo || 'Diferenciais'}
+        </h2>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 'clamp(20px,3vw,40px)' }}>
+          {lista.map((it, i) => (
+            <div key={i} style={{ borderTop: `2px solid ${GOLD}`, paddingTop: 18 }}>
+              <h3 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 22, color: INK, margin: '0 0 8px' }}>
+                {it.titulo}
+              </h3>
+              <p style={{ fontSize: 15, lineHeight: 1.65, color: '#5c635f', fontFamily: 'var(--font-dm-sans), sans-serif', margin: 0 }}>
+                {it.texto}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function GaleriaRendersRender({ titulo, imagens }: LancamentoProps['GaleriaRenders']) {
+  const fotos = (imagens ?? []).filter((i) => i.url)
+  if (!fotos.length) return <></>
+
+  return (
+    <section style={{ background: SURFACE, padding: 'clamp(48px,8vw,104px) 24px' }}>
+      <div style={{ maxWidth: 1160, margin: '0 auto' }}>
+        {titulo ? (
+          <h2 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(28px,4vw,46px)', color: INK, textAlign: 'center', margin: '0 0 clamp(28px,4vw,48px)' }}>
+            {titulo}
+          </h2>
+        ) : null}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
+          {fotos.map((f, i) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={i} src={f.url} alt="" loading="lazy" style={{ width: '100%', height: 260, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function FormularioLeadRender({ source, titulo, descricao }: LancamentoProps['FormularioLead']) {
+  return <LeadFormLancamento source={source} titulo={titulo} descricao={descricao} />
+}
+
+function DisclaimerLegalRender({ texto }: LancamentoProps['DisclaimerLegal']) {
+  if (!texto) return <></>
+
+  return (
+    <section style={{ background: '#EFEBE3', padding: 'clamp(28px,4vw,48px) 24px' }}>
+      <p style={{ maxWidth: 900, margin: '0 auto', fontSize: 12, lineHeight: 1.6, color: '#8a857b', fontFamily: 'var(--font-dm-sans), sans-serif', textAlign: 'center' }}>
+        {texto}
+      </p>
     </section>
   )
 }
@@ -141,6 +212,37 @@ export function makeLancamentoConfig(
         defaultProps: { texto: '' },
         render: SobreRender,
       },
+      Diferenciais: {
+        label: 'Diferenciais',
+        permissions: { insert: true, delete: true, duplicate: true },
+        fields: {
+          titulo: { type: 'text' },
+          itens: {
+            type: 'array',
+            getItemSummary: (item) => item.titulo || 'Diferencial',
+            defaultItemProps: { titulo: '', texto: '' },
+            arrayFields: { titulo: { type: 'text' }, texto: { type: 'textarea' } },
+          },
+        },
+        defaultProps: { titulo: 'Diferenciais', itens: [] },
+        render: DiferenciaisRender,
+      },
+      GaleriaRenders: {
+        label: 'Galeria de imagens',
+        permissions: { insert: true, delete: true, duplicate: true },
+        fields: {
+          titulo: { type: 'text' },
+          imagens: {
+            type: 'array',
+            getItemSummary: (_item, i) => `Imagem ${(i ?? 0) + 1}`,
+            arrayFields: {
+              url: imageOptions.length ? { type: 'select', options: imageOptions } : { type: 'text' },
+            },
+          },
+        },
+        defaultProps: { titulo: 'Galeria', imagens: [] },
+        render: GaleriaRendersRender,
+      },
       ImagemRotulada: {
         label: 'Imagem com rótulos',
         // insert liberado só p/ este bloco: o corretor pode adicionar imagens
@@ -171,6 +273,22 @@ export function makeLancamentoConfig(
         },
         defaultProps: { imageUrl: '', legenda: '', rotulos: [] },
         render: ImagemRotuladaRender,
+      },
+      FormularioLead: {
+        label: 'Formulário (captura de e-mail)',
+        fields: {
+          titulo: { type: 'text' },
+          descricao: { type: 'textarea' },
+          source: { type: 'text' },
+        },
+        defaultProps: { source: 'lancamento', titulo: '', descricao: '' },
+        render: FormularioLeadRender,
+      },
+      DisclaimerLegal: {
+        label: 'Aviso legal',
+        fields: { texto: { type: 'textarea' } },
+        defaultProps: { texto: '' },
+        render: DisclaimerLegalRender,
       },
       CTAWhatsApp: {
         label: 'Botão WhatsApp',
