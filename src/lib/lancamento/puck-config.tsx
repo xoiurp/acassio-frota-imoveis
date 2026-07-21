@@ -37,9 +37,11 @@ function HeroRender({ titulo, subtitulo, imageUrl }: LancamentoProps['HeroLancam
       ) : null}
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(16,25,30,0.35), rgba(16,25,30,0.75))' }} />
       <div style={{ position: 'relative', textAlign: 'center', color: '#fff', padding: '0 24px', maxWidth: 900 }}>
-        <h1 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(40px,7vw,84px)', lineHeight: 1.02, margin: 0 }}>
-          {titulo || 'Nome do empreendimento'}
-        </h1>
+        {titulo ? (
+          <h1 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(40px,7vw,84px)', lineHeight: 1.02, margin: 0 }}>
+            {titulo}
+          </h1>
+        ) : null}
         {subtitulo ? (
           <p style={{ marginTop: 18, fontSize: 'clamp(14px,2vw,19px)', letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.82)' }}>
             {subtitulo}

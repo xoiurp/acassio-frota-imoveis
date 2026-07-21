@@ -57,6 +57,37 @@ export const EMPTY_DEVELOPMENT_FORM: DevelopmentFormState = {
   amenities: '',
 }
 
+/** priceFrom no estado do form = dígitos de CENTAVOS (o AdminCurrencyField
+ *  formata pra R$ 1.590.000,00). No doc continua reais (com centavos se houver). */
+export function reaisToCentsDigits(reais: number | undefined): string {
+  if (reais === undefined || reais === null) return ''
+  return String(Math.round(reais * 100))
+}
+export function centsDigitsToReais(digits: string): number | undefined {
+  const d = digits.replace(/\D/g, '')
+  if (d === '') return undefined
+  return Number(d) / 100
+}
+
+/** deliveryDate: armazena ISO (AAAA-MM-DD / AAAA-MM); form exibe BR (DD-MM-AAAA / MM-AAAA). */
+export function isoToBrDate(iso: string | undefined): string {
+  if (!iso) return ''
+  const full = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (full) return `${full[3]}-${full[2]}-${full[1]}`
+  const ym = iso.match(/^(\d{4})-(\d{2})$/)
+  if (ym) return `${ym[2]}-${ym[1]}`
+  return iso
+}
+export function brToIsoDate(br: string): string | undefined {
+  const t = br.trim()
+  if (t === '') return undefined
+  const full = t.match(/^(\d{2})-(\d{2})-(\d{4})$/)
+  if (full) return `${full[3]}-${full[2]}-${full[1]}`
+  const my = t.match(/^(\d{2})-(\d{4})$/)
+  if (my) return `${my[2]}-${my[1]}`
+  return t
+}
+
 export function developmentToFormState(development: Development): DevelopmentFormState {
   const numberToString = (value: number | undefined): string =>
     value === undefined || value === null ? '' : String(value)
@@ -72,8 +103,8 @@ export function developmentToFormState(development: Development): DevelopmentFor
     neighborhood: development.neighborhood,
     lat: numberToString(development.lat),
     lng: numberToString(development.lng),
-    deliveryDate: development.deliveryDate ?? '',
-    priceFrom: numberToString(development.priceFrom),
+    deliveryDate: isoToBrDate(development.deliveryDate),
+    priceFrom: reaisToCentsDigits(development.priceFrom),
     areaFrom: numberToString(development.areaFrom),
     areaTo: numberToString(development.areaTo),
     bedroomsFrom: numberToString(development.bedroomsFrom),
@@ -146,8 +177,8 @@ export function parseDevelopmentForm(state: DevelopmentFormState): DevelopmentFo
     neighborhood: state.neighborhood.trim(),
     lat: parseOptionalNumber(state.lat),
     lng: parseOptionalNumber(state.lng),
-    deliveryDate: state.deliveryDate.trim() || undefined,
-    priceFrom: parseOptionalNumber(state.priceFrom),
+    deliveryDate: brToIsoDate(state.deliveryDate),
+    priceFrom: centsDigitsToReais(state.priceFrom),
     areaFrom,
     areaTo,
     bedroomsFrom,

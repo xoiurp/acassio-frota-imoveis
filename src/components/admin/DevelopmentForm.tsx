@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   AdminCurrencyField,
+  AdminDateField,
   AdminNumberField,
   AdminSelect,
   AdminTextField,
@@ -133,12 +134,12 @@ export function DevelopmentForm({
           options={DEVELOPMENT_STATUS_OPTIONS}
           required
         />
-        <AdminTextField
+        <AdminDateField
           id="deliveryDate"
           label="Entrega prevista"
           value={state.deliveryDate}
           onChange={(value) => update('deliveryDate', value)}
-          helper="Formato AAAA-MM-DD."
+          helper="Formato DD-MM-AAAA."
         />
         <AdminTextarea
           id="description"

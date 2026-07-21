@@ -16,7 +16,7 @@ function validForm(overrides: Partial<DevelopmentFormState> = {}): DevelopmentFo
     regionId: 'jurere',
     city: 'Florianópolis',
     neighborhood: 'Jurerê Internacional',
-    priceFrom: '2400000',
+    priceFrom: '240000000', // centavos → R$ 2.400.000,00
     areaFrom: '124',
     areaTo: '286',
     bedroomsFrom: '2',
@@ -68,6 +68,13 @@ describe('parseDevelopmentForm', () => {
     expect(result.payload.priceFrom).toBeUndefined()
     expect(result.payload.unitsAvailable).toBeUndefined()
   })
+
+  it('converts BR delivery date (DD-MM-AAAA) back to ISO', () => {
+    const result = parseDevelopmentForm(validForm({ deliveryDate: '01-12-2028' }))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.payload.deliveryDate).toBe('2028-12-01')
+  })
 })
 
 describe('developmentToFormState', () => {
@@ -88,6 +95,7 @@ describe('developmentToFormState', () => {
       bedroomsFrom: 2,
       bedroomsTo: 4,
       unitsAvailable: 18,
+      deliveryDate: '2028-12-01',
       images: [],
       floorPlans: [],
       amenities: ['Rooftop', 'Spa'],
@@ -99,11 +107,14 @@ describe('developmentToFormState', () => {
 
     const state = developmentToFormState(development)
     expect(state.amenities).toBe('Rooftop, Spa')
-    expect(state.priceFrom).toBe('2400000')
+    expect(state.priceFrom).toBe('240000000') // reais → centavos
+    expect(state.deliveryDate).toBe('01-12-2028') // ISO → BR
 
     const result = parseDevelopmentForm(state)
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.payload.code).toBe('LAN-1001')
+    expect(result.payload.priceFrom).toBe(2400000) // volta a reais
+    expect(result.payload.deliveryDate).toBe('2028-12-01') // volta a ISO
   })
 })

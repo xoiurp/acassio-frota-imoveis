@@ -181,9 +181,19 @@ export function AdminNumberField({
   )
 }
 
+/** Dígitos de centavos → "1.590.000,00" (formatação brasileira, ponto+vírgula). */
+function formatCentsBR(digits: string): string {
+  const cents = digits.replace(/\D/g, '')
+  if (cents === '') return ''
+  return (Number(cents) / 100).toLocaleString('pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+}
+
 /**
- * Campo monetário em BRL. Mantém o valor como string crua de dígitos no estado
- * do formulário; a conversão para número acontece na validação/submit.
+ * Campo monetário em BRL. O estado guarda dígitos crus de CENTAVOS; o input
+ * mostra a máscara brasileira (1.590.000,00). Conversão p/ reais no domínio.
  */
 export function AdminCurrencyField({
   id,
@@ -193,7 +203,7 @@ export function AdminCurrencyField({
   required,
   error,
   helper,
-  placeholder = '0',
+  placeholder = '0,00',
   fullWidth,
 }: BaseFieldProps) {
   return (
@@ -216,12 +226,54 @@ export function AdminCurrencyField({
           name={id}
           type="text"
           inputMode="numeric"
-          value={value}
+          value={formatCentsBR(value)}
           placeholder={placeholder}
-          onChange={(event) => onChange(event.target.value.replace(/[^\d]/g, ''))}
+          onChange={(event) => onChange(event.target.value.replace(/\D/g, ''))}
           className="w-full bg-transparent px-2 py-2.5 font-body text-sm text-[var(--color-smolka-text)] outline-none placeholder:text-[var(--color-smolka-text-muted)]/60"
         />
       </div>
+    </AdminFieldShell>
+  )
+}
+
+/** Dígitos → máscara de data DD-MM-AAAA (insere os traços conforme digita). */
+function maskDateBR(raw: string): string {
+  const d = raw.replace(/\D/g, '').slice(0, 8)
+  const out = [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter(Boolean)
+  return out.join('-')
+}
+
+/** Campo de data no formato brasileiro DD-MM-AAAA. Estado guarda a string BR;
+ *  o domínio converte para ISO na borda. */
+export function AdminDateField({
+  id,
+  label,
+  value,
+  onChange,
+  required,
+  error,
+  helper,
+  fullWidth,
+}: BaseFieldProps) {
+  return (
+    <AdminFieldShell
+      label={label}
+      htmlFor={id}
+      required={required}
+      error={error}
+      helper={helper}
+      fullWidth={fullWidth}
+    >
+      <input
+        id={id}
+        name={id}
+        type="text"
+        inputMode="numeric"
+        value={value}
+        placeholder="DD-MM-AAAA"
+        onChange={(event) => onChange(maskDateBR(event.target.value))}
+        className={`${baseControl} ${controlBorder(Boolean(error))}`}
+      />
     </AdminFieldShell>
   )
 }
