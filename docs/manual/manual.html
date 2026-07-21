@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>Manual da Plataforma — Frota Imóveis</title>
+<style>
+  :root{
+    --ink:#182A33; --gold:#AD8246; --gold-dark:#5C4A30;
+    --surface:#FAF8F3; --surface2:#F2EEE7; --border:#E4DED3;
+    --text:#2C2C2A; --muted:#6f6a60;
+  }
+  @page { size: A4; margin: 20mm 20mm 20mm 26mm; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color:var(--text); font-size:11pt; line-height:1.6;
+  }
+  h1,h2,h3,h4{ font-family: Georgia, "Times New Roman", serif; color:var(--ink); line-height:1.2; }
+  h2{ font-size:20pt; border-bottom:2px solid var(--gold); padding-bottom:6px; margin:0 0 14px; }
+  h3{ font-size:14pt; color:var(--gold-dark); margin:22px 0 8px; }
+  h4{ font-size:12pt; margin:16px 0 6px; }
+  p{ margin:0 0 10px; }
+  ul,ol{ margin:0 0 12px; padding-left:20px; }
+  li{ margin:4px 0; }
+  code{ font-family: "Consolas","Courier New",monospace; background:var(--surface2); padding:1px 5px; border-radius:3px; font-size:9.5pt; }
+  strong{ color:var(--ink); }
+  a{ color:var(--gold-dark); }
+  .section{ page-break-before: always; }
+  .lead{ color:var(--muted); font-size:11.5pt; }
+  .box{ background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--gold); border-radius:4px; padding:12px 16px; margin:14px 0; }
+  .box.warn{ border-left-color:#C0392B; }
+  .box.tip{ border-left-color:#2f6b4f; }
+  .box .t{ font-weight:700; color:var(--ink); display:block; margin-bottom:4px; }
+  table{ width:100%; border-collapse:collapse; margin:12px 0; font-size:10pt; }
+  th,td{ border:1px solid var(--border); padding:7px 9px; text-align:left; vertical-align:top; }
+  th{ background:var(--surface2); color:var(--ink); font-family:Georgia,serif; }
+  .step{ counter-reset:none; }
+  .path{ font-family:"Consolas",monospace; font-size:9.5pt; color:var(--gold-dark); }
+  /* Capa */
+  .cover{ height:245mm; display:flex; flex-direction:column; justify-content:center; }
+  .cover .kicker{ letter-spacing:.28em; text-transform:uppercase; font-size:10pt; color:var(--gold-dark); }
+  .cover h1{ font-size:44pt; margin:10px 0 6px; letter-spacing:-.01em; }
+  .cover .sub{ font-size:15pt; color:var(--muted); font-family:Georgia,serif; font-style:italic; }
+  .cover .rule{ width:70px; height:3px; background:var(--gold); margin:26px 0; }
+  .cover .meta{ margin-top:40px; font-size:10.5pt; color:var(--muted); }
+  .toc a{ text-decoration:none; color:var(--text); }
+  .toc li{ margin:7px 0; }
+  .small{ font-size:9.5pt; color:var(--muted); }
+  .pill{ display:inline-block; background:var(--surface2); border:1px solid var(--border); border-radius:20px; padding:2px 10px; font-size:9pt; color:var(--gold-dark); }
+</style>
+</head>
+<body>
+
+<!-- ===================== CAPA ===================== -->
+<section class="cover">
+  <div class="kicker">Frota Imóveis · Documentação</div>
+  <h1>Manual da Plataforma</h1>
+  <div class="sub">Site público, painel administrativo e gestão de custos na nuvem</div>
+  <div class="rule"></div>
+  <p class="lead" style="max-width:150mm">
+    Guia operacional completo para uso da plataforma da Frota Imóveis — desde a experiência
+    do visitante no site até a administração do catálogo, a criação de landing pages de
+    lançamento a partir de PDF, e o acompanhamento de faturamento no Google Cloud.
+  </p>
+  <div class="meta">
+    Versão 1.0 · 2026<br/>
+    Domínio: www.frotaimoveis.net.br<br/>
+    Painel: www.frotaimoveis.net.br/admin
+  </div>
+</section>
+
+<!-- ===================== SUMÁRIO ===================== -->
+<section class="section toc">
+  <h2>Sumário</h2>
+  <ol>
+    <li><a href="#parteA"><strong>Parte A — O site público</strong></a>
+      <ul>
+        <li>A.1 Navegação geral</li>
+        <li>A.2 Busca e filtros de imóveis</li>
+        <li>A.3 Página do imóvel</li>
+        <li>A.4 Lançamentos</li>
+        <li>A.5 Assistente virtual (chatbot)</li>
+        <li>A.6 Formulários de contato e botão compartilhar</li>
+      </ul>
+    </li>
+    <li><a href="#parteB"><strong>Parte B — Painel administrativo (CRM)</strong></a>
+      <ul>
+        <li>B.1 Acesso e login</li>
+        <li>B.2 Visão geral do painel</li>
+        <li>B.3 Imóveis</li>
+        <li>B.4 Lançamentos — cadastro manual</li>
+        <li>B.5 Criador de landing por PDF</li>
+        <li>B.6 O editor visual (blocos)</li>
+        <li>B.7 Clientes e leads</li>
+        <li>B.8 Demais seções</li>
+      </ul>
+    </li>
+    <li><a href="#parteC"><strong>Parte C — Faturamento e custos na nuvem</strong></a>
+      <ul>
+        <li>C.1 As três faturas da operação</li>
+        <li>C.2 Google Cloud — onde ver os custos</li>
+        <li>C.3 O que gera custo e quanto</li>
+        <li>C.4 Orçamentos e alertas</li>
+        <li>C.5 Vercel e Cloudflare</li>
+      </ul>
+    </li>
+    <li><a href="#apendice"><strong>Apêndice — Referência rápida</strong></a></li>
+  </ol>
+</section>
+
+<!-- ===================== PARTE A ===================== -->
+<section class="section" id="parteA">
+  <h2>Parte A — O site público</h2>
+  <p class="lead">O que qualquer visitante encontra em <span class="path">www.frotaimoveis.net.br</span>.
+  Nada aqui exige login.</p>
+
+  <h3>A.1 Navegação geral</h3>
+  <p>O menu do topo dá acesso às áreas principais do site:</p>
+  <table>
+    <tr><th>Item do menu</th><th>Endereço</th><th>O que é</th></tr>
+    <tr><td>Início</td><td class="path">/</td><td>Página principal, com destaques, regiões e chamada de contato.</td></tr>
+    <tr><td>Imóveis</td><td class="path">/busca</td><td>Catálogo pesquisável de imóveis.</td></tr>
+    <tr><td>Lançamentos</td><td class="path">/lancamentos</td><td>Empreendimentos e landing pages de lançamento.</td></tr>
+    <tr><td>Sobre</td><td class="path">/sobre</td><td>Apresentação institucional da Frota Imóveis.</td></tr>
+    <tr><td>Contato</td><td class="path">/contato</td><td>Endereço, mapa e formulário de contato.</td></tr>
+  </table>
+  <p>No rodapé de <strong>todas as páginas</strong> há links de navegação, dados da imobiliária
+  (CRECI) e o botão <strong>Compartilhar o site</strong>.</p>
+
+  <h3>A.2 Busca e filtros de imóveis</h3>
+  <p>Em <span class="path">/busca</span> o visitante filtra o catálogo. Os filtros ficam
+  gravados no endereço da página — ou seja, um resultado filtrado pode ser copiado e
+  compartilhado como link, mantendo os mesmos filtros.</p>
+  <ul>
+    <li>Filtros por tipo, região, faixa de preço e dormitórios.</li>
+    <li>Ordenação (mais recentes, preço, área).</li>
+    <li>Cada imóvel aparece como um cartão com foto, localização e preço.</li>
+  </ul>
+
+  <h3>A.3 Página do imóvel</h3>
+  <p>Ao abrir um imóvel, o visitante vê a galeria de fotos, as características (dormitórios,
+  banheiros, área etc. — <strong>exibidas apenas quando têm valor</strong>), a descrição, o mapa
+  da localização e um cartão de contato com botão de WhatsApp já com mensagem pronta.</p>
+  <div class="box tip"><span class="t">Compartilhar</span>
+  No topo de cada imóvel e lançamento há o botão <strong>Compartilhar</strong>: no celular abre o
+  compartilhamento nativo (WhatsApp, Instagram etc.); no computador copia o link para a área de
+  transferência.</div>
+
+  <h3>A.4 Lançamentos</h3>
+  <p>Um lançamento pode aparecer de duas formas, e o visitante não percebe a diferença técnica:</p>
+  <ul>
+    <li><strong>Ficha tradicional</strong> — preço, plantas, tipologias e características, quando
+    cadastradas manualmente.</li>
+    <li><strong>Landing page</strong> — a página montada a partir do PDF do book (ver Parte B.5),
+    com hero, diferenciais, galeria, localização, formulário e chamada de WhatsApp.</li>
+  </ul>
+  <p>Quando o lançamento tem <strong>os dois</strong>, o visitante vê a landing e, logo abaixo, os
+  dados estruturados (preço, plantas etc.).</p>
+
+  <h3>A.5 Assistente virtual (chatbot)</h3>
+  <p>Uma bolha flutuante no canto inferior direito abre um assistente com inteligência
+  artificial (Google Gemini). Ele responde dúvidas, sugere imóveis e, quando o visitante
+  demonstra interesse, coleta nome, e-mail e telefone — registrando um <strong>lead</strong>
+  automaticamente e encaminhando para o WhatsApp.</p>
+
+  <h3>A.6 Formulários de contato e botão compartilhar</h3>
+  <p>Todo formulário do site (contato, "receber apresentação", chatbot) grava um lead no CRM.
+  O sistema <strong>evita registros duplicados</strong> (ver B.7) e <strong>avisa por e-mail</strong>
+  a cada lead novo (ver B.7 e C).</p>
+</section>
+
+<!-- ===================== PARTE B ===================== -->
+<section class="section" id="parteB">
+  <h2>Parte B — Painel administrativo (CRM)</h2>
+  <p class="lead">A área de gestão fica em <span class="path">www.frotaimoveis.net.br/admin</span>
+  e exige login autorizado.</p>
+
+  <h3>B.1 Acesso e login</h3>
+  <ul>
+    <li>Acesse <span class="path">/admin</span> e entre com e-mail e senha autorizados.</li>
+    <li>Somente contas com permissão de administrador entram — as demais são bloqueadas.</li>
+    <li>Se aparecer "sem acesso à plataforma", a conta ainda não recebeu a permissão de
+    administrador. Solicite a liberação ao responsável técnico.</li>
+  </ul>
+  <div class="box warn"><span class="t">Segurança</span>
+  O cadastro público de novos administradores está desativado. Novas contas de admin são
+  liberadas manualmente. Nunca compartilhe sua senha.</div>
+
+  <h3>B.2 Visão geral do painel</h3>
+  <p>O menu lateral organiza a operação:</p>
+  <table>
+    <tr><th>Seção</th><th>Para que serve</th></tr>
+    <tr><td>Dashboard</td><td>Visão geral da operação.</td></tr>
+    <tr><td>Novo Lançamento (PDF)</td><td>Sobe o PDF do book e monta a página automaticamente.</td></tr>
+    <tr><td>Imóveis</td><td>Catálogo de imóveis prontos ou avulsos.</td></tr>
+    <tr><td>Lançamentos</td><td>Empreendimentos, plantas e unidades futuras.</td></tr>
+    <tr><td>Produtos</td><td>Ofertas editoriais e comerciais.</td></tr>
+    <tr><td>Vitrines</td><td>Blocos do site público controlados pelo CRM.</td></tr>
+    <tr><td>Clientes</td><td>Base de contatos e leads.</td></tr>
+    <tr><td>Oportunidades</td><td>Funil comercial e negociações.</td></tr>
+  </table>
+
+  <h3>B.3 Imóveis</h3>
+  <p>Em <strong>Imóveis</strong> você cadastra e edita o catálogo. O formulário cobre identificação,
+  localização (com seletor de mapa), valores e fotos. O <strong>pino do mapa é vermelho</strong> e pode
+  ser posicionado clicando no mapa, arrastando o pino ou buscando um endereço.</p>
+
+  <h3>B.4 Lançamentos — cadastro manual</h3>
+  <p>Em <strong>Lançamentos → Novo lançamento</strong> preenche-se a ficha estruturada:</p>
+  <ul>
+    <li><strong>Identificação:</strong> título, código, incorporadora, status e descrição.</li>
+    <li><strong>Entrega prevista:</strong> data no formato <strong>DD-MM-AAAA</strong> (dia-mês-ano). Basta
+    digitar os números — os traços entram sozinhos.</li>
+    <li><strong>Localização:</strong> região, cidade, bairro e o pino no mapa (vermelho).</li>
+    <li><strong>Unidades e valores:</strong> o campo <strong>"A partir de"</strong> já formata em reais
+    com pontos e vírgula automaticamente (ex.: <code>R$ 1.590.000,00</code>). Área, dormitórios e
+    unidades disponíveis são numéricos.</li>
+    <li><strong>Diferenciais:</strong> separados por vírgula.</li>
+    <li><strong>Imagens:</strong> fotos da vitrine pública.</li>
+  </ul>
+  <div class="box"><span class="t">Status e visibilidade</span>
+  Um lançamento só aparece no site quando o status é <strong>Publicado</strong>. Enquanto estiver
+  como <strong>Rascunho</strong>, fica visível apenas no painel.</div>
+
+  <h3>B.5 Criador de landing por PDF</h3>
+  <p>Este é o recurso que monta uma landing page de lançamento automaticamente a partir do book
+  em PDF da construtora.</p>
+  <h4>Passo a passo</h4>
+  <ol>
+    <li>No menu, clique em <strong>Novo Lançamento (PDF)</strong>.</li>
+    <li><strong>Arraste o PDF</strong> do book para a área indicada (ou clique para escolher). O
+    arquivo pode ser grande — sobe direto para o armazenamento, sem limite prático de tamanho.</li>
+    <li>A tela <strong>"Montando sua página"</strong> mostra o progresso. O sistema lê o material,
+    separa as imagens e monta os blocos. Leva de alguns segundos a um ou dois minutos.</li>
+    <li>Ao terminar, você cai direto no <strong>editor visual</strong> (ver B.6).</li>
+    <li>Ajuste o que quiser e clique em <strong>Publish</strong> (Publicar) para colocar no ar.</li>
+  </ol>
+  <div class="box tip"><span class="t">O que a landing é — e o que não é</span>
+  A landing é uma <strong>isca</strong>: apresenta o empreendimento e converte o visitante em contato.
+  De propósito, ela não traz tabela de preços nem plantas com medidas — esses são argumentos do
+  corretor na conversa. Preço e plantas entram pela ficha estruturada (B.4), que aparece abaixo da
+  landing quando preenchida.</div>
+  <h4>O lançamento aparece na listagem</h4>
+  <p>Depois de criado por PDF, o lançamento entra na lista de <strong>Lançamentos</strong> junto dos
+  demais, com os mesmos campos. Na coluna de ações há dois botões:</p>
+  <ul>
+    <li><strong>Editar dados</strong> — abre a ficha estruturada (preço, bairro, unidades…).</li>
+    <li><strong>Editar landing</strong> — reabre o editor visual da página. Pode ser editada
+    <strong>a qualquer momento</strong>.</li>
+  </ul>
+  <div class="box warn"><span class="t">Importante</span>
+  Editar os dados estruturados <strong>não apaga</strong> a landing, e vice-versa. São
+  complementares.</div>
+
+  <h3>B.6 O editor visual (blocos)</h3>
+  <p>O editor mostra a página no centro, a lista de blocos à esquerda e as opções do bloco
+  selecionado à direita. As alterações são <strong>salvas automaticamente</strong> ("Salvo" no topo);
+  só vão ao ar quando você clica em <strong>Publish</strong>.</p>
+  <h4>Blocos disponíveis</h4>
+  <table>
+    <tr><th>Bloco</th><th>Para que serve</th></tr>
+    <tr><td>Destaque (Hero)</td><td>Topo da página: nome do empreendimento, subtítulo e imagem de fundo.</td></tr>
+    <tr><td>Sobre o empreendimento</td><td>Texto de apresentação.</td></tr>
+    <tr><td>Diferenciais</td><td>Lista de destaques (título + descrição de cada um).</td></tr>
+    <tr><td>Galeria de imagens</td><td>Grade de fotos escolhidas da galeria extraída.</td></tr>
+    <tr><td>Plantas</td><td>Grade de plantas em cartões (imagens PNG).</td></tr>
+    <tr><td>Imagem com rótulos</td><td>Uma imagem (ex.: mapa) com etiquetas posicionadas por cima.</td></tr>
+    <tr><td>Formulário (captura de e-mail)</td><td>Coleta o contato do interessado.</td></tr>
+    <tr><td>Botão WhatsApp</td><td>Chamada para conversa direta.</td></tr>
+    <tr><td>Aviso legal</td><td>Texto de rodapé ("imagens ilustrativas…").</td></tr>
+  </table>
+  <h4>Reordenar, adicionar e remover</h4>
+  <p>Você pode <strong>arrastar</strong> os blocos para reordenar, <strong>adicionar</strong> novos e
+  <strong>remover</strong> os que não quiser. Como cada bloco já vem estilizado no padrão da marca,
+  não há como "quebrar" o visual — você mexe apenas no conteúdo e na ordem.</p>
+  <h4>Trocar imagens</h4>
+  <p>Campos de imagem (hero, galeria, plantas, imagem com rótulos) são <strong>seletores</strong>: você
+  escolhe entre as imagens já extraídas do PDF, nunca cola endereços.</p>
+  <h4>Fundo por bloco (cor, imagem e overlay)</h4>
+  <p>As seções de conteúdo têm três controles de fundo:</p>
+  <ul>
+    <li><strong>Cor de fundo</strong> — seletor de cor.</li>
+    <li><strong>Imagem de fundo</strong> — escolhida da galeria (ou "Nenhuma").</li>
+    <li><strong>Overlay da cor (%)</strong> — quando há imagem <em>e</em> cor, controla quanto a cor
+    cobre a imagem, para manter o texto legível.</li>
+  </ul>
+  <h4>Imagem com rótulos</h4>
+  <p>Permite pôr etiquetas (ex.: "Piscina", "Vista mar") sobre uma imagem. Cada rótulo tem texto,
+  posição (X e Y em %) e cor. É como o mapa de localização é montado.</p>
+  <div class="box tip"><span class="t">Publicar</span>
+  Nada do que você edita aparece no site antes de clicar em <strong>Publish</strong>. Isso permite
+  ajustar com calma; o público continua vendo a última versão publicada até você republicar.</div>
+
+  <h3>B.7 Clientes e leads</h3>
+  <p>Todo contato do site (formulários, chatbot) vira um registro em <strong>Clientes</strong>, com a
+  etiqueta <span class="pill">lead-site</span>.</p>
+  <ul>
+    <li><strong>Sem duplicidade:</strong> se o mesmo e-mail (ou telefone) voltar a se cadastrar, o
+    sistema <strong>não cria um segundo registro</strong> — atualiza o contato existente, marca como
+    <span class="pill">retorno</span> e guarda o histórico de interesses.</li>
+    <li><strong>Aviso por e-mail:</strong> a cada <strong>lead novo</strong> o sistema envia um e-mail
+    de notificação com nome, e-mail, telefone e origem.</li>
+  </ul>
+  <div class="box warn"><span class="t">Destino do e-mail de lead</span>
+  Hoje as notificações vão para o e-mail da conta de envio. Para direcioná-las ao e-mail do corretor
+  (<span class="path">acassiofrota@gmail.com</span>) é preciso verificar um domínio no serviço de
+  e-mail (Resend). Enquanto isso não é feito, o aviso chega ao e-mail administrador.</div>
+
+  <h3>B.8 Demais seções</h3>
+  <ul>
+    <li><strong>Produtos</strong> — ofertas editoriais/comerciais do corretor.</li>
+    <li><strong>Vitrines</strong> — controla blocos exibidos no site público.</li>
+    <li><strong>Oportunidades</strong> — funil comercial e negociações ativas.</li>
+  </ul>
+</section>
+
+<!-- ===================== PARTE C ===================== -->
+<section class="section" id="parteC">
+  <h2>Parte C — Faturamento e custos na nuvem</h2>
+  <p class="lead">Onde consultar quanto a operação custa e como controlar.</p>
+
+  <h3>C.1 As três faturas da operação</h3>
+  <p>A plataforma usa três provedores, cada um com sua própria cobrança:</p>
+  <table>
+    <tr><th>Provedor</th><th>O que hospeda</th><th>Onde ver a fatura</th></tr>
+    <tr><td>Google Cloud (GCP)</td><td>Inteligência artificial (chatbot e leitura de PDFs) e o processador de lançamentos.</td><td class="path">console.cloud.google.com/billing</td></tr>
+    <tr><td>Vercel</td><td>Hospedagem do site e do painel.</td><td class="path">vercel.com/dashboard → Usage</td></tr>
+    <tr><td>Cloudflare (R2)</td><td>Armazenamento de imagens e PDFs.</td><td class="path">dash.cloudflare.com → R2</td></tr>
+  </table>
+  <p>O foco deste capítulo é o <strong>Google Cloud</strong>, onde ficam os custos que variam com o uso.</p>
+
+  <h3>C.2 Google Cloud — onde ver os custos</h3>
+  <p>Projeto: <strong>acassiofrotaimoveis</strong>.</p>
+  <ol>
+    <li>Acesse <span class="path">console.cloud.google.com</span> e faça login com a conta Google
+    dona do projeto.</li>
+    <li>No menu (☰), vá em <strong>Faturamento (Billing)</strong>.</li>
+    <li>Em <strong>Relatórios (Reports)</strong> você vê o gasto ao longo do tempo. Use o agrupamento
+    <strong>por serviço (Service)</strong> para saber quanto foi de cada recurso, e
+    <strong>por SKU</strong> para o detalhe fino.</li>
+    <li>O seletor de período (mês atual, últimos 30 dias etc.) fica no canto superior direito.</li>
+  </ol>
+  <div class="box tip"><span class="t">Leitura rápida</span>
+  Para a pergunta "quanto gastei este mês e com o quê?", basta: Billing → Reports → agrupar por
+  Service → período "This month".</div>
+
+  <h3>C.3 O que gera custo e quanto</h3>
+  <p>Os serviços do Google Cloud usados pela plataforma:</p>
+  <table>
+    <tr><th>Serviço</th><th>Quando cobra</th><th>Ordem de grandeza</th></tr>
+    <tr><td>Vertex AI (Gemini)</td><td>Cada resposta do chatbot e cada leitura de PDF de lançamento.</td><td>Centavos por lançamento processado; frações de centavo por conversa.</td></tr>
+    <tr><td>Cloud Run (processador)</td><td>Só enquanto um PDF está sendo processado (fica "adormecido" o resto do tempo).</td><td>Muito baixo; sem uso, custo zero.</td></tr>
+    <tr><td>Cloud Build</td><td>Quando o sistema é atualizado (deploy do processador).</td><td>Ocasional, baixo.</td></tr>
+    <tr><td>Artifact Registry</td><td>Armazena a imagem do processador.</td><td>Centavos/mês.</td></tr>
+    <tr><td>Secret Manager</td><td>Guarda chaves de acesso com segurança.</td><td>Desprezível.</td></tr>
+  </table>
+  <div class="box"><span class="t">Custo por lançamento</span>
+  Processar um book em PDF (leitura de texto + imagens pela IA) custa da ordem de <strong>centavos
+  de dólar</strong> por lançamento. O maior componente é a IA (Vertex); o restante é residual.</div>
+  <p class="small">Observação: o armazenamento das imagens/PDFs (Cloudflare R2) e a hospedagem
+  (Vercel) não aparecem na fatura do Google — são cobrados separadamente pelos respectivos
+  provedores.</p>
+
+  <h3>C.4 Orçamentos e alertas</h3>
+  <p>Para não ser surpreendido, configure um <strong>orçamento com alerta</strong> no Google Cloud:</p>
+  <ol>
+    <li>Billing → <strong>Orçamentos e alertas (Budgets &amp; alerts)</strong>.</li>
+    <li><strong>Criar orçamento</strong>, defina um valor mensal (ex.: US$ 20) e os limites de alerta
+    (ex.: 50%, 90%, 100%).</li>
+    <li>Informe o e-mail que deve receber os avisos. O Google envia um e-mail quando o gasto cruza
+    cada limite. <em>Não</em> corta o serviço — apenas avisa.</li>
+  </ol>
+  <div class="box tip"><span class="t">Recomendado</span>
+  Um orçamento mensal com alerta em 50/90/100% é a forma mais simples de manter o custo sob
+  controle sem acompanhar o painel todo dia.</div>
+
+  <h3>C.5 Vercel e Cloudflare</h3>
+  <ul>
+    <li><strong>Vercel</strong> (<span class="path">vercel.com/dashboard</span> → projeto →
+    <strong>Usage</strong>): mostra consumo de hospedagem. O plano gratuito costuma cobrir sites
+    deste porte; acima do incluso, cobra por uso.</li>
+    <li><strong>Cloudflare R2</strong> (<span class="path">dash.cloudflare.com</span> → R2): cobra por
+    armazenamento (GB guardados) e operações. Imagens e PDFs de lançamento vivem aqui. Custo típico
+    muito baixo.</li>
+  </ul>
+</section>
+
+<!-- ===================== APÊNDICE ===================== -->
+<section class="section" id="apendice">
+  <h2>Apêndice — Referência rápida</h2>
+
+  <h3>Endereços</h3>
+  <table>
+    <tr><th>Para</th><th>Endereço</th></tr>
+    <tr><td>Site público</td><td class="path">www.frotaimoveis.net.br</td></tr>
+    <tr><td>Painel admin</td><td class="path">www.frotaimoveis.net.br/admin</td></tr>
+    <tr><td>Novo lançamento por PDF</td><td class="path">/admin/lancamentos/importar</td></tr>
+    <tr><td>Faturamento Google Cloud</td><td class="path">console.cloud.google.com/billing</td></tr>
+    <tr><td>Uso Vercel</td><td class="path">vercel.com/dashboard</td></tr>
+    <tr><td>Armazenamento Cloudflare</td><td class="path">dash.cloudflare.com</td></tr>
+  </table>
+
+  <h3>Tarefas comuns</h3>
+  <table>
+    <tr><th>Quero…</th><th>Onde</th></tr>
+    <tr><td>Publicar um lançamento por PDF</td><td>Admin → Novo Lançamento (PDF) → arrastar → editar → Publish.</td></tr>
+    <tr><td>Mudar preço/entrega de um lançamento</td><td>Admin → Lançamentos → Editar dados.</td></tr>
+    <tr><td>Reeditar a landing</td><td>Admin → Lançamentos → Editar landing.</td></tr>
+    <tr><td>Ver os leads recebidos</td><td>Admin → Clientes.</td></tr>
+    <tr><td>Ver quanto gastei de IA no mês</td><td>Google Cloud → Billing → Reports (por serviço).</td></tr>
+    <tr><td>Criar alerta de custo</td><td>Google Cloud → Billing → Budgets &amp; alerts.</td></tr>
+  </table>
+
+  <h3>Perguntas frequentes</h3>
+  <h4>Editei a landing mas o site não mudou.</h4>
+  <p>As edições ficam salvas como rascunho. Clique em <strong>Publish</strong> no editor para publicar.</p>
+  <h4>Um lançamento não aparece no site.</h4>
+  <p>Verifique se o status está <strong>Publicado</strong> (não Rascunho) na ficha de dados.</p>
+  <h4>O e-mail de novo lead não chegou ao corretor.</h4>
+  <p>Hoje o aviso vai ao e-mail administrador. Para enviar ao e-mail do corretor é preciso verificar
+  um domínio no serviço de e-mail — ver Parte B.7.</p>
+  <h4>Uma imagem de planta ficou com fundo preto.</h4>
+  <p>Alguns PDFs guardam a transparência de forma que, ao extrair, o fundo vira preto. Nesses casos
+  use o bloco de Plantas com a imagem tratada, ou informe o responsável técnico para reprocessar.</p>
+
+  <div class="box" style="margin-top:30px">
+  <span class="t">Suporte técnico</span>
+  Para liberar novas contas de administrador, verificar domínio de e-mail, ajustar custos ou
+  reprocessar material, acione o responsável técnico da plataforma.
+  </div>
+
+  <p class="small" style="margin-top:30px; text-align:center">
+  Manual da Plataforma · Frota Imóveis · Versão 1.0 · 2026
+  </p>
+</section>
+
+</body>
+</html>

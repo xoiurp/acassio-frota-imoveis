@@ -89,6 +89,8 @@ export function extract(pdfBytes: Uint8Array): Extraction {
       continue
     }
 
+    let pageKept = 0 // imagens boas extraídas nesta página
+    let pageMasked = false // imagem grande quase-preta = soft-mask do PDF
     st.walk({
       onImageBlock(_bbox: unknown, _transform: unknown, image: mupdf.Image) {
         const pm = image.toPixmap()
@@ -97,16 +99,42 @@ export function extract(pdfBytes: Uint8Array): Extraction {
         // dedup barato: hash dos samples crus (sem encodar)
         const hash = createHash('md5').update(Buffer.from(pm.getPixels())).digest('hex')
         if (seen.has(hash)) return
-        // descarta cor chapada (tarjas, fundos sólidos) — não são fotos
-        if (Math.max(w, h) < 800 || channelStdDev(pm) < 12) {
+        if (Math.max(w, h) < 800) {
           seen.set(hash, null as unknown as ExtractedImage)
+          return
+        }
+        if (channelStdDev(pm) < 12) {
+          // grande e chapada/preta: tarja sólida OU imagem com soft-mask (a
+          // transparência vira preto). Não guardamos a base; se a página não
+          // render mais nada, recuperamos o composite rasterizando a página.
+          seen.set(hash, null as unknown as ExtractedImage)
+          pageMasked = true
           return
         }
         const asset = { hash, jpeg: Buffer.from(pm.asJPEG(80)), kind: classify(w, h), page: i + 1, w, h }
         seen.set(hash, asset)
         images.push(asset)
+        pageKept++
       },
     })
+
+    // página com imagem soft-masked e sem nenhuma imagem boa → rasteriza a
+    // página (composite correto: renders/plantas que sairiam pretos).
+    if (pageMasked && pageKept === 0) {
+      const pm = page.toPixmap(mupdf.Matrix.scale(2, 2), mupdf.ColorSpace.DeviceRGB, false)
+      if (channelStdDev(pm) >= 12) {
+        // só se a página composta não for ela mesma quase-preta (evita slide preto)
+        const jpeg = Buffer.from(pm.asJPEG(82))
+        const hash = createHash('md5').update(jpeg).digest('hex')
+        if (!seen.has(hash)) {
+          const w = pm.getWidth()
+          const h = pm.getHeight()
+          const asset = { hash, jpeg, kind: classify(w, h), page: i + 1, w, h }
+          seen.set(hash, asset)
+          images.push(asset)
+        }
+      }
+    }
   }
 
   return { fullText, textCoverageChars: fullText.trim().length, images }
