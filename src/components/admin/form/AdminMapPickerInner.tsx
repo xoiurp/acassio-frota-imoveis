@@ -13,7 +13,7 @@ const markerIcon = divIcon({
   className: '',
   iconSize: [26, 26],
   iconAnchor: [13, 26],
-  html: `<div style="width:26px;height:26px;background:#AD8246;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(24,42,51,.45)"></div>`,
+  html: `<div style="width:26px;height:26px;background:#E23744;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(24,42,51,.45)"></div>`,
 })
 
 /** Captura cliques no mapa e posiciona o pino ali. */
