@@ -14,6 +14,7 @@ export type LancamentoProps = {
   SobreEmpreendimento: { texto: string }
   Diferenciais: { titulo: string; itens: { titulo: string; texto: string }[] }
   GaleriaRenders: { titulo: string; imagens: { url: string }[] }
+  Plantas: { titulo: string; plantas: { url: string; nome: string }[] }
   ImagemRotulada: {
     imageUrl: string
     legenda: string
@@ -107,6 +108,38 @@ function GaleriaRendersRender({ titulo, imagens }: LancamentoProps['GaleriaRende
           {fotos.map((f, i) => (
             // eslint-disable-next-line @next/next/no-img-element
             <img key={i} src={f.url} alt="" loading="lazy" style={{ width: '100%', height: 260, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function PlantasRender({ titulo, plantas }: LancamentoProps['Plantas']) {
+  const lista = (plantas ?? []).filter((p) => p.url)
+  if (!lista.length) return <></>
+  return (
+    <section style={{ background: '#F2EEE7', padding: 'clamp(48px,8vw,104px) 24px' }}>
+      <div style={{ maxWidth: 1120, margin: '0 auto' }}>
+        {titulo ? (
+          <h2 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(28px,4vw,46px)', color: INK, textAlign: 'center', margin: '0 0 clamp(28px,4vw,48px)' }}>
+            {titulo}
+          </h2>
+        ) : null}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 20 }}>
+          {lista.map((p, i) => (
+            <figure key={i} style={{ margin: 0, background: '#fff', borderRadius: 10, border: '1px solid #E4E0D8', overflow: 'hidden' }}>
+              {/* fundo branco: PNG de planta com transparência assenta limpo */}
+              <div style={{ background: '#fff', padding: 18, aspectRatio: '3 / 4', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.url} alt={p.nome || `Planta ${i + 1}`} loading="lazy" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', display: 'block' }} />
+              </div>
+              {p.nome ? (
+                <figcaption style={{ padding: '14px 16px', textAlign: 'center', fontFamily: 'var(--font-cormorant), Georgia, serif', fontSize: 18, color: INK, borderTop: '1px solid #EDE9E1' }}>
+                  {p.nome}
+                </figcaption>
+              ) : null}
+            </figure>
           ))}
         </div>
       </div>
@@ -242,6 +275,23 @@ export function makeLancamentoConfig(
         },
         defaultProps: { titulo: 'Galeria', imagens: [] },
         render: GaleriaRendersRender,
+      },
+      Plantas: {
+        label: 'Plantas',
+        fields: {
+          titulo: { type: 'text' },
+          plantas: {
+            type: 'array',
+            getItemSummary: (item) => item.nome || 'Planta',
+            defaultItemProps: { url: '', nome: '' },
+            arrayFields: {
+              url: imageOptions.length ? { type: 'select', options: imageOptions } : { type: 'text' },
+              nome: { type: 'text' },
+            },
+          },
+        },
+        defaultProps: { titulo: 'Plantas', plantas: [] },
+        render: PlantasRender,
       },
       ImagemRotulada: {
         label: 'Imagem com rótulos',
