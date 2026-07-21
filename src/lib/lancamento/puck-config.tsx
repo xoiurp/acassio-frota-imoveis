@@ -11,23 +11,83 @@ import { LeadFormLancamento } from '@/components/lancamento/LeadFormLancamento'
 
 export type LancamentoProps = {
   HeroLancamento: { titulo: string; subtitulo: string; imageUrl: string }
-  SobreEmpreendimento: { texto: string }
-  Diferenciais: { titulo: string; itens: { titulo: string; texto: string }[] }
-  GaleriaRenders: { titulo: string; imagens: { url: string }[] }
-  Plantas: { titulo: string; plantas: { url: string; nome: string }[] }
+  SobreEmpreendimento: { texto: string } & Bg
+  Diferenciais: { titulo: string; itens: { titulo: string; texto: string }[] } & Bg
+  GaleriaRenders: { titulo: string; imagens: { url: string }[] } & Bg
+  Plantas: { titulo: string; plantas: { url: string; nome: string }[] } & Bg
   ImagemRotulada: {
     imageUrl: string
     legenda: string
     rotulos: { texto: string; x: number; y: number; cor: string }[]
-  }
+  } & Bg
   FormularioLead: { source: string; titulo: string; descricao: string }
-  DisclaimerLegal: { texto: string }
-  CTAWhatsApp: { texto: string }
+  DisclaimerLegal: { texto: string } & Bg
+  CTAWhatsApp: { texto: string } & Bg
 }
 
 const INK = '#182A33'
 const GOLD = '#AD8246'
 const SURFACE = '#FFFFFF'
+
+/** Fundo configurável por bloco: cor + imagem (da galeria) + overlay da cor. */
+type Bg = { bgColor?: string; bgImage?: string; bgOverlay?: number }
+
+/** Seção com fundo customizável: cor de base, imagem opcional e overlay da cor
+ *  por cima da imagem (opacidade 0–100). Sem customização usa `defaultBg`. */
+function SectionBg({
+  bg,
+  defaultBg,
+  padding,
+  style,
+  children,
+}: {
+  bg?: Bg
+  defaultBg: string
+  padding: string
+  style?: React.CSSProperties
+  children: React.ReactNode
+}) {
+  const color = bg?.bgColor || defaultBg
+  const overlay = Math.min(100, Math.max(0, bg?.bgOverlay ?? 0)) / 100
+  return (
+    <section style={{ position: 'relative', background: color, padding, overflow: 'hidden', ...style }}>
+      {bg?.bgImage ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={bg.bgImage} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+          {overlay > 0 ? <div style={{ position: 'absolute', inset: 0, background: color, opacity: overlay }} /> : null}
+        </>
+      ) : null}
+      <div style={{ position: 'relative' }}>{children}</div>
+    </section>
+  )
+}
+
+/** Campos de fundo por bloco, injetados na config de cada seção. */
+function bgFields(imageOptions: { label: string; value: string }[]) {
+  return {
+    bgColor: {
+      type: 'custom' as const,
+      label: 'Cor de fundo',
+      render: ({ value, onChange }: { value?: string; onChange: (v: string) => void }) => (
+        <input
+          type="color"
+          value={value || '#ffffff'}
+          onChange={(e) => onChange(e.target.value)}
+          style={{ width: '100%', height: 38, border: '1px solid #ddd', borderRadius: 4, background: 'none' }}
+        />
+      ),
+    },
+    bgImage: {
+      type: 'select' as const,
+      label: 'Imagem de fundo',
+      options: [{ label: 'Nenhuma', value: '' }, ...imageOptions],
+    },
+    bgOverlay: { type: 'number' as const, label: 'Overlay da cor (%)', min: 0, max: 100 },
+  }
+}
+
+const BG_DEFAULTS: Bg = { bgColor: '', bgImage: '', bgOverlay: 0 }
 
 function HeroRender({ titulo, subtitulo, imageUrl }: LancamentoProps['HeroLancamento']) {
   return (
@@ -53,24 +113,24 @@ function HeroRender({ titulo, subtitulo, imageUrl }: LancamentoProps['HeroLancam
   )
 }
 
-function SobreRender({ texto }: LancamentoProps['SobreEmpreendimento']) {
+function SobreRender({ texto, ...bg }: LancamentoProps['SobreEmpreendimento']) {
   return (
-    <section style={{ background: SURFACE, padding: 'clamp(56px,9vw,120px) 24px' }}>
+    <SectionBg bg={bg} defaultBg={SURFACE} padding="clamp(56px,9vw,120px) 24px">
       <div style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
         <p style={{ fontSize: 'clamp(17px,2.4vw,22px)', lineHeight: 1.7, color: '#3a474d', fontFamily: 'var(--font-cormorant), Georgia, serif', fontStyle: 'italic', margin: 0 }}>
           {texto || 'Texto de apresentação do empreendimento.'}
         </p>
       </div>
-    </section>
+    </SectionBg>
   )
 }
 
-function DiferenciaisRender({ titulo, itens }: LancamentoProps['Diferenciais']) {
+function DiferenciaisRender({ titulo, itens, ...bg }: LancamentoProps['Diferenciais']) {
   const lista = (itens ?? []).filter((i) => i.titulo || i.texto)
   if (!lista.length) return <></>
 
   return (
-    <section style={{ background: '#F7F4EF', padding: 'clamp(48px,8vw,104px) 24px' }}>
+    <SectionBg bg={bg} defaultBg="#F7F4EF" padding="clamp(48px,8vw,104px) 24px">
       <div style={{ maxWidth: 1080, margin: '0 auto' }}>
         <h2 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(28px,4vw,46px)', color: INK, textAlign: 'center', margin: '0 0 clamp(32px,5vw,56px)' }}>
           {titulo || 'Diferenciais'}
@@ -88,16 +148,16 @@ function DiferenciaisRender({ titulo, itens }: LancamentoProps['Diferenciais']) 
           ))}
         </div>
       </div>
-    </section>
+    </SectionBg>
   )
 }
 
-function GaleriaRendersRender({ titulo, imagens }: LancamentoProps['GaleriaRenders']) {
+function GaleriaRendersRender({ titulo, imagens, ...bg }: LancamentoProps['GaleriaRenders']) {
   const fotos = (imagens ?? []).filter((i) => i.url)
   if (!fotos.length) return <></>
 
   return (
-    <section style={{ background: SURFACE, padding: 'clamp(48px,8vw,104px) 24px' }}>
+    <SectionBg bg={bg} defaultBg={SURFACE} padding="clamp(48px,8vw,104px) 24px">
       <div style={{ maxWidth: 1160, margin: '0 auto' }}>
         {titulo ? (
           <h2 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(28px,4vw,46px)', color: INK, textAlign: 'center', margin: '0 0 clamp(28px,4vw,48px)' }}>
@@ -111,15 +171,15 @@ function GaleriaRendersRender({ titulo, imagens }: LancamentoProps['GaleriaRende
           ))}
         </div>
       </div>
-    </section>
+    </SectionBg>
   )
 }
 
-function PlantasRender({ titulo, plantas }: LancamentoProps['Plantas']) {
+function PlantasRender({ titulo, plantas, ...bg }: LancamentoProps['Plantas']) {
   const lista = (plantas ?? []).filter((p) => p.url)
   if (!lista.length) return <></>
   return (
-    <section style={{ background: '#F2EEE7', padding: 'clamp(48px,8vw,104px) 24px' }}>
+    <SectionBg bg={bg} defaultBg="#F2EEE7" padding="clamp(48px,8vw,104px) 24px">
       <div style={{ maxWidth: 1120, margin: '0 auto' }}>
         {titulo ? (
           <h2 style={{ fontFamily: 'var(--font-cormorant), Georgia, serif', fontWeight: 600, fontSize: 'clamp(28px,4vw,46px)', color: INK, textAlign: 'center', margin: '0 0 clamp(28px,4vw,48px)' }}>
@@ -143,7 +203,7 @@ function PlantasRender({ titulo, plantas }: LancamentoProps['Plantas']) {
           ))}
         </div>
       </div>
-    </section>
+    </SectionBg>
   )
 }
 
@@ -151,21 +211,21 @@ function FormularioLeadRender({ source, titulo, descricao }: LancamentoProps['Fo
   return <LeadFormLancamento source={source} titulo={titulo} descricao={descricao} />
 }
 
-function DisclaimerLegalRender({ texto }: LancamentoProps['DisclaimerLegal']) {
+function DisclaimerLegalRender({ texto, ...bg }: LancamentoProps['DisclaimerLegal']) {
   if (!texto) return <></>
 
   return (
-    <section style={{ background: '#EFEBE3', padding: 'clamp(28px,4vw,48px) 24px' }}>
+    <SectionBg bg={bg} defaultBg="#EFEBE3" padding="clamp(28px,4vw,48px) 24px">
       <p style={{ maxWidth: 900, margin: '0 auto', fontSize: 12, lineHeight: 1.6, color: '#8a857b', fontFamily: 'var(--font-dm-sans), sans-serif', textAlign: 'center' }}>
         {texto}
       </p>
-    </section>
+    </SectionBg>
   )
 }
 
-function ImagemRotuladaRender({ imageUrl, legenda, rotulos }: LancamentoProps['ImagemRotulada']) {
+function ImagemRotuladaRender({ imageUrl, legenda, rotulos, ...bg }: LancamentoProps['ImagemRotulada']) {
   return (
-    <section style={{ background: SURFACE, padding: 'clamp(40px,7vw,96px) 24px' }}>
+    <SectionBg bg={bg} defaultBg={SURFACE} padding="clamp(40px,7vw,96px) 24px">
       <div style={{ maxWidth: 1100, margin: '0 auto' }}>
         <div style={{ position: 'relative', borderRadius: 8, overflow: 'hidden' }}>
           {imageUrl ? (
@@ -205,18 +265,18 @@ function ImagemRotuladaRender({ imageUrl, legenda, rotulos }: LancamentoProps['I
           </p>
         ) : null}
       </div>
-    </section>
+    </SectionBg>
   )
 }
 
-function CTARender({ texto }: LancamentoProps['CTAWhatsApp']) {
+function CTARender({ texto, ...bg }: LancamentoProps['CTAWhatsApp']) {
   const href = ACASSIO.whatsappUrl('Olá! Vi o lançamento no site e gostaria de saber mais.')
   return (
-    <section style={{ background: '#F4F1EA', padding: 'clamp(48px,8vw,96px) 24px', textAlign: 'center' }}>
+    <SectionBg bg={bg} defaultBg="#F4F1EA" padding="clamp(48px,8vw,96px) 24px" style={{ textAlign: 'center' }}>
       <a href={href} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-block', background: GOLD, color: '#fff', fontWeight: 600, fontSize: 16, padding: '18px 40px', borderRadius: 999, textDecoration: 'none' }}>
         {texto || 'Falar no WhatsApp'}
       </a>
-    </section>
+    </SectionBg>
   )
 }
 
@@ -243,8 +303,8 @@ export function makeLancamentoConfig(
       },
       SobreEmpreendimento: {
         label: 'Sobre o empreendimento',
-        fields: { texto: { type: 'textarea' } },
-        defaultProps: { texto: '' },
+        fields: { texto: { type: 'textarea' }, ...bgFields(imageOptions) },
+        defaultProps: { texto: '', ...BG_DEFAULTS },
         render: SobreRender,
       },
       Diferenciais: {
@@ -257,8 +317,9 @@ export function makeLancamentoConfig(
             defaultItemProps: { titulo: '', texto: '' },
             arrayFields: { titulo: { type: 'text' }, texto: { type: 'textarea' } },
           },
+          ...bgFields(imageOptions),
         },
-        defaultProps: { titulo: 'Diferenciais', itens: [] },
+        defaultProps: { titulo: 'Diferenciais', itens: [], ...BG_DEFAULTS },
         render: DiferenciaisRender,
       },
       GaleriaRenders: {
@@ -272,8 +333,9 @@ export function makeLancamentoConfig(
               url: imageOptions.length ? { type: 'select', options: imageOptions } : { type: 'text' },
             },
           },
+          ...bgFields(imageOptions),
         },
-        defaultProps: { titulo: 'Galeria', imagens: [] },
+        defaultProps: { titulo: 'Galeria', imagens: [], ...BG_DEFAULTS },
         render: GaleriaRendersRender,
       },
       Plantas: {
@@ -289,8 +351,9 @@ export function makeLancamentoConfig(
               nome: { type: 'text' },
             },
           },
+          ...bgFields(imageOptions),
         },
-        defaultProps: { titulo: 'Plantas', plantas: [] },
+        defaultProps: { titulo: 'Plantas', plantas: [], ...BG_DEFAULTS },
         render: PlantasRender,
       },
       ImagemRotulada: {
@@ -317,8 +380,9 @@ export function makeLancamentoConfig(
               },
             },
           },
+          ...bgFields(imageOptions),
         },
-        defaultProps: { imageUrl: '', legenda: '', rotulos: [] },
+        defaultProps: { imageUrl: '', legenda: '', rotulos: [], ...BG_DEFAULTS },
         render: ImagemRotuladaRender,
       },
       FormularioLead: {
@@ -333,14 +397,14 @@ export function makeLancamentoConfig(
       },
       DisclaimerLegal: {
         label: 'Aviso legal',
-        fields: { texto: { type: 'textarea' } },
-        defaultProps: { texto: '' },
+        fields: { texto: { type: 'textarea' }, ...bgFields(imageOptions) },
+        defaultProps: { texto: '', ...BG_DEFAULTS },
         render: DisclaimerLegalRender,
       },
       CTAWhatsApp: {
         label: 'Botão WhatsApp',
-        fields: { texto: { type: 'text' } },
-        defaultProps: { texto: 'Falar no WhatsApp' },
+        fields: { texto: { type: 'text' }, ...bgFields(imageOptions) },
+        defaultProps: { texto: 'Falar no WhatsApp', ...BG_DEFAULTS },
         render: CTARender,
       },
     },
