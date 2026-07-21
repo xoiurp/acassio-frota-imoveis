@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, MapPin } from 'lucide-react'
+import { ShareButton } from '@/components/shared/ShareButton'
 
 export type DetailMastheadProps = {
   backHref: string
@@ -65,20 +66,23 @@ export function DetailMasthead({
           padding: '34px clamp(20px,5vw,48px) 48px',
         }}
       >
-        <Link
-          href={backHref}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            font: "600 12.5px 'Hanken Grotesk',sans-serif",
-            color: 'rgba(255,255,255,.72)',
-            textDecoration: 'none',
-          }}
-        >
-          <ArrowLeft size={16} strokeWidth={2} />
-          {backLabel}
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16 }}>
+          <Link
+            href={backHref}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              font: "600 12.5px 'Hanken Grotesk',sans-serif",
+              color: 'rgba(255,255,255,.72)',
+              textDecoration: 'none',
+            }}
+          >
+            <ArrowLeft size={16} strokeWidth={2} />
+            {backLabel}
+          </Link>
+          <ShareButton variant="light" label="Compartilhar" />
+        </div>
 
         <div
           style={{

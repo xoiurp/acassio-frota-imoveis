@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { ACASSIO } from '@/lib/constants'
+import { ShareButton } from '@/components/shared/ShareButton'
 
 const muted = 'rgba(255,255,255,0.55)'
 
@@ -129,7 +130,10 @@ export function AcassioFooter() {
           }}
         >
           <span>© 2026 Frota Imóveis. Todos os direitos reservados.</span>
-          <span>{ACASSIO.creci}</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+            <ShareButton variant="light" label="Compartilhar o site" />
+            <span>{ACASSIO.creci}</span>
+          </div>
         </div>
       </div>
     </footer>

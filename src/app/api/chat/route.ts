@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { createSign } from 'node:crypto'
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { parseLeadForm } from '@/domain/lead-form'
 import { createLeadAsClient } from '@/lib/repositories/clients.public'
+import { notifyNewLead } from '@/lib/notify-lead'
 
 /**
  * Pré-atendimento com Gemini via Vertex AI (billing habilitado). Autenticação
@@ -152,7 +153,8 @@ async function saveLead(args: Record<string, string>): Promise<boolean> {
     message: args.interest,
   })
   if (!parsed.ok) return false
-  await createLeadAsClient(parsed.payload)
+  const { isNew } = await createLeadAsClient(parsed.payload)
+  if (isNew) after(() => notifyNewLead(parsed.payload))
   return true
 }
 

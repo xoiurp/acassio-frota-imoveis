@@ -22,6 +22,7 @@ import { formatPrice } from '@/lib/formatters'
 import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
 import { LancamentoLanding } from '@/components/lancamento/LancamentoLanding'
+import { ShareButton } from '@/components/shared/ShareButton'
 
 export const dynamic = 'force-dynamic'
 
@@ -150,7 +151,14 @@ export default async function LancamentoPage({ params }: Props) {
   return (
     <>
       <AcassioNav />
-      {landing ? <LancamentoLanding data={landing} /> : null}
+      {landing ? (
+        <>
+          <LancamentoLanding data={landing} />
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '32px 24px', background: '#F4F1EA' }}>
+            <ShareButton variant="ghost" label="Compartilhar este lançamento" />
+          </div>
+        </>
+      ) : null}
       {!landing || hasLegacyData ? (
       <main id="main-content">
         <DetailMasthead

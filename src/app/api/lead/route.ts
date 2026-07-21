@@ -1,6 +1,7 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { parseLeadForm, type LeadInput } from '@/domain/lead-form'
 import { createLeadAsClient } from '@/lib/repositories/clients.public'
+import { notifyNewLead } from '@/lib/notify-lead'
 
 export async function POST(request: NextRequest) {
   let body: LeadInput
@@ -22,7 +23,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    await createLeadAsClient(parsed.payload)
+    const { isNew } = await createLeadAsClient(parsed.payload)
+    // notifica o corretor só em lead novo (dedup evita spam de retorno)
+    if (isNew) after(() => notifyNewLead(parsed.payload))
   } catch {
     return NextResponse.json({ error: 'Falha ao registrar o contato.' }, { status: 500 })
   }
