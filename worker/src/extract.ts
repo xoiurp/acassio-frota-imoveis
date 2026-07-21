@@ -63,6 +63,21 @@ function looksLikeMap(pageText: string): boolean {
   return km >= 2 || (/dist[âa]ncia/i.test(pageText) && km >= 1)
 }
 
+/** Página de planta/pavimento: "Térreo", "Cobertura", "torre A/B", "Ático",
+ *  "Pav", códigos de unidade (101A, 502B) ou "Final 03". A imagem grande dessas
+ *  páginas é a planta — classificada como `planta` (vai p/ o bloco de Plantas,
+ *  fora do hero e da galeria de renders). */
+function looksLikePlanta(pageText: string): boolean {
+  const t = pageText
+  const torre = /\btorre\s+[ab]\b/i.test(t)
+  const floor = /t[ée]rreo|cobertura|pavimento|\bpav\b|[áa]tico/i.test(t)
+  const units = (t.match(/\b\d{3}[AB]\b/g) ?? []).length // 101A, 502B…
+  const finals = (t.match(/final\s*\d+/gi) ?? []).length
+  // torre + pavimento juntos (não só "cobertura" numa página de render), ou
+  // alta densidade de códigos de unidade.
+  return (torre && floor) || units >= 3 || finals >= 3
+}
+
 export function extract(pdfBytes: Uint8Array): Extraction {
   const doc = mupdf.Document.openDocument(pdfBytes, 'application/pdf')
   const n = doc.countPages()
@@ -76,13 +91,20 @@ export function extract(pdfBytes: Uint8Array): Extraction {
     const pageText = st.asText()
     fullText += pageText + '\n'
 
-    if (looksLikeMap(pageText)) {
-      // snapshot da página inteira (2×) — mantém rótulos e ruas; ignora fragmentos
+    // Mapa e planta: o miolo (rótulos de área, nomes de rua, códigos de unidade,
+    // bússola) é texto/vetor sobre a página — extrair a imagem crua perde tudo.
+    // Rasterizamos a PÁGINA inteira (2×), preservando as legendas.
+    const pageKind: AssetKind | null = looksLikeMap(pageText)
+      ? 'mapa'
+      : looksLikePlanta(pageText)
+        ? 'planta'
+        : null
+    if (pageKind) {
       const pm = page.toPixmap(mupdf.Matrix.scale(2, 2), mupdf.ColorSpace.DeviceRGB, false)
       const jpeg = Buffer.from(pm.asJPEG(85))
       const hash = createHash('md5').update(jpeg).digest('hex')
       if (!seen.has(hash)) {
-        const asset = { hash, jpeg, kind: 'mapa' as AssetKind, page: i + 1, w: pm.getWidth(), h: pm.getHeight() }
+        const asset = { hash, jpeg, kind: pageKind, page: i + 1, w: pm.getWidth(), h: pm.getHeight() }
         seen.set(hash, asset)
         images.push(asset)
       }

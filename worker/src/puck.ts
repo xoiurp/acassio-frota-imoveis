@@ -18,6 +18,11 @@ export function pickMap(assets: Asset[]): Asset | undefined {
   return assets.find((a) => a.kind === 'mapa')
 }
 
+/** Plantas/pavimentos extraídos (Térreo, Cobertura, torres…), na ordem do book. */
+export function pickPlantas(assets: Asset[]): Asset[] {
+  return assets.filter((a) => a.kind === 'planta').sort((a, b) => a.page - b.page)
+}
+
 /** Extração + assets → Puck data da fatia. Campos vazios ficam como string
  *  vazia → o bloco nasce em placeholder editável (nunca erro). O bloco de
  *  Localização só entra quando há um mapa extraído. */
@@ -29,6 +34,7 @@ const DISCLAIMER_PADRAO =
 export function buildPuckData(ex: ExtractionSourced, assets: Asset[]): PuckData {
   const hero = pickHero(assets)
   const mapa = pickMap(assets)
+  const plantas = pickPlantas(assets)
   const nome = ex.nome.value ?? 'Novo Lançamento'
 
   // galeria: renders (fora o hero e o mapa), maiores primeiro, teto de 8
@@ -59,6 +65,16 @@ export function buildPuckData(ex: ExtractionSourced, assets: Asset[]): PuckData 
       },
       ...(galeria.length
         ? [{ type: 'GaleriaRenders', props: { id: 'gal-1', titulo: 'Galeria', imagens: galeria } }]
+        : []),
+      ...(plantas.length
+        ? [{
+            type: 'Plantas',
+            props: {
+              id: 'plantas-1',
+              titulo: 'Plantas',
+              plantas: plantas.map((p, i) => ({ url: p.url, nome: `Planta ${i + 1}` })),
+            },
+          }]
         : []),
       ...(mapa
         ? [{ type: 'ImagemRotulada', props: { id: 'mapa-1', imageUrl: mapa.url, legenda: 'Localização', rotulos: [] } }]
