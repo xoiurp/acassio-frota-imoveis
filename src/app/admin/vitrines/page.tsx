@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
+import { AdminDeleteButton } from '@/components/admin/AdminDeleteButton'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { listCrmShowcases } from '@/lib/repositories/showcases.admin'
+import { listCrmShowcases, deleteShowcase } from '@/lib/repositories/showcases.admin'
 import {
   SHOWCASE_MODE_OPTIONS,
   SHOWCASE_PLACEMENT_OPTIONS,
@@ -67,12 +68,18 @@ export default function AdminShowcasesPage() {
             {
               header: 'Ações',
               render: (showcase) => (
-                <Link
-                  href={`/admin/vitrines/${showcase.id}/editar`}
-                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-                >
-                  Editar
-                </Link>
+                <div className="flex items-center gap-4">
+                  <Link
+                    href={`/admin/vitrines/${showcase.id}/editar`}
+                    className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                  >
+                    Editar
+                  </Link>
+                  <AdminDeleteButton
+                    onConfirm={() => deleteShowcase(showcase.id)}
+                    onDone={() => setShowcases((prev) => prev?.filter((x) => x.id !== showcase.id) ?? null)}
+                  />
+                </div>
               ),
             },
           ]}

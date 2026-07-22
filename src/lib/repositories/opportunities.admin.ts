@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { deleteDoc, collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { CLOSED_STAGES, buildOpportunityFromInput } from './opportunities.mappers'
@@ -46,4 +46,9 @@ export async function updateOpportunity(
   const opportunity = buildOpportunityFromInput(input, { id, existing })
   await setDoc(doc(db, COLLECTION, id), stripId(opportunity))
   return opportunity
+}
+
+/** Exclui um documento de `opportunities` (Admin: rules permitem delete). */
+export async function deleteOpportunity(id: string): Promise<void> {
+  await deleteDoc(doc(db, COLLECTION, id))
 }

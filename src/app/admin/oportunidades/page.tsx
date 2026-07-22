@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
+import { AdminDeleteButton } from '@/components/admin/AdminDeleteButton'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { formatPrice } from '@/lib/formatters'
-import { listOpportunities } from '@/lib/repositories/opportunities.admin'
+import { listOpportunities, deleteOpportunity } from '@/lib/repositories/opportunities.admin'
 import {
   OPPORTUNITY_STAGE_OPTIONS,
   OPPORTUNITY_TYPE_OPTIONS,
@@ -74,12 +75,18 @@ export default function AdminOpportunitiesPage() {
             {
               header: 'Ações',
               render: (opportunity) => (
-                <Link
-                  href={`/admin/oportunidades/${opportunity.id}/editar`}
-                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-                >
-                  Editar
-                </Link>
+                <div className="flex items-center gap-4">
+                  <Link
+                    href={`/admin/oportunidades/${opportunity.id}/editar`}
+                    className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                  >
+                    Editar
+                  </Link>
+                  <AdminDeleteButton
+                    onConfirm={() => deleteOpportunity(opportunity.id)}
+                    onDone={() => setOpportunities((prev) => prev?.filter((x) => x.id !== opportunity.id) ?? null)}
+                  />
+                </div>
               ),
             },
           ]}

@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { deleteDoc, collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { buildClientFromInput } from './clients.mappers'
@@ -36,4 +36,9 @@ export async function updateClient(
   const client = buildClientFromInput(input, { id, existing })
   await setDoc(doc(db, COLLECTION, id), stripId(client))
   return client
+}
+
+/** Exclui um documento de `clients` (Admin: rules permitem delete). */
+export async function deleteClient(id: string): Promise<void> {
+  await deleteDoc(doc(db, COLLECTION, id))
 }

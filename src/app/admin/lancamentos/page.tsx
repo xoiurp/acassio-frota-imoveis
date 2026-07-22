@@ -3,9 +3,10 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
+import { AdminDeleteButton } from '@/components/admin/AdminDeleteButton'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { formatPrice } from '@/lib/formatters'
-import { listCrmDevelopments } from '@/lib/repositories/developments.admin'
+import { listCrmDevelopments, deleteDevelopment } from '@/lib/repositories/developments.admin'
 import { DEVELOPMENT_STATUS_OPTIONS } from '@/domain/development-form'
 import type { Development } from '@/types/development'
 
@@ -87,6 +88,10 @@ export default function AdminDevelopmentsPage() {
                       Editar landing
                     </Link>
                   ) : null}
+                  <AdminDeleteButton
+                    onConfirm={() => deleteDevelopment(development.id)}
+                    onDone={() => setDevelopments((prev) => prev?.filter((x) => x.id !== development.id) ?? null)}
+                  />
                 </div>
               ),
             },

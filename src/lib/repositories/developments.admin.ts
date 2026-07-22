@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
+import { deleteDoc, collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { buildDevelopmentFromInput } from './developments.mappers'
@@ -41,4 +41,9 @@ export async function updateDevelopment(
 
 export async function setDevelopmentImages(id: string, images: ImageAsset[]): Promise<void> {
   await updateDoc(doc(db, COLLECTION, id), { images, updatedAt: new Date().toISOString() })
+}
+
+/** Exclui um documento de `developments` (Admin: rules permitem delete). */
+export async function deleteDevelopment(id: string): Promise<void> {
+  await deleteDoc(doc(db, COLLECTION, id))
 }

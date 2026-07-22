@@ -3,11 +3,12 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
+import { AdminDeleteButton } from '@/components/admin/AdminDeleteButton'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
 import { formatPrice } from '@/lib/formatters'
 import { listAllCategories } from '@/lib/repositories/categories.admin'
 import { listAllRegions } from '@/lib/repositories/regions.admin'
-import { listCrmProperties } from '@/lib/repositories/properties.admin'
+import { listCrmProperties, deleteProperty } from '@/lib/repositories/properties.admin'
 import { PROPERTY_STATUS_OPTIONS } from '@/domain/property-form'
 import type { CrmProperty } from '@/types/property'
 
@@ -62,9 +63,15 @@ export default function AdminPropertiesPage() {
             {
               header: 'Ações',
               render: (p) => (
-                <Link href={`/admin/imoveis/${p.id}/editar`} className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline">
-                  Editar
-                </Link>
+                <div className="flex items-center gap-4">
+                  <Link href={`/admin/imoveis/${p.id}/editar`} className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline">
+                    Editar
+                  </Link>
+                  <AdminDeleteButton
+                    onConfirm={() => deleteProperty(p.id)}
+                    onDone={() => setProperties((prev) => prev?.filter((x) => x.id !== p.id) ?? null)}
+                  />
+                </div>
               ),
             },
           ]}

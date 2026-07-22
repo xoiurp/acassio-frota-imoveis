@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
+import { AdminDeleteButton } from '@/components/admin/AdminDeleteButton'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { listCrmProducts } from '@/lib/repositories/products.admin'
+import { listCrmProducts, deleteProduct } from '@/lib/repositories/products.admin'
 import { PRODUCT_STATUS_OPTIONS, PRODUCT_TYPE_OPTIONS } from '@/domain/product-form'
 import type { Product } from '@/types/product'
 
@@ -58,12 +59,18 @@ export default function AdminProductsPage() {
             {
               header: 'Ações',
               render: (product) => (
-                <Link
-                  href={`/admin/produtos/${product.id}/editar`}
-                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-                >
-                  Editar
-                </Link>
+                <div className="flex items-center gap-4">
+                  <Link
+                    href={`/admin/produtos/${product.id}/editar`}
+                    className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                  >
+                    Editar
+                  </Link>
+                  <AdminDeleteButton
+                    onConfirm={() => deleteProduct(product.id)}
+                    onDone={() => setProducts((prev) => prev?.filter((x) => x.id !== product.id) ?? null)}
+                  />
+                </div>
               ),
             },
           ]}

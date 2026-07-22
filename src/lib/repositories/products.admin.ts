@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { deleteDoc, collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { buildProductFromInput } from './products.mappers'
@@ -38,4 +38,9 @@ export async function updateProduct(
   const product = buildProductFromInput(input, { id, existing })
   await setDoc(doc(db, COLLECTION, id), stripId(product))
   return product
+}
+
+/** Exclui um documento de `products` (Admin: rules permitem delete). */
+export async function deleteProduct(id: string): Promise<void> {
+  await deleteDoc(doc(db, COLLECTION, id))
 }

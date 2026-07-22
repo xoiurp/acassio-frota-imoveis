@@ -1,4 +1,4 @@
-import { collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { deleteDoc, collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { buildShowcaseFromInput } from './showcases.mappers'
@@ -39,4 +39,9 @@ export async function updateShowcase(
   const showcase = buildShowcaseFromInput(input, { id, existing })
   await setDoc(doc(db, COLLECTION, id), stripId(showcase))
   return showcase
+}
+
+/** Exclui um documento de `showcases` (Admin: rules permitem delete). */
+export async function deleteShowcase(id: string): Promise<void> {
+  await deleteDoc(doc(db, COLLECTION, id))
 }

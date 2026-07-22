@@ -3,8 +3,9 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { AdminDataTable } from '@/components/admin/AdminDataTable'
+import { AdminDeleteButton } from '@/components/admin/AdminDeleteButton'
 import { AdminPageHeader } from '@/components/admin/AdminPageHeader'
-import { listClients } from '@/lib/repositories/clients.admin'
+import { listClients, deleteClient } from '@/lib/repositories/clients.admin'
 import { CLIENT_TYPE_OPTIONS } from '@/domain/client-form'
 import type { Client } from '@/types/client'
 
@@ -54,12 +55,18 @@ export default function AdminClientsPage() {
             {
               header: 'Ações',
               render: (client) => (
-                <Link
-                  href={`/admin/clientes/${client.id}/editar`}
-                  className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
-                >
-                  Editar
-                </Link>
+                <div className="flex items-center gap-4">
+                  <Link
+                    href={`/admin/clientes/${client.id}/editar`}
+                    className="font-body text-sm font-medium text-[var(--color-smolka-accent)] hover:underline"
+                  >
+                    Editar
+                  </Link>
+                  <AdminDeleteButton
+                    onConfirm={() => deleteClient(client.id)}
+                    onDone={() => setClients((prev) => prev?.filter((x) => x.id !== client.id) ?? null)}
+                  />
+                </div>
               ),
             },
           ]}
