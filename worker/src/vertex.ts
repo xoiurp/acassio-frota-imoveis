@@ -60,7 +60,7 @@ export async function geminiStructured(
     throw new Error(`Vertex ${res.status}: ${body}`)
   }
   const d = (await res.json()) as {
-    candidates?: { content?: { parts?: { text?: string }[] } }[]
+    candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[]
     usageMetadata?: { promptTokenCount?: number; candidatesTokenCount?: number }
   }
   const raw = d.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? ''
@@ -71,7 +71,10 @@ export async function geminiStructured(
   try {
     obj = JSON.parse(raw)
   } catch {
-    /* null; o chamador valida com Zod */
+    // JSON truncado (MAX_TOKENS) ou vazio: falha com contexto, senão o Zod
+    // acusa só "expected object, received null" e a causa some.
+    const finish = d.candidates?.[0]?.finishReason ?? '?'
+    throw new Error(`Vertex devolveu JSON inválido (finishReason=${finish}, ${raw.length} chars)`)
   }
   return { obj, raw, ms, usage, costUsd }
 }

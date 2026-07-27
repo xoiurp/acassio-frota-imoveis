@@ -44,6 +44,18 @@ function channelStdDev(pm: mupdf.Pixmap): number {
   return Math.sqrt(Math.max(0, sumSq / count - mean * mean))
 }
 
+/** Compõe uma imagem com alpha sobre branco → pixmap RGB opaco (JPEG não
+ *  aceita alpha). A imagem é desenhada no espaço unitário, daí a matriz. */
+function flatten(image: mupdf.Image, w: number, h: number): mupdf.Pixmap {
+  const dst = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false)
+  dst.clear(255)
+  const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, dst)
+  dev.fillImage(image, [w, 0, 0, -h, 0, h], 1)
+  dev.close()
+  dev.destroy()
+  return dst
+}
+
 /** Classificação heurística mínima da fatia (sem LLM) — refinar na Fase 1. */
 function classify(w: number, h: number): AssetKind {
   const max = Math.max(w, h)
@@ -108,6 +120,9 @@ export function extract(pdfBytes: Uint8Array): Extraction {
         seen.set(hash, asset)
         images.push(asset)
       }
+      pm.destroy()
+      st.destroy()
+      page.destroy()
       continue
     }
 
@@ -116,6 +131,9 @@ export function extract(pdfBytes: Uint8Array): Extraction {
     st.walk({
       onImageBlock(_bbox: unknown, _transform: unknown, image: mupdf.Image) {
         const pm = image.toPixmap()
+        // sem o destroy do finally o heap do WASM só cresce → a instância morre
+        // por OOM no segundo book (o GC do JS não devolve memória do WASM).
+        try {
         const w = pm.getWidth()
         const h = pm.getHeight()
         // dedup barato: hash dos samples crus (sem encodar)
@@ -133,10 +151,27 @@ export function extract(pdfBytes: Uint8Array): Extraction {
           pageMasked = true
           return
         }
-        const asset = { hash, jpeg: Buffer.from(pm.asJPEG(80)), kind: classify(w, h), page: i + 1, w, h }
+        // imagem com canal alpha (recorte/máscara): o encoder JPEG recusa e o
+        // convertToColorSpace não dropa alpha → redesenha sobre fundo branco.
+        let jpeg: Buffer
+        const flat = pm.getAlpha() ? flatten(image, w, h) : null
+        try {
+          jpeg = Buffer.from((flat ?? pm).asJPEG(80))
+        } catch (e) {
+          // ponytail: uma imagem exótica não derruba o book inteiro — pula.
+          console.warn(`[extract] imagem ignorada (pág ${i + 1}, ${w}x${h}):`, (e as Error).message)
+          seen.set(hash, null as unknown as ExtractedImage)
+          return
+        } finally {
+          flat?.destroy()
+        }
+        const asset = { hash, jpeg, kind: classify(w, h), page: i + 1, w, h }
         seen.set(hash, asset)
         images.push(asset)
         pageKept++
+        } finally {
+          pm.destroy()
+        }
       },
     })
 
@@ -156,8 +191,13 @@ export function extract(pdfBytes: Uint8Array): Extraction {
           images.push(asset)
         }
       }
+      pm.destroy()
     }
+
+    st.destroy()
+    page.destroy()
   }
 
+  doc.destroy()
   return { fullText, textCoverageChars: fullText.trim().length, images }
 }

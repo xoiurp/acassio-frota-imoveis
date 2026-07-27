@@ -1,5 +1,6 @@
 import { createServer } from 'node:http'
-import { processLancamento } from './process.ts'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 
 /**
  * Worker HTTP (Cloud Run). Invocado pelo Cloud Tasks com OIDC (o Cloud Run
@@ -7,6 +8,17 @@ import { processLancamento } from './process.ts'
  * POST /process { lancamentoId } → 200 ok | 5xx (Cloud Tasks retry).
  */
 const PORT = Number(process.env.PORT ?? 8080)
+
+const JOB = fileURLToPath(new URL('./job.ts', import.meta.url))
+
+/** Roda o job num processo filho (ver job.ts: memória do mupdf). */
+function runJob(id: string): Promise<number> {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, ['--import', 'tsx', JOB, id], { stdio: 'inherit' })
+    child.on('exit', (code) => resolve(code ?? 3))
+    child.on('error', () => resolve(3))
+  })
+}
 
 createServer((req, res) => {
   if (req.method === 'GET' && (req.url === '/health' || req.url === '/')) {
@@ -31,16 +43,10 @@ createServer((req, res) => {
         res.end('lancamentoId obrigatório')
         return
       }
-      try {
-        await processLancamento(id)
-        res.writeHead(200)
-        res.end('ok')
-      } catch (e) {
-        // TransientError → 5xx para o Cloud Tasks tentar de novo
-        console.error('[process] transiente, devolvendo 503:', (e as Error).message)
-        res.writeHead(503)
-        res.end('retry')
-      }
+      // exit 3 = transiente → 503 para o Cloud Tasks tentar de novo
+      const code = await runJob(id)
+      res.writeHead(code === 0 ? 200 : 503)
+      res.end(code === 0 ? 'ok' : 'retry')
     })
     return
   }

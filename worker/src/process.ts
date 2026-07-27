@@ -39,8 +39,9 @@ export async function processLancamento(id: string): Promise<void> {
     let ex
     try {
       ex = extract(new Uint8Array(pdf))
-    } catch {
+    } catch (e) {
       // PDF corrompido/ilegível → permanente (retry não conserta)
+      console.error(`[${id}] extract falhou:`, e)
       await setFailed(id, 'Não conseguimos ler este arquivo. Tente exportar o PDF novamente ou fale com o suporte.')
       return
     }
