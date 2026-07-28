@@ -44,6 +44,10 @@ export default function InteractiveMapLeaflet({ pins }: { pins: MapPin[] }) {
     <div
       style={{
         position: 'relative',
+        // `position:relative` sozinho não cria stacking context, então os
+        // z-index 1000 do leaflet (e dos overlays abaixo) vazavam para a raiz e
+        // cobriam navbar (z 50) e chat (z 60). `isolate` confina os dois.
+        isolation: 'isolate',
         width: 1180,
         maxWidth: '100%',
         height: 680,

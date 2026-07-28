@@ -101,7 +101,9 @@ export default function AdminMapPickerInner({ value, onChange, onClear }: Props)
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-smolka-border)]" style={{ height: 320 }}>
+      {/* isolate: confina os z-index internos do leaflet, que senão cobrem o
+          header sticky do admin (z 30). Ver InteractiveMapLeaflet. */}
+      <div className="overflow-hidden rounded-[var(--radius-md)] border border-[var(--color-smolka-border)]" style={{ height: 320, isolation: 'isolate' }}>
         <MapContainer
           ref={mapRef}
           center={center}

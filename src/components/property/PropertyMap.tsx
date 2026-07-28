@@ -57,7 +57,9 @@ export function PropertyMap({ region, lat, lng, className = '' }: PropertyMapPro
   return (
     <div
       className={`overflow-hidden rounded-[var(--radius-md)] ${className}`}
-      style={{ height: 300 }}
+      // isolate: confina os z-index internos do leaflet, senão cobrem a navbar
+      // (z 50) e o chat (z 60). Ver InteractiveMapLeaflet.
+      style={{ height: 300, isolation: 'isolate' }}
     >
       <link
         rel="stylesheet"
