@@ -44,15 +44,59 @@ function channelStdDev(pm: mupdf.Pixmap): number {
   return Math.sqrt(Math.max(0, sumSq / count - mean * mean))
 }
 
-/** Compõe uma imagem com alpha sobre branco → pixmap RGB opaco (JPEG não
- *  aceita alpha). A imagem é desenhada no espaço unitário, daí a matriz. */
-function flatten(image: mupdf.Image, w: number, h: number): mupdf.Pixmap {
+/**
+ * Compõe base + transparência sobre branco → pixmap RGB opaco (JPEG não aceita
+ * alpha). O alpha vem da SMask do PDF (`image.getMask()`) ou do canal alpha do
+ * próprio pixmap; sem nenhum dos dois, a cópia sai igual à base.
+ *
+ * Não use DrawDevice.fillImage aqui: ele desenha espelhado no eixo Y e NÃO
+ * aplica a SMask do fz_image — era o que fazia recorte sair preto e de cabeça
+ * para baixo.
+ *
+ * CUIDADO: `getPixels()` devolve uma view sobre o heap do WASM, e qualquer
+ * alocação posterior (inclusive `new Pixmap`) faz o Emscripten realocar e
+ * desanexar o ArrayBuffer — a view passa a ler `undefined`, `a` vira NaN e a
+ * imagem sai toda preta. Por isso as três views são obtidas DEPOIS de criar o
+ * destino, e nada aloca dentro do laço.
+ */
+function flattenOverWhite(pm: mupdf.Pixmap, mask: mupdf.Pixmap | null): mupdf.Pixmap {
+  const w = pm.getWidth()
+  const h = pm.getHeight()
   const dst = new mupdf.Pixmap(mupdf.ColorSpace.DeviceRGB, [0, 0, w, h], false)
   dst.clear(255)
-  const dev = new mupdf.DrawDevice(mupdf.Matrix.identity, dst)
-  dev.fillImage(image, [w, 0, 0, -h, 0, h], 1)
-  dev.close()
-  dev.destroy()
+
+  const src = pm.getPixels()
+  const msk = mask ? mask.getPixels() : null
+  const d = dst.getPixels()
+  const sStride = pm.getStride()
+  const dStride = dst.getStride()
+  const sN = Math.max(1, Math.round(sStride / w))
+  const ownAlpha = pm.getAlpha() !== 0
+  const colorN = sN - (ownAlpha ? 1 : 0) // 1 = cinza, 3 = RGB
+  const mStride = mask ? mask.getStride() : 0
+  const mw = mask ? mask.getWidth() : 0
+  const mh = mask ? mask.getHeight() : 0
+
+  for (let y = 0; y < h; y++) {
+    // máscara pode vir em resolução menor que a base → vizinho mais próximo
+    const my = mh === h ? y : Math.min(mh - 1, ((y * mh) / h) | 0)
+    for (let x = 0; x < w; x++) {
+      const si = y * sStride + x * sN
+      let a = ownAlpha ? src[si + colorN]! / 255 : 1
+      if (msk) {
+        const mx = mw === w ? x : Math.min(mw - 1, ((x * mw) / w) | 0)
+        a *= msk[my * mStride + mx]! / 255
+      }
+      const r = src[si]!
+      const g = colorN >= 3 ? src[si + 1]! : r
+      const b = colorN >= 3 ? src[si + 2]! : r
+      const di = y * dStride + x * 3
+      const inv = 255 * (1 - a)
+      d[di] = r * a + inv
+      d[di + 1] = g * a + inv
+      d[di + 2] = b * a + inv
+    }
+  }
   return dst
 }
 
@@ -127,10 +171,11 @@ export function extract(pdfBytes: Uint8Array): Extraction {
     }
 
     let pageKept = 0 // imagens boas extraídas nesta página
-    let pageMasked = false // imagem grande quase-preta = soft-mask do PDF
+    let pageDropped = false // alguma imagem grande foi descartada por ser chapada
     st.walk({
       onImageBlock(_bbox: unknown, _transform: unknown, image: mupdf.Image) {
         const pm = image.toPixmap()
+        let flat: mupdf.Pixmap | null = null
         // sem o destroy do finally o heap do WASM só cresce → a instância morre
         // por OOM no segundo book (o GC do JS não devolve memória do WASM).
         try {
@@ -143,41 +188,58 @@ export function extract(pdfBytes: Uint8Array): Extraction {
           seen.set(hash, null as unknown as ExtractedImage)
           return
         }
+        // No PDF a transparência quase nunca é canal alpha do pixmap: vem numa
+        // SMask separada (`image.getMask()`), e aí `image.toPixmap()` devolve só
+        // a BASE — preta justamente nas áreas mascaradas. Era o que fazia planta
+        // recortada sair vazada e preta. Compor via DrawDevice aplica a máscara
+        // sobre branco; foto opaca segue no caminho barato, sem render extra.
+        // Descarte medido na BASE, de propósito. Barra sólida e gradiente de
+        // design têm base chapada mas, uma vez compostos sobre branco, ganham
+        // contraste e passariam por foto — entrando como lixo na galeria.
         if (channelStdDev(pm) < 12) {
-          // grande e chapada/preta: tarja sólida OU imagem com soft-mask (a
-          // transparência vira preto). Não guardamos a base; se a página não
-          // render mais nada, recuperamos o composite rasterizando a página.
           seen.set(hash, null as unknown as ExtractedImage)
-          pageMasked = true
+          pageDropped = true
           return
         }
-        // imagem com canal alpha (recorte/máscara): o encoder JPEG recusa e o
-        // convertToColorSpace não dropa alpha → redesenha sobre fundo branco.
-        let jpeg: Buffer
-        const flat = pm.getAlpha() ? flatten(image, w, h) : null
+        // A base já provou ter conteúdo: só agora vale compor (evita o render
+        // em tudo que seria descartado logo em seguida).
+        const maskImage = image.getMask()
+        let maskPm: mupdf.Pixmap | null = null
         try {
-          jpeg = Buffer.from((flat ?? pm).asJPEG(80))
+          maskPm = maskImage ? maskImage.toPixmap() : null
+          flat = maskPm || pm.getAlpha() !== 0 ? flattenOverWhite(pm, maskPm) : null
+        } catch (e) {
+          // composição exótica não derruba a página: cai na base e o fallback
+          // de raster ainda pode recuperar a página.
+          console.warn(`[extract] composição falhou (pág ${i + 1}, ${w}x${h}):`, (e as Error).message)
+          flat = null
+        } finally {
+          maskPm?.destroy()
+        }
+        const src = flat ?? pm
+        let jpeg: Buffer
+        try {
+          jpeg = Buffer.from(src.asJPEG(80))
         } catch (e) {
           // ponytail: uma imagem exótica não derruba o book inteiro — pula.
           console.warn(`[extract] imagem ignorada (pág ${i + 1}, ${w}x${h}):`, (e as Error).message)
           seen.set(hash, null as unknown as ExtractedImage)
           return
-        } finally {
-          flat?.destroy()
         }
         const asset = { hash, jpeg, kind: classify(w, h), page: i + 1, w, h }
         seen.set(hash, asset)
         images.push(asset)
         pageKept++
         } finally {
+          flat?.destroy()
           pm.destroy()
         }
       },
     })
 
-    // página com imagem soft-masked e sem nenhuma imagem boa → rasteriza a
-    // página (composite correto: renders/plantas que sairiam pretos).
-    if (pageMasked && pageKept === 0) {
+    // descartou tudo e não sobrou nada → rasteriza a página como último
+    // recurso (composite correto, com texto e vetor por cima).
+    if (pageDropped && pageKept === 0) {
       const pm = page.toPixmap(mupdf.Matrix.scale(2, 2), mupdf.ColorSpace.DeviceRGB, false)
       if (channelStdDev(pm) >= 12) {
         // só se a página composta não for ela mesma quase-preta (evita slide preto)

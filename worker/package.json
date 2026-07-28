@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Worker de ingestao PDF->landing (Cloud Run). Extrai (mupdf.js), mapeia (Vertex Gemini), monta Puck data.",
   "scripts": {
-    "extract:local": "tsx src/local-run.ts"
+    "extract:local": "tsx src/local-run.ts",
+    "dump:images": "tsx src/dump-images.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1089.0",
