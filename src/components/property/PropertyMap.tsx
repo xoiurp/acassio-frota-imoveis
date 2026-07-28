@@ -1,6 +1,9 @@
 'use client'
 
 import dynamic from 'next/dynamic'
+import { useEffect, useState } from 'react'
+import type { DivIcon } from 'leaflet'
+import { MAP_PIN_COLOR } from '@/lib/constants'
 
 const MapContainer = dynamic(
   () => import('react-leaflet').then((mod) => mod.MapContainer),
@@ -34,6 +37,23 @@ export function PropertyMap({ region, lat, lng, className = '' }: PropertyMapPro
   const coords: [number, number] =
     lat != null && lng != null ? [lat, lng] : REGION_COORDS[region] ?? REGION_COORDS.florianopolis
 
+  // `leaflet` toca `window` já no import, e este componente é renderizado no
+  // server: por isso o import é dinâmico e o Marker só entra com o ícone pronto
+  // (evita o marcador azul padrão aparecendo antes).
+  const [icon, setIcon] = useState<DivIcon | null>(null)
+  useEffect(() => {
+    import('leaflet').then((L) =>
+      setIcon(
+        L.divIcon({
+          className: '',
+          iconSize: [26, 26],
+          iconAnchor: [13, 26],
+          html: `<div style="width:26px;height:26px;background:${MAP_PIN_COLOR};border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(24,42,51,.45)"></div>`,
+        }),
+      ),
+    )
+  }, [])
+
   return (
     <div
       className={`overflow-hidden rounded-[var(--radius-md)] ${className}`}
@@ -57,7 +77,7 @@ export function PropertyMap({ region, lat, lng, className = '' }: PropertyMapPro
         />
         <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}" />
         <TileLayer url="https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}" />
-        <Marker position={coords} />
+        {icon ? <Marker position={coords} icon={icon} /> : null}
       </MapContainer>
     </div>
   )

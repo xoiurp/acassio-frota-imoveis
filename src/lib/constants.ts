@@ -11,6 +11,9 @@ export const ACASSIO = {
     `https://wa.me/5548988367473?text=${encodeURIComponent(msg)}`,
 } as const
 
+/** Cor única dos pins de mapa (home, detalhe do imóvel e picker do admin). */
+export const MAP_PIN_COLOR = '#E23744'
+
 export const NAV_LINKS = [
   { label: 'Imóveis', href: '/busca' },
   { label: 'Lançamentos', href: '/lancamentos' },

@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
 import { divIcon, type Map as LeafletMap } from 'leaflet'
+import { MAP_PIN_COLOR } from '@/lib/constants'
 import 'leaflet/dist/leaflet.css'
 
 export type LatLng = { lat: number; lng: number }
@@ -13,7 +14,7 @@ const markerIcon = divIcon({
   className: '',
   iconSize: [26, 26],
   iconAnchor: [13, 26],
-  html: `<div style="width:26px;height:26px;background:#E23744;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(24,42,51,.45)"></div>`,
+  html: `<div style="width:26px;height:26px;background:${MAP_PIN_COLOR};border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(24,42,51,.45)"></div>`,
 })
 
 /** Captura cliques no mapa e posiciona o pino ali. */

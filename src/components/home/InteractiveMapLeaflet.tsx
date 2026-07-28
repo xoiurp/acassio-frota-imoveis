@@ -4,7 +4,7 @@ import { useRef, useState } from 'react'
 import Link from 'next/link'
 import { MapContainer, TileLayer, Marker } from 'react-leaflet'
 import { divIcon, type Map as LeafletMap } from 'leaflet'
-import { ACASSIO } from '@/lib/constants'
+import { ACASSIO, MAP_PIN_COLOR } from '@/lib/constants'
 import type { MapPin } from './map-data'
 import 'leaflet/dist/leaflet.css'
 
@@ -16,13 +16,15 @@ import 'leaflet/dist/leaflet.css'
 
 const CENTER: [number, number] = [-27.5, -48.5]
 
+// Cor única em todos os pins. O selecionado se distingue pela escala (o mapa
+// também dá flyTo e abre o card de resumo no clique).
 function pinIcon(selected: boolean) {
-  const bg = selected ? '#AD8246' : '#1F4E5F'
+  const size = selected ? 34 : 28
   return divIcon({
     className: '',
-    iconSize: [28, 28],
-    iconAnchor: [14, 28],
-    html: `<div class="map-pin" style="width:28px;height:28px;background:${bg};border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 6px 14px rgba(24,42,51,.4);display:flex;align-items:center;justify-content:center"><span style="width:9px;height:9px;background:#fff;border-radius:50%;transform:rotate(45deg)"></span></div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size],
+    html: `<div class="map-pin" style="width:${size}px;height:${size}px;background:${MAP_PIN_COLOR};border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 6px 14px rgba(24,42,51,.4);display:flex;align-items:center;justify-content:center"><span style="width:9px;height:9px;background:#fff;border-radius:50%;transform:rotate(45deg)"></span></div>`,
   })
 }
 
@@ -84,11 +86,12 @@ export default function InteractiveMapLeaflet({ pins }: { pins: MapPin[] }) {
       {/* LEGEND */}
       <div style={{ position: 'absolute', left: 18, bottom: 18, zIndex: 1000, display: 'flex', gap: 16, background: 'rgba(255,255,255,.88)', backdropFilter: 'blur(6px)', border: '1px solid #DDE2E2', borderRadius: 12, padding: '11px 16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, font: '600 11px sans-serif', color: '#5b6770' }}>
-          <span style={{ width: 11, height: 11, background: '#1F4E5F', borderRadius: '50% 50% 50% 0', transform: 'rotate(-45deg)' }} />
+          <span style={{ width: 11, height: 11, background: MAP_PIN_COLOR, borderRadius: '50% 50% 50% 0', transform: 'rotate(-45deg)' }} />
           Empreendimento
         </div>
+        {/* mesma cor dos demais: o selecionado agora se distingue pelo tamanho */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 7, font: '600 11px sans-serif', color: '#5b6770' }}>
-          <span style={{ width: 11, height: 11, background: '#AD8246', borderRadius: '50% 50% 50% 0', transform: 'rotate(-45deg)' }} />
+          <span style={{ width: 14, height: 14, background: MAP_PIN_COLOR, borderRadius: '50% 50% 50% 0', transform: 'rotate(-45deg)' }} />
           Selecionado
         </div>
       </div>
