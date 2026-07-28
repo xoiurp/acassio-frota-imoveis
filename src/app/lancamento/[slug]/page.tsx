@@ -81,8 +81,8 @@ export default async function LancamentoPage({ params }: Props) {
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) notFound()
 
-  // landing page-builder (se existir) renderiza em cima; a ficha legada
-  // (preço, plantas, tiles) entra embaixo só quando há dado manual preenchido.
+  // ficha manual (form do admin) renderiza EM CIMA quando há dado preenchido;
+  // a landing do page-builder entra embaixo.
   const landing = development.publishedData
   // ficha legada só quando há DADO ESTRUTURADO manual (preço, plantas, unidades,
   // fotos, diferenciais). A `description` não conta: é auto-preenchida do PDF e
@@ -151,14 +151,6 @@ export default async function LancamentoPage({ params }: Props) {
   return (
     <>
       <AcassioNav />
-      {landing ? (
-        <>
-          <LancamentoLanding data={landing} />
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '32px 24px', background: '#F4F1EA' }}>
-            <ShareButton variant="ghost" label="Compartilhar este lançamento" />
-          </div>
-        </>
-      ) : null}
       {!landing || hasLegacyData ? (
       <main id="main-content">
         <DetailMasthead
@@ -339,6 +331,14 @@ export default async function LancamentoPage({ params }: Props) {
           href={whatsappHref}
         />
       </main>
+      ) : null}
+      {landing ? (
+        <>
+          <LancamentoLanding data={landing} />
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '32px 24px', background: '#F4F1EA' }}>
+            <ShareButton variant="ghost" label="Compartilhar este lançamento" />
+          </div>
+        </>
       ) : null}
       <AcassioFooter />
     </>

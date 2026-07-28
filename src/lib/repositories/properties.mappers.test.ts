@@ -32,4 +32,23 @@ describe('toPublicProperty', () => {
     const pub = toPublicProperty({ ...base, status: 'draft' }, lookups)
     expect(pub).toBeNull()
   })
+
+  it('põe a foto de destaque em primeiro, mantendo o resto na ordem', () => {
+    const images = [
+      { id: 'a', url: 'a.jpg', alt: 'a', order: 0 },
+      { id: 'b', url: 'b.jpg', alt: 'b', order: 1, isCover: true },
+      { id: 'c', url: 'c.jpg', alt: 'c', order: 2 },
+    ]
+    const pub = toPublicProperty({ ...base, images }, lookups)
+    expect(pub?.images).toEqual(['b.jpg', 'a.jpg', 'c.jpg'])
+  })
+
+  it('sem isCover, cai na ordem do campo `order`', () => {
+    const images = [
+      { id: 'a', url: 'a.jpg', alt: 'a', order: 2 },
+      { id: 'b', url: 'b.jpg', alt: 'b', order: 0 },
+    ]
+    const pub = toPublicProperty({ ...base, images }, lookups)
+    expect(pub?.images).toEqual(['b.jpg', 'a.jpg'])
+  })
 })

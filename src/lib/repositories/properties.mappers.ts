@@ -29,6 +29,12 @@ export function toPublicProperty(
     return null
   }
 
+  // Capa primeiro: todo consumo público (cards, mapa, OG) lê `images[0]` como
+  // destaque, então a ordenação na fonte é o que faz o `isCover` valer.
+  const orderedImages = [...property.images].sort(
+    (a, b) => Number(b.isCover ?? false) - Number(a.isCover ?? false) || a.order - b.order,
+  )
+
   return {
     id: property.id,
     slug: property.slug,
@@ -56,8 +62,8 @@ export function toPublicProperty(
     areaPrivate: property.areaPrivate,
     areaTotal: property.areaTotal,
     amenities: property.amenities,
-    images: property.images.sort((a, b) => a.order - b.order).map((image) => image.url),
-    imageAssets: property.images.sort((a, b) => a.order - b.order),
+    images: orderedImages.map((image) => image.url),
+    imageAssets: orderedImages,
     featured: property.featured,
     showcaseIds: property.showcaseIds,
     seo: property.seo,
