@@ -5,6 +5,7 @@ describe('admin navigation', () => {
   it('exposes the CRM-first admin sections in the intended order', () => {
     expect(ADMIN_NAV_ITEMS.map((item) => item.href)).toEqual([
       '/admin',
+      '/admin/lancamentos/importar',
       '/admin/imoveis',
       '/admin/lancamentos',
       '/admin/produtos',
@@ -17,6 +18,7 @@ describe('admin navigation', () => {
   it('keeps UI labels in Portuguese while code uses stable ids', () => {
     expect(ADMIN_NAV_ITEMS.map((item) => item.id)).toEqual([
       'dashboard',
+      'launch-builder',
       'properties',
       'developments',
       'products',
