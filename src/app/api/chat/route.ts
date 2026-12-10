@@ -20,7 +20,7 @@ const MODELS = [
 const MAX_MESSAGES = 24
 const MAX_CHARS = 1200
 
-const SYSTEM_PROMPT = `Você é o assistente virtual de pré-atendimento da Frota Imóveis (CRECI-SC 62293-F), especialista em imóveis em Florianópolis e região.
+const SYSTEM_PROMPT = `Você é o assistente virtual de pré-atendimento da Frota Imóveis (CRECI-SC 62193-F), especialista em imóveis em Florianópolis e região.
 
 SOBRE A FROTA IMÓVEIS E O SITE:
 - Mais de 8 anos de mercado, +150 empreendimentos e +500 clientes atendidos.

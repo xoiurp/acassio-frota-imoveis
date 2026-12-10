@@ -8,7 +8,7 @@ import type { CreateClientInput } from '@/types/client'
  */
 export async function notifyNewLead(lead: CreateClientInput): Promise<void> {
   const key = process.env.RESEND_API_KEY
-  const to = process.env.LEAD_NOTIFY_TO ?? 'acassiofrota@gmail.com'
+  const to = process.env.LEAD_NOTIFY_TO ?? 'acassiofrota@hotmail.com'
   const from = process.env.LEAD_NOTIFY_FROM ?? 'Frota Imóveis <onboarding@resend.dev>'
   if (!key) return // sem chave: no-op (código pronto para quando a chave existir)
 

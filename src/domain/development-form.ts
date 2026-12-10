@@ -122,8 +122,10 @@ function parseOptionalNumber(raw: string): number | undefined {
 }
 
 function parseAmenities(raw: string): string[] {
+  // vírgula ou ponto e vírgula: colar de PDF/materiais traz os diferenciais
+  // separados por ";" e, sem isso, viravam um único item gigante na lista.
   return raw
-    .split(',')
+    .split(/[,;]/)
     .map((item) => item.trim())
     .filter((item) => item.length > 0)
 }

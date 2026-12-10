@@ -5,7 +5,7 @@ export const ACASSIO = {
   email: 'contato@acassiofrota.com.br',
   instagram: '@acassiofrota',
   instagramUrl: 'https://instagram.com/acassiofrota',
-  creci: 'CRECI-SC 62293-F',
+  creci: 'CRECI-SC 62193-F',
   location: 'Florianópolis · Santa Catarina',
   whatsappUrl: (msg: string) =>
     `https://wa.me/5548988367473?text=${encodeURIComponent(msg)}`,

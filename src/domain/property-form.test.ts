@@ -43,6 +43,13 @@ describe('parsePropertyForm', () => {
     expect(result.payload.amenities).toEqual(['Piscina', 'Churrasqueira', 'Jardim'])
   })
 
+  it('splits amenities on ";" too (paste from PDF/materials)', () => {
+    const result = parsePropertyForm(validForm({ amenities: 'Piscina; Churrasqueira; Jardim' }))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.payload.amenities).toEqual(['Piscina', 'Churrasqueira', 'Jardim'])
+  })
+
   it('flags required text fields when empty', () => {
     const result = parsePropertyForm(validForm({ title: '', addressPublic: '   ' }))
 

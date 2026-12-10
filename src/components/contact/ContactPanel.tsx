@@ -54,31 +54,65 @@ const inputStyle: React.CSSProperties = {
   outline: 'none',
 }
 
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const ERROR = '#b3261e'
+
 export function ContactPanel() {
-  const [form, setForm] = useState({ name: '', email: '', region: '', message: '', company: '' })
+  const [form, setForm] = useState({ name: '', email: '', phone: '', region: '', message: '', company: '' })
+  const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [sent, setSent] = useState(false)
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const msg = `Olá! Meu nome é ${form.name}. ${form.message}${
-      form.region ? ` (Região de interesse: ${form.region})` : ''
-    }`
+    const name = form.name.trim()
+    const email = form.email.trim()
+    const phone = form.phone.trim()
+    if (name === '') {
+      setError('Informe seu nome.')
+      return
+    }
+    if (email === '' && phone === '') {
+      setError('Informe seu e-mail ou WhatsApp para receber retorno.')
+      return
+    }
+    if (email !== '' && !EMAIL_RE.test(email)) {
+      setError('Informe um e-mail válido.')
+      return
+    }
+    if (phone !== '' && phone.replace(/\D/g, '').length < 10) {
+      setError('Informe um WhatsApp válido com DDD.')
+      return
+    }
+    setError(null)
+    setSubmitting(true)
     try {
-      await fetch('/api/lead', {
+      const res = await fetch('/api/lead', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           source: 'contato',
-          name: form.name,
-          email: form.email,
+          name,
+          email: email || undefined,
+          phone: phone || undefined,
           message: form.message,
           region: form.region,
           company: form.company,
         }),
       })
+      if (!res.ok) throw new Error('request failed')
+      // lead gravado no CRM — só agora abre o WhatsApp com a mensagem pronta
+      setSent(true)
+      const msg = `Olá! Meu nome é ${name}. ${form.message}${
+        form.region ? ` (Região de interesse: ${form.region})` : ''
+      }`
+      window.open(ACASSIO.whatsappUrl(msg), '_blank', 'noopener,noreferrer')
     } catch {
-      // ignora falha de rede: o WhatsApp abaixo garante o contato
+      // sem registro no CRM, não abre o WhatsApp: o visitante precisa saber
+      setError('Não foi possível enviar agora. Tente novamente ou fale direto no WhatsApp ao lado.')
+    } finally {
+      setSubmitting(false)
     }
-    window.open(ACASSIO.whatsappUrl(msg), '_blank', 'noopener,noreferrer')
   }
 
   return (
@@ -153,7 +187,14 @@ export function ContactPanel() {
             </div>
             <div>
               <label htmlFor="c-email" style={labelStyle}>E-mail</label>
-              <input id="c-email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="seu@email.com" style={inputStyle} />
+              <input id="c-email" type="email" value={form.email} onChange={(e) => { setForm({ ...form, email: e.target.value }); if (error) setError(null) }} placeholder="seu@email.com" style={inputStyle} />
+            </div>
+            <div>
+              <label htmlFor="c-phone" style={labelStyle}>WhatsApp</label>
+              <input id="c-phone" type="tel" value={form.phone} onChange={(e) => { setForm({ ...form, phone: e.target.value }); if (error) setError(null) }} placeholder="(48) 99999-9999" style={inputStyle} />
+              <p style={{ font: "400 11.5px 'Hanken Grotesk',sans-serif", color: '#9aa3a6', margin: '6px 0 0' }}>
+                Informe e-mail ou WhatsApp — ao menos um dos dois, para receber retorno.
+              </p>
             </div>
             <div>
               <label htmlFor="c-region" style={labelStyle}>Região de interesse</label>
@@ -168,16 +209,25 @@ export function ContactPanel() {
               <label htmlFor="c-message" style={labelStyle}>Mensagem</label>
               <textarea id="c-message" rows={4} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} placeholder="Conte um pouco sobre o que procura..." style={{ ...inputStyle, resize: 'vertical' }} />
             </div>
+            {error ? (
+              <p role="alert" style={{ font: "500 12.5px 'Hanken Grotesk',sans-serif", color: ERROR, margin: 0 }}>{error}</p>
+            ) : null}
+            {sent ? (
+              <p style={{ font: "500 12.5px 'Hanken Grotesk',sans-serif", color: '#1F4E5F', background: '#EAF0EF', borderRadius: 8, padding: '10px 12px', margin: 0 }}>
+                Contato registrado! Abrimos o WhatsApp com a sua mensagem pronta.
+              </p>
+            ) : null}
             <button
               type="submit"
+              disabled={submitting}
               className="contact-submit"
-              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, background: '#25D366', color: '#fff', font: "700 14.5px 'Hanken Grotesk',sans-serif", padding: '15px 0', borderRadius: 10, border: 'none', cursor: 'pointer', transition: 'background .3s, transform .3s' }}
+              style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 9, background: '#25D366', color: '#fff', font: "700 14.5px 'Hanken Grotesk',sans-serif", padding: '15px 0', borderRadius: 10, border: 'none', cursor: 'pointer', transition: 'background .3s, transform .3s', opacity: submitting ? 0.6 : 1 }}
             >
               <MessageCircle size={18} strokeWidth={2.2} />
-              Enviar pelo WhatsApp
+              {submitting ? 'Enviando…' : 'Enviar pelo WhatsApp'}
             </button>
             <p style={{ font: "400 11.5px 'Hanken Grotesk',sans-serif", color: '#9aa3a6', textAlign: 'center', margin: 0 }}>
-              Ao enviar, abrimos o WhatsApp com a sua mensagem pronta.
+              Ao enviar, registramos seu contato e abrimos o WhatsApp com a sua mensagem pronta.
             </p>
           </div>
         </form>

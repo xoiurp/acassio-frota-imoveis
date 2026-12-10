@@ -33,6 +33,22 @@ describe('toPublicProperty', () => {
     expect(pub).toBeNull()
   })
 
+  it('divide um diferencial único separado por ";" em lista (colar de PDF)', () => {
+    const pub = toPublicProperty(
+      { ...base, amenities: ['Piscina aquecida; Academia; Rooftop'] },
+      lookups,
+    )
+    expect(pub?.amenities).toEqual(['Piscina aquecida', 'Academia', 'Rooftop'])
+  })
+
+  it('remove trecho repetido do endereço público ("Trindade, Florianópolis, Trindade")', () => {
+    const pub = toPublicProperty(
+      { ...base, addressPublic: 'Trindade, Florianópolis, Trindade' },
+      lookups,
+    )
+    expect(pub?.publicLocation).toBe('Trindade, Florianópolis')
+  })
+
   it('põe a foto de destaque em primeiro, mantendo o resto na ordem', () => {
     const images = [
       { id: 'a', url: 'a.jpg', alt: 'a', order: 0 },

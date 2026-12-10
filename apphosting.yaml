@@ -29,3 +29,14 @@ env:
     secret: R2_ACCESS_KEY_ID
   - variable: R2_SECRET_ACCESS_KEY
     secret: R2_SECRET_ACCESS_KEY
+
+  # Alerta de lead novo por e-mail (Resend). A chave é segredo no Secret
+  # Manager — criar com `firebase apphosting:secrets:set RESEND_API_KEY`.
+  # Sem a chave, o lead é gravado normalmente e só o aviso fica desligado.
+  # O remetente padrão (onboarding@resend.dev) é o domínio de teste do Resend:
+  # ele só entrega para o e-mail do dono da conta — para o alerta chegar no
+  # hotmail em produção falta um domínio de envio verificado no Resend.
+  - variable: RESEND_API_KEY
+    secret: RESEND_API_KEY
+  - variable: LEAD_NOTIFY_TO
+    value: acassiofrota@hotmail.com

@@ -37,6 +37,15 @@ describe('parseDevelopmentForm', () => {
     expect(result.payload.unitsAvailable).toBe(18)
   })
 
+  it('splits amenities on ";" too (paste from PDF/materials)', () => {
+    const result = parseDevelopmentForm(
+      validForm({ amenities: 'Rooftop; Piscina aquecida; Spa' }),
+    )
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.payload.amenities).toEqual(['Rooftop', 'Piscina aquecida', 'Spa'])
+  })
+
   it('flags required fields when empty', () => {
     const result = parseDevelopmentForm(validForm({ title: '', regionId: '' }))
     expect(result.ok).toBe(false)

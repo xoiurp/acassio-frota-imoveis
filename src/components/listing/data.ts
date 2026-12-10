@@ -1,4 +1,5 @@
 import { formatPrice } from '@/lib/formatters'
+import { formatLocation } from '@/lib/public-format'
 import type { PublicProperty } from '@/types/property'
 import type { Development } from '@/types/development'
 
@@ -63,7 +64,7 @@ export function mapProperty(p: PublicProperty): ListingItem {
 export function mapDevelopment(d: Development, regionName: Map<string, string>): ListingItem {
   const cover = d.images.find((i) => i.isCover) ?? d.images[0]
   const regionLabel = regionName.get(d.regionId)
-  const loc = [d.neighborhood, d.city, regionLabel].filter(Boolean).join(', ')
+  const loc = formatLocation([d.neighborhood, d.city, regionLabel])
   return {
     id: `emp-${d.id}`,
     cat: 'empreendimento',

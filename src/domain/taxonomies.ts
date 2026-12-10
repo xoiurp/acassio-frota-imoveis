@@ -75,6 +75,30 @@ export const REGIONS: Region[] = [
     order: 5,
     active: true,
   },
+  {
+    id: 'region-campeche',
+    slug: 'campeche',
+    name: 'Campeche',
+    shortName: 'CAMPECHE',
+    description: 'Bairro do sul da ilha de Florianópolis, entre a praia do Campeche e a Lagoa do Peri.',
+    href: '/busca?regiao=campeche',
+    city: 'Florianópolis',
+    state: 'SC',
+    order: 6,
+    active: true,
+  },
+  {
+    id: 'region-santo-antonio-de-lisboa',
+    slug: 'santo-antonio-de-lisboa',
+    name: 'Santo Antônio de Lisboa',
+    shortName: 'STO. ANTÔNIO',
+    description: 'Bairro histórico do norte da ilha de Florianópolis, na Baía Norte.',
+    href: '/busca?regiao=santo-antonio-de-lisboa',
+    city: 'Florianópolis',
+    state: 'SC',
+    order: 7,
+    active: true,
+  },
 ]
 
 export const PROPERTY_CATEGORIES: PropertyCategory[] = [

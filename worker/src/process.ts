@@ -67,7 +67,7 @@ export async function processLancamento(id: string): Promise<void> {
     // fatia: só caminho de texto (UPSIDE tem texto bom). Vision entra no worker completo.
     const text = await mapFromText(ex.fullText) // pode lançar TransientError (429/5xx Vertex)
     const merged = mergeExtractions(text.raw, null)
-    const pageData = buildPuckData(merged, gallery)
+    const pageData = buildPuckData(merged, gallery, doc.slug)
 
     // preenche title/description do development só se ainda vazios (não
     // sobrescreve o que o corretor tiver editado num reprocessamento)

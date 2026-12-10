@@ -1,4 +1,5 @@
 import { formatPrice } from '@/lib/formatters'
+import { formatLocation } from '@/lib/public-format'
 import type { PublicProperty } from '@/types/property'
 import type { Development } from '@/types/development'
 
@@ -80,7 +81,7 @@ export function buildMapPins(
     const cover = d.images.find((img) => img.isCover) ?? d.images[0]
     pins.push({
       title: d.title,
-      loc: [d.neighborhood, d.city].filter(Boolean).join(', '),
+      loc: formatLocation([d.neighborhood, d.city]),
       lat: pos.lat,
       lng: pos.lng,
       badge: 'LANÇAMENTO',

@@ -328,7 +328,7 @@ export function PropertyForm({
           value={state.amenities}
           onChange={(value) => update('amenities', value)}
           fullWidth
-          helper="Separe por vírgula. Ex.: Piscina aquecida, Churrasqueira, Jardim."
+          helper="Separe por vírgula ou ponto e vírgula. Ex.: Piscina aquecida, Churrasqueira, Jardim."
           error={errors.amenities}
         />
       </AdminFormSection>
