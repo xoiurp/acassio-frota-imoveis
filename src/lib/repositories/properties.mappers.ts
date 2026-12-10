@@ -1,3 +1,4 @@
+import { formatLocation, normalizeAmenities } from '@/lib/public-format'
 import type {
   CreatePropertyInput,
   CrmProperty,
@@ -50,7 +51,10 @@ export function toPublicProperty(
     regionName,
     city: property.city,
     neighborhood: property.neighborhood,
-    publicLocation: property.addressPublic,
+    // endereço público é texto livre do admin — pode repetir um trecho
+    // ("Trindade, Florianópolis, Trindade"); a repetição é removida na
+    // exibição, sem tocar no dado gravado.
+    publicLocation: formatLocation(property.addressPublic.split(',')),
     lat: property.lat,
     lng: property.lng,
     price: property.price,
@@ -61,7 +65,9 @@ export function toPublicProperty(
     parkingSpaces: property.parkingSpaces,
     areaPrivate: property.areaPrivate,
     areaTotal: property.areaTotal,
-    amenities: property.amenities,
+    // diferenciais podem vir como um item único separado por ";" (colar de
+    // PDF); normalizeAmenities divide em lista de verdade.
+    amenities: normalizeAmenities(property.amenities),
     images: orderedImages.map((image) => image.url),
     imageAssets: orderedImages,
     featured: property.featured,

@@ -71,4 +71,20 @@ describe('parseLeadForm', () => {
       expect(r.payload.name).toBe('Ana')
     }
   })
+
+  it('aceita lead de /contato só com WhatsApp (e-mail opcional)', () => {
+    const r = parseLeadForm({ source: 'contato', name: 'João', phone: '48999998888', message: 'Quero um apê' })
+    expect(r.ok).toBe(true)
+    if (r.ok) {
+      expect(r.payload.phone).toBe('48999998888')
+      expect(r.payload.email).toBeUndefined()
+      expect(r.payload.source).toBe('contato')
+    }
+  })
+
+  it('origem de lançamento usa o slug (padrão da ficha legada e da landing)', () => {
+    const r = parseLeadForm({ source: 'lancamento:residencial-erondina-bruggemann', name: 'Ana', email: 'ana@x.com' })
+    expect(r.ok).toBe(true)
+    if (r.ok) expect(r.payload.source).toBe('lancamento:residencial-erondina-bruggemann')
+  })
 })

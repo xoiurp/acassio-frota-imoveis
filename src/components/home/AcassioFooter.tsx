@@ -14,8 +14,8 @@ const NAV = [
 const REGIOES = [
   { label: 'Jurerê Internacional', href: '/busca?regiao=jurere' },
   { label: 'Balneário Camboriú', href: '/busca?regiao=balneario-camboriu' },
-  { label: 'Campeche', href: '/busca' },
-  { label: 'Santo Antônio de Lisboa', href: '/busca' },
+  { label: 'Campeche', href: '/busca?regiao=campeche' },
+  { label: 'Santo Antônio de Lisboa', href: '/busca?regiao=santo-antonio-de-lisboa' },
 ]
 
 function ColTitle({ children }: { children: React.ReactNode }) {

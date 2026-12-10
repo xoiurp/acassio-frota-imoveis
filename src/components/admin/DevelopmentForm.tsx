@@ -234,7 +234,7 @@ export function DevelopmentForm({
           value={state.amenities}
           onChange={(value) => update('amenities', value)}
           fullWidth
-          helper="Separe por vírgula. Ex.: Rooftop, Piscina aquecida, Spa."
+          helper="Separe por vírgula ou ponto e vírgula. Ex.: Rooftop, Piscina aquecida, Spa."
         />
       </AdminFormSection>
 

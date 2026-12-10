@@ -6,7 +6,7 @@ import { ChatWidget } from '@/components/shared/ChatWidget'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://acassio-frota-imoveis.vercel.app'),
+  metadataBase: new URL('https://www.frotaimoveis.net.br'),
   title: {
     default: 'Frota Imóveis — Lançamentos e alto padrão em Florianópolis',
     template: '%s | Frota Imóveis',
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
-    url: 'https://acassio-frota-imoveis.vercel.app',
+    url: 'https://www.frotaimoveis.net.br',
     siteName: 'Frota Imóveis',
     images: [{ url: '/og-image.jpg', width: 1200, height: 630 }],
   },

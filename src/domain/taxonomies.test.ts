@@ -14,6 +14,8 @@ describe('CRM taxonomies', () => {
       'florianopolis',
       'sambaqui',
       'canasvieiras',
+      'campeche',
+      'santo-antonio-de-lisboa',
     ])
   })
 

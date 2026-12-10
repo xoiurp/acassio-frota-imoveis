@@ -23,19 +23,38 @@ export function pickPlantas(assets: Asset[]): Asset[] {
   return assets.filter((a) => a.kind === 'planta').sort((a, b) => a.page - b.page)
 }
 
-/** Extração + assets → Puck data da fatia. Campos vazios ficam como string
- *  vazia → o bloco nasce em placeholder editável (nunca erro). O bloco de
- *  Localização só entra quando há um mapa extraído. */
+/** Mesmo slugify do site (src/lib/repositories/mock-persist.ts): a origem do
+ *  lead da landing tem que casar com a da ficha legada (`lancamento:<slug>`). */
+export function slugify(value: string): string {
+  return value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+}
+
+/**
+ * Extração + assets → Puck data da fatia. Campos vazios ficam como string
+ * vazia → o bloco nasce em placeholder editável (nunca erro). O bloco de
+ * Localização só entra quando há um mapa extraído.
+ *
+ * @param slug slug do development no Firestore — quando presente, a origem do
+ *  lead (`lancamento:<slug>`) casa com a da ficha legada; sem ele, usa o nome
+ *  extraído do book (ex.: run local sem Firestore).
+ */
 const DISCLAIMER_PADRAO =
   'Imagens meramente ilustrativas. Materiais, medidas, acabamentos e condições comerciais ' +
   'sujeitos a alteração sem aviso prévio. Não constitui oferta ou proposta de venda. ' +
   'Consulte o corretor para informações atualizadas do empreendimento.'
 
-export function buildPuckData(ex: ExtractionSourced, assets: Asset[]): PuckData {
+export function buildPuckData(ex: ExtractionSourced, assets: Asset[], slug?: string): PuckData {
   const hero = pickHero(assets)
   const mapa = pickMap(assets)
   const plantas = pickPlantas(assets)
   const nome = ex.nome.value ?? 'Novo Lançamento'
+  // origem do lead no mesmo padrão da ficha legada: `lancamento:<slug>`
+  const source = `lancamento:${slug ?? slugify(nome)}`
 
   // galeria: renders (fora o hero e o mapa), maiores primeiro, teto de 8
   const galeria = assets
@@ -83,7 +102,7 @@ export function buildPuckData(ex: ExtractionSourced, assets: Asset[]): PuckData 
         type: 'FormularioLead',
         props: {
           id: 'lead-1',
-          source: `lancamento:${nome}`,
+          source,
           titulo: 'Receba a apresentação completa',
           descricao: 'Deixe seu contato e enviamos plantas, valores e condições deste lançamento.',
         },

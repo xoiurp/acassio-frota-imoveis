@@ -20,6 +20,7 @@ export type Lancamento = {
   landingError?: string
   pdfKey: string
   title?: string
+  slug?: string
   description?: string
   galleryAssets?: Asset[]
   pageData?: PuckData

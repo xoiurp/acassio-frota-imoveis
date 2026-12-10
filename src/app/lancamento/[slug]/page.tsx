@@ -19,6 +19,7 @@ import { DetailContactCard } from '@/components/detail/DetailContactCard'
 import { ListingCta } from '@/components/listing/ListingCta'
 import { ACASSIO } from '@/lib/constants'
 import { formatPrice } from '@/lib/formatters'
+import { formatLocation } from '@/lib/public-format'
 import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
 import { LancamentoLanding } from '@/components/lancamento/LancamentoLanding'
@@ -98,9 +99,10 @@ export default async function LancamentoPage({ params }: Props) {
 
   const regionLookup = await buildRegionNameLookup()
   const regionName = regionLookup.get(development.regionId)
-  const location = [development.neighborhood, development.city, regionName]
-    .filter(Boolean)
-    .join(', ')
+  // bairro e região podem ter o mesmo nome (ex.: Trindade) — formatLocation
+  // remove a repetição: "Trindade, Florianópolis, Trindade" vira
+  // "Trindade, Florianópolis".
+  const location = formatLocation([development.neighborhood, development.city, regionName])
 
   const cover = development.images.find((i) => i.isCover)
   const orderedImages = cover
