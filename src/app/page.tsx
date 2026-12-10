@@ -19,7 +19,6 @@ import { CreatorSection } from '@/components/home/CreatorSection'
 import { ProcessSection } from '@/components/home/ProcessSection'
 import { FaqSection } from '@/components/home/FaqSection'
 import { LeadCapture } from '@/components/home/LeadCapture'
-import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { FinalCta } from '@/components/home/FinalCta'
 import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { PropertyQuiz } from '@/components/home/PropertyQuiz'
@@ -93,7 +92,11 @@ export default async function HomePage() {
       <InteractiveMap pins={mapPins} />
       <WhyInvestSection />
       <AboutAcassio />
-      <TestimonialsSection />
+      {/*
+        Depoimentos ocultos até haver depoimentos reais de clientes.
+        O componente TestimonialsSection.tsx continua no projeto com os
+        placeholders e só volta quando houver depoimentos reais.
+      */}
       <CreatorSection />
       <ProcessSection />
       <FaqSection />
