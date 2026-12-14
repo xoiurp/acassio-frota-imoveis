@@ -3,7 +3,7 @@ import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { ListingHero } from '@/components/listing/ListingHero'
 import { ListingResults } from '@/components/listing/ListingResults'
 import { ListingCta } from '@/components/listing/ListingCta'
-import { mapProperty, mapDevelopment } from '@/components/listing/data'
+import { mapProperty, mapDevelopment, sortListingByRecent } from '@/components/listing/data'
 import { listPublicProperties } from '@/lib/repositories/properties.public'
 import { listPublicDevelopments } from '@/lib/repositories/developments.public'
 import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
@@ -25,10 +25,15 @@ export default async function BuscaPage() {
     buildRegionNameLookup(),
   ])
 
-  const items = [
+  // Cada grupo já vem ordenado por mais recente primeiro; aqui a lista
+  // combinada é intercalada pelo mesmo critério, então o item novo aparece
+  // em primeiro também na aba "Todos". As abas Imóveis/Lançamentos filtram
+  // essa lista e mantêm a ordem. Uma ordem explícita (?ordem=) escolhida
+  // pelo usuário em applyListingFilters continua valendo por cima.
+  const items = sortListingByRecent([
     ...properties.map(mapProperty),
     ...developments.map((d) => mapDevelopment(d, regionName)),
-  ]
+  ])
   const regioesCobertas = new Set(items.map((i) => i.regionId)).size
 
   const featured = properties.find((p) => p.featured) ?? properties[0] ?? null

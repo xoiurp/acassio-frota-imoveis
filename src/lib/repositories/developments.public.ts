@@ -1,6 +1,7 @@
 import 'server-only'
 import { adminDb } from '@/lib/firebase/admin'
 import { normalizeAmenities } from '@/lib/public-format'
+import { sortByCreatedAtDesc } from '@/lib/sort-by-recent'
 import { withId } from './firestore-mappers'
 import type { Development } from '../../types/development'
 
@@ -18,13 +19,10 @@ async function fetchPublished(): Promise<Development[]> {
 }
 
 export async function listPublicDevelopments(): Promise<Development[]> {
-  const items = await fetchPublished()
-  return items.sort((a, b) => {
-    if (!a.deliveryDate && !b.deliveryDate) return 0
-    if (!a.deliveryDate) return 1
-    if (!b.deliveryDate) return -1
-    return a.deliveryDate.localeCompare(b.deliveryDate)
-  })
+  // Mais recente primeiro: o lançamento novo (ex.: Aurora, salvo em 10/12
+  // sem data de entrega) aparece em primeiro, não por último. Sem createdAt
+  // o item vai pro fim, nunca quebra (ver sort-by-recent).
+  return sortByCreatedAtDesc(await fetchPublished())
 }
 
 export async function getPublicDevelopmentBySlug(

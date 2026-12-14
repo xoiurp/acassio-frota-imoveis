@@ -1,6 +1,7 @@
 import 'server-only'
 import { adminDb } from '@/lib/firebase/admin'
 import { withId } from './firestore-mappers'
+import { sortByCreatedAtDesc } from '@/lib/sort-by-recent'
 import { filterPublicProperties, toPublicProperty } from './properties.mappers'
 import { buildRegionNameLookup } from './regions.public'
 import { buildCategoryNameLookup } from './categories.public'
@@ -18,10 +19,14 @@ async function fetchPublished(): Promise<PublicProperty[]> {
     buildRegionNameLookup(),
     buildCategoryNameLookup(),
   ])
-  return snap.docs
+  const published = snap.docs
     .map((d) => withId(d.id, d.data() as Omit<CrmProperty, 'id'>))
     .map((p) => toPublicProperty(p, { regionName, categoryName }))
     .filter((p): p is PublicProperty => Boolean(p))
+  // Mais recente primeiro (antes era a ordem arbitrária do Firestore).
+  // Vale para listPublicProperties, listFeaturedProperties e
+  // listPropertiesByRegion — todos leem daqui.
+  return sortByCreatedAtDesc(published)
 }
 
 export async function listPublicProperties(

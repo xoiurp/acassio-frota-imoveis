@@ -1,5 +1,6 @@
 import { formatPrice } from '@/lib/formatters'
 import { formatLocation } from '@/lib/public-format'
+import { createdAtMs } from '@/lib/sort-by-recent'
 import type { PublicProperty } from '@/types/property'
 import type { Development } from '@/types/development'
 
@@ -29,6 +30,8 @@ export type ListingItem = {
   bedroomsValue: number
   priceValue: number
   areaValue: number
+  /** ms desde epoch do createdAt — null quando sem data (vai pro fim). */
+  createdAtMs: number | null
 }
 
 function range(from?: number, to?: number, suffix = ''): string {
@@ -58,6 +61,7 @@ export function mapProperty(p: PublicProperty): ListingItem {
     bedroomsValue: p.bedrooms,
     priceValue: p.price,
     areaValue: p.areaTotal ?? p.areaPrivate,
+    createdAtMs: createdAtMs(p.createdAt),
   }
 }
 
@@ -84,6 +88,7 @@ export function mapDevelopment(d: Development, regionName: Map<string, string>):
     bedroomsValue: d.bedroomsTo ?? d.bedroomsFrom ?? 0,
     priceValue: d.priceFrom ?? 0,
     areaValue: d.areaTo ?? d.areaFrom ?? 0,
+    createdAtMs: createdAtMs(d.createdAt),
   }
 }
 
@@ -97,6 +102,20 @@ export const PRICE_RANGES = [
 ] as const
 
 export type ListingTab = 'todos' | ListingCat
+
+/**
+ * Intercala imóveis + lançamentos por createdAt decrescente (mais recente
+ * primeiro) — é a ordem padrão da aba "Todos" da /busca. Sem createdAt vai
+ * pro fim. Não muta a lista original.
+ */
+export function sortListingByRecent(items: ListingItem[]): ListingItem[] {
+  return [...items].sort((a, b) => {
+    if (a.createdAtMs === null && b.createdAtMs === null) return 0
+    if (a.createdAtMs === null) return 1
+    if (b.createdAtMs === null) return -1
+    return b.createdAtMs - a.createdAtMs
+  })
+}
 
 export type ListingQuery = {
   tab: ListingTab

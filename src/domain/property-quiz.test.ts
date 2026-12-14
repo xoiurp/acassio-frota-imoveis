@@ -9,7 +9,7 @@ function prop(over: Partial<PublicProperty>): PublicProperty {
     regionId: 'jurere', regionName: 'Jurerê', city: 'Floripa', neighborhood: '',
     publicLocation: '', price: 800_000, priceVisible: true, bedrooms: 3, bathrooms: 2,
     areaPrivate: 100, amenities: [], images: [], imageAssets: [], featured: false,
-    showcaseIds: [], whatsappMessage: '', ...over,
+    showcaseIds: [], whatsappMessage: '', createdAt: '2026-01-01T00:00:00.000Z', ...over,
   }
 }
 

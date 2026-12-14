@@ -76,6 +76,8 @@ export function toPublicProperty(
     whatsappMessage:
       property.whatsappMessage ??
       `Olá! Tenho interesse no imóvel ${property.title} (código ${property.code}). Podemos conversar?`,
+    // criado em: usado para ordenar o público por mais recente primeiro.
+    createdAt: property.createdAt,
   }
 }
 

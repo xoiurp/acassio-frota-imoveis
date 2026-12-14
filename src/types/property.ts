@@ -77,6 +77,7 @@ export type PublicProperty = {
   showcaseIds: string[]
   seo?: SeoFields
   whatsappMessage: string
+  createdAt: TimestampLike
 }
 
 export type Property = PublicProperty
