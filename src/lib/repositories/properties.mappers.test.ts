@@ -49,6 +49,11 @@ describe('toPublicProperty', () => {
     expect(pub?.publicLocation).toBe('Trindade, Florianópolis')
   })
 
+  it('carrega o createdAt para o público (base da ordenação por mais recente)', () => {
+    const pub = toPublicProperty({ ...base, createdAt: '2026-12-10T10:00:00.000Z' }, lookups)
+    expect(pub?.createdAt).toBe('2026-12-10T10:00:00.000Z')
+  })
+
   it('põe a foto de destaque em primeiro, mantendo o resto na ordem', () => {
     const images = [
       { id: 'a', url: 'a.jpg', alt: 'a', order: 0 },
