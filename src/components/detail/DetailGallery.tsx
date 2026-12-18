@@ -61,6 +61,9 @@ export function DetailGallery({ images, photoCount }: DetailGalleryProps) {
           style={{
             position: 'relative',
             aspectRatio: '16 / 11',
+            // foto única: limita a altura para o botão "Ver galeria"
+            // nascer visível, sem ficar abaixo da dobra
+            maxHeight: side.length > 0 ? undefined : 'min(56vh, 540px)',
             borderRadius: 16,
             overflow: 'hidden',
             background: '#E7ECEC',

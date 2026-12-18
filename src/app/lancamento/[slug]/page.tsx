@@ -23,6 +23,12 @@ import { formatLocation } from '@/lib/public-format'
 import { buildRegionNameLookup } from '@/lib/repositories/regions.public'
 import { getPublicDevelopmentBySlug } from '@/lib/repositories/developments.public'
 import { LancamentoLanding } from '@/components/lancamento/LancamentoLanding'
+import {
+  chooseTopGalleryImages,
+  extractLandingGalleryImages,
+  extractLandingImages,
+  hasUsableLandingGallery,
+} from '@/lib/lancamento/gallery-images'
 import { ShareButton } from '@/components/shared/ShareButton'
 
 export const dynamic = 'force-dynamic'
@@ -108,7 +114,26 @@ export default async function LancamentoPage({ params }: Props) {
   const orderedImages = cover
     ? [cover, ...development.images.filter((i) => i.id !== cover.id)]
     : development.images
-  const galleryImages = orderedImages.map((i) => i.url)
+  const detailImages = orderedImages.map((i) => i.url)
+  // Duas fontes de imagem: cadastro do detalhe e bloco de galeria da
+  // landing. RISE/Regency/Ibiza/Upside têm só 1 foto no cadastro e 8–10 na
+  // landing — o botão existia, mas com 1 foto e abaixo da dobra. O topo
+  // complementa com as imagens da landing (sem duplicar) quando ela tem
+  // mais fotos que o cadastro.
+  const galleryImages = chooseTopGalleryImages(
+    detailImages,
+    extractLandingGalleryImages(landing),
+  )
+
+  // Quem ainda fica sem galeria é o lançamento só-landing sem bloco de
+  // galeria — para esses, monta a galeria de reserva com as imagens da
+  // ficha + as dos blocos da landing, logo após a landing.
+  const detailGalleryVisible =
+    (!landing || hasLegacyData) && galleryImages.length > 0
+  const fallbackGalleryImages =
+    landing && !detailGalleryVisible && !hasUsableLandingGallery(landing)
+      ? [...new Set([...galleryImages, ...extractLandingImages(landing)])]
+      : []
 
   const tiles: { icon: ReactNode; value: string; label: string }[] = []
   if (development.priceFrom != null) {
@@ -168,7 +193,7 @@ export default async function LancamentoPage({ params }: Props) {
 
         <DetailGallery
           images={galleryImages}
-          photoCount={development.images.length}
+          photoCount={galleryImages.length}
         />
 
         <div
@@ -337,6 +362,14 @@ export default async function LancamentoPage({ params }: Props) {
       {landing ? (
         <>
           <LancamentoLanding data={landing} />
+          {fallbackGalleryImages.length > 0 ? (
+            <section style={{ background: '#F4F1EA', paddingBottom: 48 }}>
+              <DetailGallery
+                images={fallbackGalleryImages}
+                photoCount={fallbackGalleryImages.length}
+              />
+            </section>
+          ) : null}
           <div style={{ display: 'flex', justifyContent: 'center', padding: '32px 24px', background: '#F4F1EA' }}>
             <ShareButton variant="ghost" label="Compartilhar este lançamento" />
           </div>
