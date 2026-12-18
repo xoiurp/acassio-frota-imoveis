@@ -1,6 +1,7 @@
 import type { Config } from '@measured/puck'
 import { ACASSIO } from '@/lib/constants'
 import { LeadFormLancamento } from '@/components/lancamento/LeadFormLancamento'
+import { LandingGallery } from '@/components/lancamento/LandingGallery'
 
 /**
  * Config do Puck da fatia — 3 blocos COMPARTILHADOS entre editor (client) e
@@ -164,12 +165,7 @@ function GaleriaRendersRender({ titulo, imagens, ...bg }: LancamentoProps['Galer
             {titulo}
           </h2>
         ) : null}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
-          {fotos.map((f, i) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={i} src={f.url} alt="" loading="lazy" style={{ width: '100%', height: 260, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
-          ))}
-        </div>
+        <LandingGallery images={fotos.map((f) => f.url)} />
       </div>
     </SectionBg>
   )
