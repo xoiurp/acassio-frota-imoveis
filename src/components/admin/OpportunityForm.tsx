@@ -105,6 +105,25 @@ export function OpportunityForm({
           options={OPPORTUNITY_TYPE_OPTIONS}
           required
         />
+        <AdminTextField
+          id="source"
+          label="Origem"
+          value={state.source}
+          onChange={(value) => update('source', value)}
+          helper="Ex.: contato, lancamento:bleu-living-jp."
+        />
+        <AdminSelect
+          id="temperature"
+          label="Temperatura"
+          value={state.temperature}
+          onChange={(value) => update('temperature', value as OpportunityFormState['temperature'])}
+          options={[
+            { value: '', label: 'Não definida' },
+            { value: 'frio', label: 'Frio' },
+            { value: 'morno', label: 'Morno' },
+            { value: 'quente', label: 'Quente' },
+          ]}
+        />
         <AdminSelect
           id="stage"
           label="Etapa"
@@ -113,6 +132,17 @@ export function OpportunityForm({
           options={OPPORTUNITY_STAGE_OPTIONS}
           required
         />
+        {state.stage === 'lost' ? (
+          <AdminTextarea
+            id="lostReason"
+            label="Motivo da perda"
+            value={state.lostReason}
+            onChange={(value) => update('lostReason', value)}
+            required
+            error={errors.lostReason}
+            rows={2}
+          />
+        ) : null}
       </AdminFormSection>
 
       <AdminFormSection title="Interesse" description="Perfil de busca do cliente.">

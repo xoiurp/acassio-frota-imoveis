@@ -3,7 +3,9 @@ import type {
   Opportunity,
   OpportunityStage,
   OpportunityType,
+  OpportunityTemperature,
 } from '@/types/opportunity'
+import { CRM_STAGES, canonicalStage } from './crm'
 
 export type OpportunityFormState = {
   title: string
@@ -20,6 +22,9 @@ export type OpportunityFormState = {
   probability: string
   assignedTo: string
   nextActionAt: string
+  source: string
+  temperature: OpportunityTemperature | ''
+  lostReason: string
 }
 
 export type OpportunityFormErrors = Partial<Record<keyof OpportunityFormState, string>>
@@ -33,16 +38,7 @@ export const OPPORTUNITY_TYPE_OPTIONS: { value: OpportunityType; label: string }
   { value: 'other', label: 'Outro' },
 ]
 
-export const OPPORTUNITY_STAGE_OPTIONS: { value: OpportunityStage; label: string }[] = [
-  { value: 'new', label: 'Novo' },
-  { value: 'contacted', label: 'Contatado' },
-  { value: 'qualified', label: 'Qualificado' },
-  { value: 'visit_scheduled', label: 'Visita agendada' },
-  { value: 'proposal', label: 'Proposta' },
-  { value: 'negotiation', label: 'Negociação' },
-  { value: 'won', label: 'Ganho' },
-  { value: 'lost', label: 'Perdido' },
-]
+export const OPPORTUNITY_STAGE_OPTIONS = CRM_STAGES
 
 export const EMPTY_OPPORTUNITY_FORM: OpportunityFormState = {
   title: '',
@@ -59,6 +55,9 @@ export const EMPTY_OPPORTUNITY_FORM: OpportunityFormState = {
   probability: '',
   assignedTo: '',
   nextActionAt: '',
+  source: '',
+  temperature: '',
+  lostReason: '',
 }
 
 export function opportunityToFormState(opportunity: Opportunity): OpportunityFormState {
@@ -69,7 +68,7 @@ export function opportunityToFormState(opportunity: Opportunity): OpportunityFor
     title: opportunity.title,
     clientId: opportunity.clientId,
     type: opportunity.type,
-    stage: opportunity.stage,
+    stage: canonicalStage(opportunity.stage),
     categoryIds: opportunity.interest.categoryIds.join(', '),
     regionIds: opportunity.interest.regionIds.join(', '),
     minPrice: numberToString(opportunity.interest.minPrice),
@@ -80,6 +79,9 @@ export function opportunityToFormState(opportunity: Opportunity): OpportunityFor
     probability: numberToString(opportunity.probability),
     assignedTo: opportunity.assignedTo ?? '',
     nextActionAt: opportunity.nextActionAt ?? '',
+    source: opportunity.source ?? '',
+    temperature: opportunity.temperature ?? '',
+    lostReason: opportunity.lostReason ?? '',
   }
 }
 
@@ -106,6 +108,9 @@ export function parseOpportunityForm(state: OpportunityFormState): OpportunityFo
 
   if (state.title.trim() === '') errors.title = 'Campo obrigatório.'
   if (state.clientId.trim() === '') errors.clientId = 'Selecione o cliente.'
+  if (state.stage === 'lost' && state.lostReason.trim() === '') {
+    errors.lostReason = 'Informe o motivo da perda.'
+  }
 
   const minPrice = parseOptionalNumber(state.minPrice)
   const maxPrice = parseOptionalNumber(state.maxPrice)
@@ -139,6 +144,9 @@ export function parseOpportunityForm(state: OpportunityFormState): OpportunityFo
     probability,
     assignedTo: state.assignedTo.trim() || undefined,
     nextActionAt: state.nextActionAt.trim() || undefined,
+    source: state.source.trim() || undefined,
+    temperature: state.temperature || undefined,
+    lostReason: state.stage === 'lost' ? state.lostReason.trim() : undefined,
   }
 
   return { ok: true, payload }

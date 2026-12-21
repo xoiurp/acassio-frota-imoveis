@@ -33,6 +33,12 @@ export function buildOpportunityFromInput(
     probability: input.probability,
     assignedTo: input.assignedTo,
     nextActionAt: input.nextActionAt,
+    source: input.source ?? existing?.source,
+    temperature: input.temperature ?? existing?.temperature,
+    lostReason: input.stage === 'lost' ? input.lostReason ?? existing?.lostReason : undefined,
+    lastInteractionAt: input.lastInteractionAt ?? existing?.lastInteractionAt,
+    lastLeadNote: input.lastLeadNote ?? existing?.lastLeadNote,
+    stageHistory: input.stageHistory ?? existing?.stageHistory,
     createdAt: existing?.createdAt ?? now,
     updatedAt: now,
   }

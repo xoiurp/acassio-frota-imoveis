@@ -3,13 +3,28 @@ import type { TimestampLike } from './common'
 export type OpportunityType = 'buy' | 'sell' | 'rent' | 'invest' | 'development' | 'other'
 export type OpportunityStage =
   | 'new'
-  | 'contacted'
+  | 'welcome'
+  | 'in_service'
   | 'qualified'
-  | 'visit_scheduled'
+  | 'call_visit'
   | 'proposal'
   | 'negotiation'
+  | 'signature'
+  | 'feedback'
   | 'won'
   | 'lost'
+  // Legado: registros antigos continuam válidos e são exibidos na etapa equivalente.
+  | 'contacted'
+  | 'visit_scheduled'
+
+export type OpportunityTemperature = 'frio' | 'morno' | 'quente'
+
+export type OpportunityStageHistoryItem = {
+  from?: OpportunityStage
+  to: OpportunityStage
+  at: TimestampLike
+  reason?: string
+}
 
 export type Opportunity = {
   id: string
@@ -31,6 +46,12 @@ export type Opportunity = {
   probability?: number
   assignedTo?: string
   nextActionAt?: TimestampLike
+  source?: string
+  temperature?: OpportunityTemperature
+  lostReason?: string
+  lastInteractionAt?: TimestampLike
+  lastLeadNote?: string
+  stageHistory?: OpportunityStageHistoryItem[]
   createdAt: TimestampLike
   updatedAt: TimestampLike
 }
@@ -56,6 +77,12 @@ export type CreateOpportunityInput = {
   probability?: number
   assignedTo?: string
   nextActionAt?: TimestampLike
+  source?: string
+  temperature?: OpportunityTemperature
+  lostReason?: string
+  lastInteractionAt?: TimestampLike
+  lastLeadNote?: string
+  stageHistory?: OpportunityStageHistoryItem[]
 }
 
 export type UpdateOpportunityInput = CreateOpportunityInput

@@ -23,9 +23,9 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const { isNew } = await createLeadAsClient(parsed.payload)
+    const { isNew, opportunityIsNew } = await createLeadAsClient(parsed.payload)
     // notifica o corretor só em lead novo (dedup evita spam de retorno)
-    if (isNew) after(() => notifyNewLead(parsed.payload))
+    if (isNew || opportunityIsNew) after(() => notifyNewLead(parsed.payload))
   } catch {
     return NextResponse.json({ error: 'Falha ao registrar o contato.' }, { status: 500 })
   }

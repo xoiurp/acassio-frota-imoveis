@@ -115,6 +115,18 @@ describe('parseOpportunityForm', () => {
     expect(result.errors.probability).toBeDefined()
   })
 
+  it('requires lost reason and canonicalizes legacy stage', () => {
+    const lost = parseOpportunityForm(validForm({ stage: 'lost', lostReason: '' }))
+    expect(lost.ok).toBe(false)
+    if (!lost.ok) expect(lost.errors.lostReason).toBeDefined()
+    const legacy = opportunityToFormState({
+      id: 'o2', clientId: 'client-1', title: 'Legado', type: 'buy', stage: 'contacted',
+      interest: { categoryIds: [], regionIds: [] }, relatedPropertyIds: [], relatedDevelopmentIds: [],
+      createdAt: '2026-06-25T00:00:00.000Z', updatedAt: '2026-06-25T00:00:00.000Z',
+    })
+    expect(legacy.stage).toBe('welcome')
+  })
+
   it('round-trips from an opportunity', () => {
     const opportunity: Opportunity = {
       id: 'o1',
