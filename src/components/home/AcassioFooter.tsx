@@ -9,6 +9,7 @@ const NAV = [
   { label: 'Lançamentos', href: '/lancamentos' },
   { label: 'Sobre', href: '/sobre' },
   { label: 'Contato', href: '/contato' },
+  { label: 'Meu Site ConectaImob', href: 'https://lancamentos.conectaimob.app.br/site/acassio-frota' },
 ]
 
 const REGIOES = [
