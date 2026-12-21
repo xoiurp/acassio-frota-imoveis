@@ -153,8 +153,8 @@ async function saveLead(args: Record<string, string>): Promise<boolean> {
     message: args.interest,
   })
   if (!parsed.ok) return false
-  const { isNew } = await createLeadAsClient(parsed.payload)
-  if (isNew) after(() => notifyNewLead(parsed.payload))
+  const { isNew, opportunityIsNew } = await createLeadAsClient(parsed.payload)
+  if (isNew || opportunityIsNew) after(() => notifyNewLead(parsed.payload))
   return true
 }
 

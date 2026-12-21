@@ -1,10 +1,11 @@
-import { deleteDoc, collection, doc, getDoc, getDocs, setDoc } from 'firebase/firestore'
+import { arrayUnion, deleteDoc, deleteField, collection, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
 import { db } from '@/lib/firebase'
 import { stripId, withId } from './firestore-mappers'
 import { CLOSED_STAGES, buildOpportunityFromInput } from './opportunities.mappers'
 import type {
   CreateOpportunityInput,
   Opportunity,
+  OpportunityStage,
   UpdateOpportunityInput,
 } from '../../types/opportunity'
 
@@ -33,7 +34,11 @@ export async function getOpportunityById(id: string): Promise<Opportunity | unde
 
 export async function createOpportunity(input: CreateOpportunityInput): Promise<Opportunity> {
   const ref = doc(collection(db, COLLECTION)) // id automático
-  const opportunity = buildOpportunityFromInput(input, { id: ref.id })
+  const now = new Date().toISOString()
+  const opportunity = buildOpportunityFromInput(
+    { ...input, stageHistory: input.stageHistory ?? [{ to: input.stage, at: now }] },
+    { id: ref.id },
+  )
   await setDoc(ref, stripId(opportunity))
   return opportunity
 }
@@ -43,7 +48,12 @@ export async function updateOpportunity(
   input: UpdateOpportunityInput,
 ): Promise<Opportunity> {
   const existing = await getOpportunityById(id)
-  const opportunity = buildOpportunityFromInput(input, { id, existing })
+  const now = new Date().toISOString()
+  const stageHistory =
+    existing && existing.stage !== input.stage
+      ? [...(existing.stageHistory ?? []), { from: existing.stage, to: input.stage, at: now, ...(input.lostReason ? { reason: input.lostReason } : {}) }]
+      : existing?.stageHistory
+  const opportunity = buildOpportunityFromInput({ ...input, stageHistory }, { id, existing })
   await setDoc(doc(db, COLLECTION, id), stripId(opportunity))
   return opportunity
 }
@@ -51,4 +61,29 @@ export async function updateOpportunity(
 /** Exclui um documento de `opportunities` (Admin: rules permitem delete). */
 export async function deleteOpportunity(id: string): Promise<void> {
   await deleteDoc(doc(db, COLLECTION, id))
+}
+
+
+export async function moveOpportunityStage(
+  id: string,
+  stage: OpportunityStage,
+  lostReason?: string,
+): Promise<void> {
+  const existing = await getOpportunityById(id)
+  if (!existing) throw new Error('Oportunidade não encontrada.')
+  if (stage === 'lost' && !lostReason?.trim()) throw new Error('Informe o motivo da perda.')
+  if (existing.stage === stage && stage !== 'lost') return
+  const now = new Date().toISOString()
+  await updateDoc(doc(db, COLLECTION, id), {
+    stage,
+    updatedAt: now,
+    lastInteractionAt: now,
+    lostReason: stage === 'lost' ? lostReason!.trim() : deleteField(),
+    stageHistory: arrayUnion({
+      from: existing.stage,
+      to: stage,
+      at: now,
+      ...(stage === 'lost' ? { reason: lostReason!.trim() } : {}),
+    }),
+  })
 }

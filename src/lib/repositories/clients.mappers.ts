@@ -1,4 +1,5 @@
 import { draftId } from './mock-persist'
+import { normalizeEmail, normalizePhone } from '@/domain/crm'
 import type { Client, CreateClientInput } from '../../types/client'
 
 /**
@@ -23,6 +24,12 @@ export function buildClientFromInput(
     document: input.document,
     type: input.type,
     source: input.source,
+    normalizedEmail: input.normalizedEmail ?? normalizeEmail(input.email) ?? existing?.normalizedEmail,
+    normalizedPhone:
+      input.normalizedPhone ?? normalizePhone(input.phone ?? input.whatsapp) ?? existing?.normalizedPhone,
+    leadSources: input.leadSources ?? existing?.leadSources,
+    leadNotes: input.leadNotes ?? existing?.leadNotes,
+    lastInteractionAt: input.lastInteractionAt ?? existing?.lastInteractionAt,
     tags: input.tags,
     notes: input.notes,
     assignedTo: input.assignedTo,

@@ -11,6 +11,11 @@ export type Client = {
   document?: string
   type: ClientType
   source?: string
+  normalizedEmail?: string
+  normalizedPhone?: string
+  leadSources?: string[]
+  leadNotes?: string[]
+  lastInteractionAt?: TimestampLike
   tags: string[]
   notes?: string
   assignedTo?: string
@@ -27,6 +32,11 @@ export type CreateClientInput = {
   document?: string
   type: ClientType
   source?: string
+  normalizedEmail?: string
+  normalizedPhone?: string
+  leadSources?: string[]
+  leadNotes?: string[]
+  lastInteractionAt?: TimestampLike
   tags: string[]
   notes?: string
   assignedTo?: string
