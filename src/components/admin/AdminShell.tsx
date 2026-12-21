@@ -15,21 +15,21 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[var(--color-smolka-secondary)] text-[var(--color-smolka-text)]">
-      <aside className="fixed inset-y-0 left-0 hidden w-72 border-r border-[var(--color-smolka-border)] bg-[var(--color-smolka-primary)] px-5 py-6 text-white lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-72 overflow-y-auto overscroll-contain border-r border-[var(--color-smolka-border)] bg-[var(--color-smolka-primary)] px-5 py-5 text-white [scrollbar-color:rgba(255,255,255,0.35)_transparent] [scrollbar-width:thin] lg:block">
         <Link href="/" className="block">
           <p className="font-body text-xs uppercase tracking-[0.3em] text-white/40">Frota Imóveis</p>
           <h1 className="mt-1 font-display text-3xl font-light italic">CRM Admin</h1>
         </Link>
-        <p className="mt-4 font-body text-sm leading-relaxed text-white/45">
+        <p className="mt-3 font-body text-sm leading-snug text-white/45">
           Gestão do catálogo e do funil comercial da Frota Imóveis, conectada ao Firebase.
         </p>
 
-        <nav className="mt-8 space-y-1">
+        <nav className="mt-5 space-y-0.5 pb-2">
           {ADMIN_NAV_ITEMS.map((item) => (
             <Link
               key={item.id}
               href={item.href}
-              className="block rounded-[var(--radius-md)] px-3 py-3 transition-colors hover:bg-white/10"
+              className="block rounded-[var(--radius-md)] px-3 py-2 transition-colors hover:bg-white/10"
             >
               <span className="font-body text-sm font-medium text-white/90">{item.label}</span>
               <span className="mt-0.5 block font-body text-xs leading-snug text-white/35">
