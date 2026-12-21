@@ -34,6 +34,15 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
     changeFrequency: 'weekly',
     priority: 0.7,
   },
+  { url: `${SITE_URL}/regioes/campeche`, changeFrequency: 'weekly', priority: 0.7 },
+  { url: `${SITE_URL}/regioes/agronomica`, changeFrequency: 'weekly', priority: 0.7 },
+  { url: `${SITE_URL}/regioes/trindade`, changeFrequency: 'weekly', priority: 0.7 },
+  { url: `${SITE_URL}/regioes/centro`, changeFrequency: 'weekly', priority: 0.7 },
+  {
+    url: `${SITE_URL}/guia/quanto-rende-studio-florianopolis-airbnb`,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  },
 ]
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
