@@ -8,6 +8,19 @@ const SITE_URL = 'https://www.frotaimoveis.net.br'
 // entram sem precisar de novo deploy.
 export const revalidate = 3600
 
+function validDate(value: unknown): Date | undefined {
+  if (typeof value === 'string' || value instanceof Date) {
+    const date = new Date(value)
+    return Number.isNaN(date.getTime()) ? undefined : date
+  }
+  if (value && typeof value === 'object') {
+    const timestamp = value as { toDate?: () => Date; seconds?: number }
+    if (typeof timestamp.toDate === 'function') return validDate(timestamp.toDate())
+    if (typeof timestamp.seconds === 'number') return validDate(new Date(timestamp.seconds * 1000))
+  }
+  return undefined
+}
+
 const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: SITE_URL, changeFrequency: 'weekly', priority: 1 },
   { url: `${SITE_URL}/busca`, changeFrequency: 'weekly', priority: 0.8 },
@@ -33,7 +46,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...STATIC_PAGES,
       ...developments.map((d) => ({
         url: `${SITE_URL}/lancamento/${d.slug}`,
-        lastModified: d.updatedAt,
+        lastModified: validDate(d.updatedAt),
         changeFrequency: 'weekly' as const,
         priority: 0.8,
       })),
