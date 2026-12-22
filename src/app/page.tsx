@@ -14,6 +14,7 @@ import {
   type OpportunityCard,
 } from '@/components/home/OpportunitiesSection'
 import { InteractiveMap } from '@/components/home/InteractiveMap'
+import { FeaturedShowcaseSection } from '@/components/home/FeaturedShowcaseSection'
 import { AboutAcassio } from '@/components/home/AboutAcassio'
 import { CreatorSection } from '@/components/home/CreatorSection'
 import { ProcessSection } from '@/components/home/ProcessSection'
@@ -88,6 +89,7 @@ export default async function HomePage() {
       <StatStrip />
       <GoalsSection />
       <PropertyQuiz properties={allPublic} />
+      <FeaturedShowcaseSection cards={cards} />
       <OpportunitiesSection cards={cards} />
       <InteractiveMap pins={mapPins} />
       <WhyInvestSection />
