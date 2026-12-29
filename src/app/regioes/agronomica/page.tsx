@@ -3,12 +3,12 @@ import { RegiaoBairroPage } from '@/components/regiao/RegiaoBairroPage'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Agronômica, Florianópolis',
-  description: 'Lançamentos e studios na Agronômica, Florianópolis, ao lado da Beira-Mar Norte. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+  title: 'Lançamentos e studios na Agronômica, Florianópolis',
+  description: 'Lançamentos e studios na Agronômica, Florianópolis, ao lado da Beira Mar Norte. Compare fluxo na obra e conta aberta de Short Stay antes de decidir.',
   alternates: { canonical: '/regioes/agronomica' },
   openGraph: {
-    title: 'Agronômica, Florianópolis',
-    description: 'Lançamentos e studios na Agronômica, Florianópolis, ao lado da Beira-Mar Norte. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+    title: 'Lançamentos e studios na Agronômica, Florianópolis',
+    description: 'Lançamentos e studios na Agronômica, Florianópolis, ao lado da Beira Mar Norte. Compare fluxo na obra e conta aberta de Short Stay antes de decidir.',
     url: '/regioes/agronomica',
   },
 }

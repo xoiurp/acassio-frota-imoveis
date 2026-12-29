@@ -66,19 +66,38 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const development = await getPublicDevelopmentBySlug(slug)
   if (!development) return { title: 'Lançamento não encontrado' }
 
-  // se tem landing publicada, o título/OG vêm do Hero dela
+  const canonical = `/lancamento/${slug}`
   const hero = development.publishedData?.content.find((b) => b.type === 'HeroLancamento')
-  if (hero) {
-    const nome = (hero.props?.titulo as string) || development.title || 'Lançamento'
-    const img = hero.props?.imageUrl as string | undefined
-    return { title: nome, openGraph: img ? { images: [{ url: img }] } : undefined }
-  }
-
   const cover = development.images.find((i) => i.isCover) ?? development.images[0]
+  const nome =
+    (hero?.props?.titulo as string) || development.title || 'Lançamento em Florianópolis'
+  const local = [development.neighborhood, development.city].filter(Boolean).join(', ')
+  const titulo = local && !nome.toLowerCase().includes(local.split(',')[0].toLowerCase())
+    ? `${nome} em ${local}`
+    : nome
+  const descricaoBase = (development.description || '').replace(/\s+/g, ' ').trim()
+  const description = (
+    descricaoBase ||
+    `Veja fotos, plantas e condições de ${nome}${local ? ` em ${local}` : ''}. Compare fluxo na obra e conta aberta com Acássio Frota no WhatsApp.`
+  ).slice(0, 155)
+  const img = (hero?.props?.imageUrl as string | undefined) || cover?.url
   return {
-    title: development.title,
-    description: development.description.slice(0, 155),
-    openGraph: cover ? { images: [{ url: cover.url }] } : undefined,
+    title: titulo,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title: titulo,
+      description,
+      url: canonical,
+      type: 'website',
+      images: img ? [{ url: img, alt: titulo }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: titulo,
+      description,
+      images: img ? [img] : undefined,
+    },
   }
 }
 

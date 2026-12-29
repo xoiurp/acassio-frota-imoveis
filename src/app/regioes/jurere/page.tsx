@@ -8,9 +8,15 @@ import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Jurerê Internacional',
-  description:
-    'Imóveis de luxo em Jurerê Internacional, Florianópolis. Casas, coberturas e apartamentos no bairro mais exclusivo de Santa Catarina.',
+  title: 'Imóveis em Jurerê Internacional, Florianópolis',
+  description: 'Imóveis e lançamentos em Jurerê Internacional, Florianópolis: casas, apartamentos e oportunidades selecionadas com atendimento direto de Acássio Frota.',
+  alternates: { canonical: '/regioes/jurere' },
+  openGraph: {
+    title: 'Imóveis em Jurerê Internacional, Florianópolis',
+    description: 'Imóveis e lançamentos em Jurerê Internacional, Florianópolis: casas, apartamentos e oportunidades selecionadas com atendimento direto de Acássio Frota.',
+    url: '/regioes/jurere',
+    type: 'website',
+  },
 }
 
 export default async function JurerePage() {

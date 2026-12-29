@@ -8,9 +8,15 @@ import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Florianópolis',
-  description:
-    'Imóveis de luxo em Florianópolis. Apartamentos, casas e terrenos na capital catarinense — a ilha da magia.',
+  title: 'Imóveis e lançamentos em Florianópolis por bairro',
+  description: 'Veja imóveis e lançamentos em Florianópolis por bairro, do Centro e Trindade ao Campeche e Jurerê, com curadoria para morar ou investir em Short Stay.',
+  alternates: { canonical: '/regioes/florianopolis' },
+  openGraph: {
+    title: 'Imóveis e lançamentos em Florianópolis por bairro',
+    description: 'Veja imóveis e lançamentos em Florianópolis por bairro, do Centro e Trindade ao Campeche e Jurerê, com curadoria para morar ou investir em Short Stay.',
+    url: '/regioes/florianopolis',
+    type: 'website',
+  },
 }
 
 export default async function FlorianopolisPage() {

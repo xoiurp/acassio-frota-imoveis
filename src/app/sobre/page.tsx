@@ -5,9 +5,15 @@ import { ListingCta } from '@/components/listing/ListingCta'
 import { ACASSIO } from '@/lib/constants'
 
 export const metadata = {
-  title: 'Sobre a Frota Imóveis',
-  description:
-    'Conheça a Frota Imóveis — imóveis em Florianópolis e região. Lançamentos, alto padrão, investimento e short stay com atendimento próximo.',
+  title: 'Acássio Frota, corretor de imóveis em Florianópolis',
+  description: 'Conheça Acássio Frota, CRECI SC 62193 F: lançamentos, studios para investimento e Short Stay em Florianópolis, São José e Porto Belo, com conta aberta.',
+  alternates: { canonical: '/sobre' },
+  openGraph: {
+    title: 'Acássio Frota, corretor de imóveis em Florianópolis',
+    description: 'Conheça Acássio Frota, CRECI SC 62193 F: lançamentos, studios para investimento e Short Stay em Florianópolis, São José e Porto Belo, com conta aberta.',
+    url: '/sobre',
+    type: 'website',
+  },
 }
 
 const BROKER_PHOTO = '/sobre/acassio.jpg'
@@ -19,7 +25,7 @@ const VALUES = [
   },
   {
     title: 'Transparência',
-    text: 'Documentação, histórico e potencial de valorização — tudo é apresentado com clareza antes de qualquer decisão.',
+    text: 'Documentação, histórico e potencial de valorização, tudo é apresentado com clareza antes de qualquer decisão.',
   },
   {
     title: 'Relacionamento',
@@ -59,7 +65,7 @@ export default function SobrePage() {
           <div style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
             <div style={{ font: "600 11px 'Hanken Grotesk',sans-serif", letterSpacing: '0.3em', color: 'var(--gold)', marginBottom: 18 }}>/ O CORRETOR</div>
             <p style={{ fontFamily: 'var(--font-cormorant)', fontStyle: 'italic', fontSize: 'clamp(22px,3.4vw,32px)', lineHeight: 1.4, color: '#182A33', margin: 0 }}>
-              Conheço a ilha e a região como quem vive aqui. Cada negociação é conduzida com cuidado, discrição e responsabilidade — porque escolher um imóvel não é só uma transação, é uma decisão que acompanha você por anos.
+              Conheço a ilha e a região como quem vive aqui. Cada negociação é conduzida com cuidado, discrição e responsabilidade, porque escolher um imóvel não é só uma transação, é uma decisão que acompanha você por anos.
             </p>
           </div>
         </section>

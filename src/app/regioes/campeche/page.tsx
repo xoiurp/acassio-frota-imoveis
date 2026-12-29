@@ -3,12 +3,12 @@ import { RegiaoBairroPage } from '@/components/regiao/RegiaoBairroPage'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Campeche, Florianópolis',
-  description: 'Lançamentos e studios no Campeche, Florianópolis, perto da praia e do Novo Campeche. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+  title: 'Lançamentos e studios no Campeche, Florianópolis',
+  description: 'Lançamentos e studios no Campeche, Florianópolis, perto da praia e do Novo Campeche. Compare fluxo na obra e conta aberta de Short Stay.',
   alternates: { canonical: '/regioes/campeche' },
   openGraph: {
-    title: 'Campeche, Florianópolis',
-    description: 'Lançamentos e studios no Campeche, Florianópolis, perto da praia e do Novo Campeche. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+    title: 'Lançamentos e studios no Campeche, Florianópolis',
+    description: 'Lançamentos e studios no Campeche, Florianópolis, perto da praia e do Novo Campeche. Compare fluxo na obra e conta aberta de Short Stay.',
     url: '/regioes/campeche',
   },
 }
