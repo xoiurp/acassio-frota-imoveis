@@ -30,7 +30,7 @@ export default async function FlorianopolisPage() {
         <section className="relative h-[60vh] min-h-[400px] overflow-hidden">
           <Image
             src="https://images.unsplash.com/photo-1599946347371-68eb71b16afc?w=1920&q=80"
-            alt="Florianópolis — vista aérea"
+            alt="Florianópolis, vista aérea"
             fill
             priority
             className="object-cover"
@@ -84,7 +84,7 @@ export default async function FlorianopolisPage() {
               infraestrutura urbana completa cercada por 42 praias, lagoas e uma
               natureza que impressiona até quem já morou em metrópoles globais.
               Bairros como Sambaqui, João Paulo e Canasvieiras oferecem
-              experiências de vida únicas — cada um com sua personalidade, todos
+              experiências de vida únicas, cada um com sua personalidade, todos
               com a curadoria e o atendimento próximo da Frota Imóveis.
             </p>
           </div>

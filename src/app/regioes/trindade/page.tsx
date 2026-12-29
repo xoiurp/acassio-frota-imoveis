@@ -10,7 +10,10 @@ export const metadata = {
     title: 'Lançamentos e studios na Trindade, Florianópolis',
     description: 'Lançamentos e studios na Trindade, Florianópolis, perto da UFSC e do Centro. Compare fluxo na obra e conta aberta de Short Stay antes de decidir.',
     url: '/regioes/trindade',
+    type: 'website',
+    images: [{ url: '/sobre/acassio.jpg', alt: 'Acássio Frota, corretor em Florianópolis' }],
   },
+  twitter: { card: 'summary_large_image', images: ['/sobre/acassio.jpg'] },
 }
 
 export default function Page() {

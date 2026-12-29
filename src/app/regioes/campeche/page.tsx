@@ -10,7 +10,10 @@ export const metadata = {
     title: 'Lançamentos e studios no Campeche, Florianópolis',
     description: 'Lançamentos e studios no Campeche, Florianópolis, perto da praia e do Novo Campeche. Compare fluxo na obra e conta aberta de Short Stay.',
     url: '/regioes/campeche',
+    type: 'website',
+    images: [{ url: '/sobre/acassio.jpg', alt: 'Acássio Frota, corretor em Florianópolis' }],
   },
+  twitter: { card: 'summary_large_image', images: ['/sobre/acassio.jpg'] },
 }
 
 export default function Page() {

@@ -13,13 +13,15 @@ const NAV = [
 ]
 
 const REGIOES = [
-  { label: 'Jurerê Internacional', href: '/busca?regiao=jurere' },
-  { label: 'Balneário Camboriú', href: '/busca?regiao=balneario-camboriu' },
-  { label: 'Campeche', href: '/regioes/campeche' },
-  { label: 'Agronômica', href: '/regioes/agronomica' },
-  { label: 'Trindade', href: '/regioes/trindade' },
   { label: 'Centro', href: '/regioes/centro' },
-  { label: 'Santo Antônio de Lisboa', href: '/busca?regiao=santo-antonio-de-lisboa' },
+  { label: 'Trindade', href: '/regioes/trindade' },
+  { label: 'Agronômica', href: '/regioes/agronomica' },
+  { label: 'Campeche', href: '/regioes/campeche' },
+  { label: 'Jurerê', href: '/regioes/jurere' },
+  { label: 'Canasvieiras', href: '/regioes/canasvieiras' },
+  { label: 'Kobrasol', href: '/regioes/kobrasol' },
+  { label: 'São José', href: '/regioes/sao-jose' },
+  { label: 'Porto Belo', href: '/regioes/porto-belo' },
 ]
 
 function ColTitle({ children }: { children: React.ReactNode }) {

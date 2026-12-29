@@ -10,7 +10,10 @@ export const metadata = {
     title: 'Lançamentos e studios no Centro de Florianópolis',
     description: 'Lançamentos e studios no Centro de Florianópolis, perto da Beira Mar Norte e do comércio. Compare fluxo na obra e conta aberta de Short Stay.',
     url: '/regioes/centro',
+    type: 'website',
+    images: [{ url: '/sobre/acassio.jpg', alt: 'Acássio Frota, corretor em Florianópolis' }],
   },
+  twitter: { card: 'summary_large_image', images: ['/sobre/acassio.jpg'] },
 }
 
 export default function Page() {
