@@ -30,7 +30,7 @@ export default async function BalnearioCamboriuPage() {
         <section className="relative h-[60vh] min-h-[400px] overflow-hidden">
           <Image
             src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1920&q=80"
-            alt="Balneário Camboriú — skyline"
+            alt="Balneário Camboriú, skyline"
             fill
             priority
             className="object-cover"
@@ -82,7 +82,7 @@ export default async function BalnearioCamboriuPage() {
               Balneário Camboriú é um fenômeno imobiliário brasileiro. Com
               arranha-céus que figuram entre os mais altos da América Latina, a
               cidade se reinventa a cada temporada mantendo o charme das praias
-              do sul. Aqui, cada andar a mais é uma vista que vale milhões — e
+              do sul. Aqui, cada andar a mais é uma vista que vale milhões, e
               os números comprovam.
             </p>
             <p className="mt-3 font-body text-base leading-relaxed text-[var(--color-smolka-text-muted)]">

@@ -38,6 +38,10 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: `${SITE_URL}/regioes/agronomica`, changeFrequency: 'weekly', priority: 0.7 },
   { url: `${SITE_URL}/regioes/trindade`, changeFrequency: 'weekly', priority: 0.7 },
   { url: `${SITE_URL}/regioes/centro`, changeFrequency: 'weekly', priority: 0.7 },
+  { url: `${SITE_URL}/regioes/canasvieiras`, changeFrequency: 'weekly', priority: 0.7 },
+  { url: `${SITE_URL}/regioes/kobrasol`, changeFrequency: 'weekly', priority: 0.7 },
+  { url: `${SITE_URL}/regioes/sao-jose`, changeFrequency: 'weekly', priority: 0.7 },
+  { url: `${SITE_URL}/regioes/porto-belo`, changeFrequency: 'weekly', priority: 0.7 },
   {
     url: `${SITE_URL}/guia/quanto-rende-studio-florianopolis-airbnb`,
     changeFrequency: 'monthly',
