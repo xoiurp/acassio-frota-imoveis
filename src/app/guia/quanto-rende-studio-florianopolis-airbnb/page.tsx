@@ -121,6 +121,89 @@ export default function GuiaContaAbertaPage() {
               .
             </p>
 
+            <h2 className={h2}>
+              Perguntas frequentes sobre studio para investimento em
+              Florianópolis
+            </h2>
+
+            <p className={p}>
+              <strong>
+                Vale a pena comprar studio na planta para locação de
+                temporada?
+              </strong>
+            </p>
+            <p className={p}>
+              Depende da conta completa: preço, fluxo de pagamento na obra,
+              condomínio, mobília, taxas das plataformas e ocupação realista
+              da região. Eu trabalho com os números dos meus próprios studios e
+              monto esse cenário antes de você decidir, sem promessa de
+              retorno.
+            </p>
+
+            <p className={p}>
+              <strong>
+                Preciso de financiamento bancário para comprar na planta?
+              </strong>
+            </p>
+            <p className={p}>
+              Em muitos lançamentos, não. A entrada e as parcelas durante a
+              obra são pagas direto com a incorporadora ou no modelo de SPE, e
+              o saldo na entrega pode ser quitado ou financiado. As condições
+              variam por empreendimento e eu confirmo cada uma antes de cotar.
+            </p>
+
+            <p className={p}>
+              <strong>
+                Qual região de Florianópolis funciona melhor para Short Stay?
+              </strong>
+            </p>
+            <p className={p}>
+              Não existe uma resposta única.{' '}
+              <Link href="/regioes/centro" className="underline">
+                Centro
+              </Link>
+              ,{' '}
+              <Link href="/regioes/trindade" className="underline">
+                Trindade
+              </Link>
+              ,{' '}
+              <Link href="/regioes/agronomica" className="underline">
+                Agronômica
+              </Link>{' '}
+              e{' '}
+              <Link href="/regioes/campeche" className="underline">
+                Campeche
+              </Link>{' '}
+              têm públicos e sazonalidades diferentes, e Kobrasol, em São
+              José, e Porto Belo entram na comparação pelo preço de entrada. O
+              certo é cruzar região, prazo de entrega e custo total com o seu
+              objetivo.
+            </p>
+
+            <p className={p}>
+              <strong>
+                O condomínio pode proibir locação de curta temporada?
+              </strong>
+            </p>
+            <p className={p}>
+              Pode haver regras na convenção do prédio. Por isso eu confiro
+              esse ponto lançamento a lançamento antes de indicar, junto com
+              portaria, acesso de hóspedes e vaga de garagem.
+            </p>
+
+            <p className={p}>
+              <strong>Como começo?</strong>
+            </p>
+            <p className={p}>
+              Me chama no WhatsApp com a faixa de entrada e de parcela que
+              cabe no seu orçamento. Eu separo os{' '}
+              <Link href="/lancamentos" className="underline">
+                lançamentos
+              </Link>{' '}
+              que encaixam e monto a conta aberta de cada um para você
+              comparar.
+            </p>
+
             <h2 className={h2}>Quer a conta aberta de algum lançamento?</h2>
             <p className={p}>
               No meu site você encontra os{' '}
