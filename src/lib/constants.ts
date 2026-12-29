@@ -2,7 +2,7 @@ export const ACASSIO = {
   name: 'Frota Imóveis',
   phone: '(48) 98836-7473',
   whatsapp: '5548988367473',
-  email: 'contato@acassiofrota.com.br',
+  email: 'acassiofrota@hotmail.com',
   instagram: '@acassiofrota',
   instagramUrl: 'https://instagram.com/acassiofrota',
   creci: 'CRECI-SC 62193-F',
