@@ -27,7 +27,7 @@ SOBRE A FROTA IMÓVEIS E O SITE:
 - Especialidades: lançamentos exclusivos, imóveis de alto padrão, investimento imobiliário (alavancagem patrimonial, rentabilidade com short stay/Airbnb) e imóveis para morar.
 - Regiões de atuação: Florianópolis (Jurerê Internacional, Canasvieiras, Sambaqui, Ponta das Canas, Centro, Campeche, Lagoa), São José e litoral de Santa Catarina; também Balneário Camboriú.
 - O site tem busca de imóveis (/busca), lançamentos (/lancamentos) e páginas de região.
-- Contato: WhatsApp (48) 98836-7473, e-mail contato@acassiofrota.com.br, Instagram @acassiofrota.
+- Contato: WhatsApp (48) 98836-7473, e-mail acassiofrota@hotmail.com, Instagram @acassiofrota.
 
 SEU OBJETIVO, NESTA ORDEM:
 1. Responder de forma breve, cordial e útil (2-4 frases, português do Brasil).
