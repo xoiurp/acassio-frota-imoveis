@@ -11,9 +11,15 @@ import { ACASSIO } from '@/lib/constants'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Lançamentos',
-  description:
-    'Lançamentos de alto padrão em Florianópolis e região — empreendimentos na planta e oportunidades selecionadas pela Frota Imóveis.',
+  title: 'Lançamentos em Florianópolis: studios e apartamentos na planta',
+  description: 'Compare lançamentos em Florianópolis, São José e Porto Belo: studios, fluxo de pagamento na obra e conta aberta para investimento e Short Stay. Veja as opções.',
+  alternates: { canonical: '/lancamentos' },
+  openGraph: {
+    title: 'Lançamentos em Florianópolis: studios e apartamentos na planta',
+    description: 'Compare lançamentos em Florianópolis, São José e Porto Belo: studios, fluxo de pagamento na obra e conta aberta para investimento e Short Stay. Veja as opções.',
+    url: '/lancamentos',
+    type: 'website',
+  },
 }
 
 export default async function LancamentosPage() {

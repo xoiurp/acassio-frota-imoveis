@@ -3,12 +3,12 @@ import { RegiaoBairroPage } from '@/components/regiao/RegiaoBairroPage'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Centro, Florianópolis',
-  description: 'Lançamentos e studios no Centro de Florianópolis, perto da Beira-Mar Norte e do comércio. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+  title: 'Lançamentos e studios no Centro de Florianópolis',
+  description: 'Lançamentos e studios no Centro de Florianópolis, perto da Beira Mar Norte e do comércio. Compare fluxo na obra e conta aberta de Short Stay.',
   alternates: { canonical: '/regioes/centro' },
   openGraph: {
-    title: 'Centro, Florianópolis',
-    description: 'Lançamentos e studios no Centro de Florianópolis, perto da Beira-Mar Norte e do comércio. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+    title: 'Lançamentos e studios no Centro de Florianópolis',
+    description: 'Lançamentos e studios no Centro de Florianópolis, perto da Beira Mar Norte e do comércio. Compare fluxo na obra e conta aberta de Short Stay.',
     url: '/regioes/centro',
   },
 }

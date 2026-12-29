@@ -3,12 +3,12 @@ import { RegiaoBairroPage } from '@/components/regiao/RegiaoBairroPage'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Trindade, Florianópolis',
-  description: 'Lançamentos e studios na Trindade, Florianópolis, perto da UFSC e do Centro. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+  title: 'Lançamentos e studios na Trindade, Florianópolis',
+  description: 'Lançamentos e studios na Trindade, Florianópolis, perto da UFSC e do Centro. Compare fluxo na obra e conta aberta de Short Stay antes de decidir.',
   alternates: { canonical: '/regioes/trindade' },
   openGraph: {
-    title: 'Trindade, Florianópolis',
-    description: 'Lançamentos e studios na Trindade, Florianópolis, perto da UFSC e do Centro. Valores e fluxo atualizados, com conta aberta de Short Stay.',
+    title: 'Lançamentos e studios na Trindade, Florianópolis',
+    description: 'Lançamentos e studios na Trindade, Florianópolis, perto da UFSC e do Centro. Compare fluxo na obra e conta aberta de Short Stay antes de decidir.',
     url: '/regioes/trindade',
   },
 }

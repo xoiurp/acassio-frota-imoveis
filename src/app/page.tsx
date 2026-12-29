@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { listFeaturedProperties, listPublicProperties } from '@/lib/repositories/properties.public'
 import { listAllCategories } from '@/lib/repositories/categories.public'
 import { listAllRegions } from '@/lib/repositories/regions.public'
@@ -25,6 +26,20 @@ import { AcassioFooter } from '@/components/home/AcassioFooter'
 import { PropertyQuiz } from '@/components/home/PropertyQuiz'
 
 export const dynamic = 'force-dynamic'
+
+export const metadata: Metadata = {
+  title: 'Corretor de imóveis em Florianópolis: lançamentos e studios para investimento',
+  description:
+    'Veja lançamentos e studios em Florianópolis, São José e Porto Belo com Acássio Frota. Conta aberta de Short Stay, fluxo na obra e atendimento direto no WhatsApp.',
+  alternates: { canonical: '/' },
+  openGraph: {
+    title: 'Corretor de imóveis em Florianópolis: lançamentos e studios',
+    description:
+      'Lançamentos e studios para investimento e Short Stay, com conta aberta e atendimento direto.',
+    url: '/',
+    type: 'website',
+  },
+}
 
 function buildSpecs(p: PublicProperty): string {
   const parts: string[] = []

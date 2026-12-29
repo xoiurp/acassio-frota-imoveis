@@ -13,9 +13,15 @@ import { ACASSIO } from '@/lib/constants'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Imóveis e Lançamentos',
-  description:
-    'Portfólio de imóveis e lançamentos em Florianópolis e região — curadoria da Frota Imóveis. Filtre por tipo, região, quartos e faixa de preço.',
+  title: 'Imóveis e lançamentos em Florianópolis e região',
+  description: 'Busque imóveis, lançamentos e studios em Florianópolis e região por bairro, tipo e quartos. Curadoria de Acássio Frota com atendimento direto no WhatsApp.',
+  alternates: { canonical: '/busca' },
+  openGraph: {
+    title: 'Imóveis e lançamentos em Florianópolis e região',
+    description: 'Busque imóveis, lançamentos e studios em Florianópolis e região por bairro, tipo e quartos. Curadoria de Acássio Frota com atendimento direto no WhatsApp.',
+    url: '/busca',
+    type: 'website',
+  },
 }
 
 export default async function BuscaPage() {
@@ -58,7 +64,7 @@ export default async function BuscaPage() {
               Encontre seu <span style={{ fontStyle: 'italic', color: '#E6CC9A' }}>imóvel</span> em Floripa.
             </>
           }
-          description="Lançamentos, alto padrão e oportunidades de investimento — curadoria da Frota Imóveis em Florianópolis e região."
+          description="Lançamentos, alto padrão e oportunidades de investimento, curadoria da Frota Imóveis em Florianópolis e região."
           stats={[
             { value: properties.length, label: 'imóveis disponíveis' },
             { value: developments.length, label: 'lançamentos ativos' },
@@ -79,7 +85,7 @@ export default async function BuscaPage() {
 
         <ListingCta
           eyebrow="NÃO ENCONTROU O IDEAL?"
-          title="Me conte o que procura — busco a oportunidade certa pra você."
+          title="Me conte o que procura, busco a oportunidade certa pra você."
           href={ACASSIO.whatsappUrl('Olá! Estou buscando um imóvel e não encontrei o ideal no site. Podem me ajudar?')}
         />
       </main>

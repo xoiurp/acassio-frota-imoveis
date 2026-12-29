@@ -8,9 +8,15 @@ import { listPropertiesByRegion } from '@/lib/repositories/properties.public'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'Balneário Camboriú',
-  description:
-    'Imóveis de luxo em Balneário Camboriú. Coberturas, apartamentos alto padrão e o metro quadrado mais caro do Brasil.',
+  title: 'Imóveis em Balneário Camboriú',
+  description: 'Imóveis e lançamentos em Balneário Camboriú com curadoria de Acássio Frota. Compare opções para morar ou investir e chame no WhatsApp.',
+  alternates: { canonical: '/regioes/balneario-camboriu' },
+  openGraph: {
+    title: 'Imóveis em Balneário Camboriú',
+    description: 'Imóveis e lançamentos em Balneário Camboriú com curadoria de Acássio Frota. Compare opções para morar ou investir e chame no WhatsApp.',
+    url: '/regioes/balneario-camboriu',
+    type: 'website',
+  },
 }
 
 export default async function BalnearioCamboriuPage() {
